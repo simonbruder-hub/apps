@@ -64,8 +64,8 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
   Kategorien: **Lernen** (Study Hub mit Formelbuch, Semesterplaner, Spanisch-Trainer und später der Ablage; Lernlabor;
   Taktwerk), **Arbeiten** (Taktwerk, Lohnrechner), **Bewerben** (neu: Bewerbungs-Tracker, Lebenslauf-Vorlagen für
   Overleaf, Lohnrechner für die Lohnvorstellung) und **Alltag und Freizeit** (Haushalt, Kochbuch, Pausenspiele aus
-  Taktwerk). Zuerst für Simon und sein Umfeld, später für Freunde; anbieten erst, wenn alles gut ist. Eigener Name
-  statt «apps», vorerst keine eigene Domain. Die Repos bleiben getrennt (Publikum, Datenschutz, kleiner Kontext pro
+  Taktwerk). Zuerst für Simon und sein Umfeld, später für Freunde; anbieten erst, wenn alles gut ist. Name
+  **ViaTempo** statt «apps» (Wahl von Simon), vorerst keine eigene Domain. Die Repos bleiben getrennt (Publikum, Datenschutz, kleiner Kontext pro
   Chat), die Startseite verlinkt die anderen über `apps.json`. Alle Apps unter `simonbruder-hub.github.io` teilen sich
   Speicher und Anmeldungen (für den Browser eine Herkunft): Der Study Hub zieht darum in eine kostenlose
   GitHub-Organisation, spätestens bevor die Ablage Uploads anderer annimmt. Das Lernlabor bleibt auf der Startseite,
@@ -137,7 +137,7 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
    noch alle Geräte ab, eine Zeile in `v2/src/lib/sync.ts`). Ein Teil pro Chat.
 9. **Website als Plattform** (Entscheide und Designrichtung oben, 15.12.2026). Ein Chat pro Schritt, vor jedem
    Schritt entscheidet Simon.
-   1. Zielbild und Struktur (erledigt bis auf den Namen; Vorschläge: Rucksack, Rüstzeug, Stromkreis, Phase, Fundus).
+   1. Zielbild und Struktur (erledigt, PR `simonbruder-hub/apps#19`; Name ViaTempo, Schreibweise im Logo in Schritt 2).
    2. Entwürfe: 2 bis 3 klickbare Varianten der Startseite mit echten Inhalten, Handy und Laptop, hell und dunkel,
       nach der Designrichtung; Simon wählt oder kombiniert. Die Cloud-Umgebung «Applications» erlaubt für den
       Vergleich ebury.com, www.ebury.com, cdn.prod.website-files.com und media.ebury.com; danach wieder entfernen.
@@ -146,7 +146,7 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
       `prefers-reduced-motion`, Ziele mindestens 44 px, ein Icon-Set), Stilseite mit allen Bausteinen, Kontrast- und
       axe-Test in der CI. `apps.json` mit Kategorie, Status und Kurztext, auch für Apps aus anderen Repos; die
       Startseite wird daraus erzeugt. Kategorien als Sprungleiste, auf dem Handy unten.
-   4. Angebote anschliessen: Study Hub (GitHub-Organisation, Pages einschalten), Bewerben (Tracker, Vorlagen),
+   4. Angebote anschliessen: Study Hub (GitHub-Organisation `viatempo`, falls frei; Pages einschalten), Bewerben (Tracker, Vorlagen),
       Infoseite pro App.
    5. Apps angleichen, ein Chat pro App: Lohnrechner, Kochbuch, Taktwerk (Standardstil), Haushalt, Study Hub,
       Lernlabor. Massstab ist eine Prüfliste aus Simons Regeln: Kontrast 4.5:1 für Text und 3:1 für Ränder und Fokus,
