@@ -8,9 +8,9 @@ Begriffe: **fertig**, **teilweise** (begonnen oder Gerüst), **geplant** (entsch
 
 ## 1 Fächer
 
-### Module (Vorschlag)
+### Module
 
-Wenige Obergruppen nach Themen, darunter die Module mit Kürzel aus der
+Sechs Obergruppen nach Themen (Entscheid vom 15.12.2026), darunter die Module mit Kürzel aus der
 [Modultabelle der FHNW](https://www.fhnw.ch/de/technik-umwelt/studium/rund-ums-studium/modultabellen/modultabelle-eit-ab-25hs_final_sg-3.pdf).
 Sie gilt ab Studienbeginn HS25, für frühere Jahrgänge können Namen abweichen. Eine Auswahl, weitere Module aus der
 Tabelle jederzeit. Ein Modul kommt in die App, wenn Simon es braucht. **Fett:** die Module der nächsten Prüfungen.
@@ -40,6 +40,8 @@ Blockmodul von zwei Wochen.
 | elmag | nein | nein | nein | nein | Platzhalter |
 | msee, mev, ele | nein | nein | nein | nein | nein |
 
+- **msee und ele** erarbeitet Simon gerade, ihr Stoff liegt noch in keinem Repo. Am einfachsten kommt er in den
+  Obsidian-Vault unter `notizen/msee/` und `notizen/ele/`, wie bei rads.
 - **RADS** hat dazu MATLAB- und Simulink-Vorlagen, ein Python-Skript zum Prüfen von Zustandsraum-Rechnungen und eine
   Fallenliste.
 - **Prüfungen als eigene LaTeX-Fassung** gibt es noch für kein Fach (geplant in der ET-App). Eine Probeprüfung steht
@@ -71,8 +73,11 @@ Generalprobe sind Artifacts auf claude.ai und noch in keinem Repo.
 - Vom Knoten im Formelbuch direkt zu passenden Aufgaben im Trainer und zurück.
 - Prüfungsmodus auf Zeit, mit Auswertung pro Thema.
 - MATLAB-, Simulink- und PLECS-Vorlagen pro Modul zum Herunterladen.
-- Lernlabor ausbauen: Diode, Transistor, Operationsverstärker; Fächer Elektromagnetismus, Physik, Chemie, Mathematik.
+- Lernlabor auf das Niveau der Module ausbauen: Diode, Transistor, Operationsverstärker; Fächer Elektromagnetismus,
+  Physik, Chemie, Mathematik.
 - Taktwerk und ET-App verbinden: Ein Pomodoro startet direkt eine Runde im Trainer.
+- Simulation einer Speicherregelung zum Spielen mit den Werten, mit Wissen aus mehreren Disziplinen; erst nach
+  Abschluss des eigenen Projekts, ohne vertrauliche Daten.
 
 ## 2 Apps
 
@@ -183,7 +188,7 @@ Entfernte Spiele bleiben in der Git-Geschichte und lassen sich zurückholen.
 
 ## 4 Offene Entscheide
 
-1. Obergruppen der Module (Vorschlag in Abschnitt 1).
-2. Welches Blockmodul nach den mündlichen Prüfungen kommt (mev heisst in der Tabelle «Moderne Energieversorgung»).
-3. Termine von msee und Spanisch.
+1. Welches Blockmodul nach den mündlichen Prüfungen kommt (mev heisst in der Tabelle «Moderne Energieversorgung»).
+2. Termine von msee und Spanisch.
+3. Wo der Stoff zu msee und ele liegt.
 4. RADS-Trainer und Generalprobe als HTML-Dateien ins Repo holen.

@@ -107,16 +107,18 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
 - Lernen (15.12.2026, Aufgabe 9 Schritt 4): Zwei eigene Lern-Apps. **Sprachen** (Spanisch A1, dann A2 und höher,
   später Englisch) und **Elektrotechnik** (Arbeitsname ET-App) mit allen Modulen des Studiengangs, auch Mathematik,
   Physik und Informatik: Modul wählen, Prüfungen wie im RADS-Trainer digital lösen oder als PDF herunterladen. Alte
-  Prüfungen nie 1:1 übernehmen, sondern Aufbau und Aufgabentypen in einer eigenen, sauberen Fassung in LaTeX. Module
-  in wenigen Obergruppen, darunter die Module mit Kürzel aus der Modultabelle der FHNW (Vorschlag in
-  `docs/UEBERSICHT.md`); ein Modul kommt dazu, wenn Simon es braucht. Zugang: zuerst alles offen, pro Inhalt so
-  vorbereitet, dass einzelne Inhalte später nur mit FHNW-Login sichtbar sind. Unterlagen der Dozierenden (Skripte,
-  alte Prüfungen) nie ins Repo, nur in die Ablage mit Login und erst mit Erlaubnis. Die Formelsammlungen bleiben im
-  Repo `fhnw-formelsammlungen_overleaf`, solange Overleaf es synchronisiert; ihre PDFs kommen in die ET-App. Projekt-
-  und Bachelor-Repos bleiben privat und getrennt. Am Ende ein Repo für die Apps (ersetzt «Die Repos bleiben
-  getrennt»), wo es sicherer ist zuerst getrennt und später zusammengeführt; der Study Hub wird privat. Eigene Domain
-  erst, wenn alles gut läuft und Kollegen und Bekannte es ausführlich getestet haben. Nach dem Ausbau eine Runde
-  Qualität (Schritt 8); Stand aller Apps und Fächer, Ideen und Prüfliste in `docs/UEBERSICHT.md`.
+  Prüfungen nie 1:1 übernehmen, sondern Aufbau und Aufgabentypen in einer eigenen, sauberen Fassung in LaTeX. Sechs
+  Obergruppen (Mathematik, Physik, Elektrotechnik und Elektronik, Signale und Regelung, Energie und Antriebe,
+  Informatik), darunter die Module mit Kürzel aus der Modultabelle der FHNW (Liste in `docs/UEBERSICHT.md`); ein Modul
+  kommt dazu, wenn Simon es braucht. Zugang: zuerst alles offen, pro Inhalt so vorbereitet, dass einzelne Inhalte
+  später nur mit FHNW-Login sichtbar sind. In die Apps kommt nur Eigenes in eigenen Worten; Unterlagen der Dozierenden
+  (Skripte, alte Prüfungen) nie ins Repo, nur in die Ablage mit Login und erst mit Erlaubnis. Die Formelsammlungen und
+  Notizen bleiben im Repo `fhnw-formelsammlungen_overleaf`, solange Overleaf es synchronisiert; ihre PDFs und daraus
+  erzeugte Karten kommen in die ET-App. Projekt- und Bachelor-Repos bleiben privat und getrennt. Am Ende ein Repo für
+  die Apps (ersetzt «Die Repos bleiben getrennt»), wo es sicherer ist zuerst getrennt und später zusammengeführt; der
+  Study Hub wird privat. Eigene Domain erst, wenn alles gut läuft und Kollegen und Bekannte es ausführlich getestet
+  haben. Nach dem Ausbau eine Runde Qualität (Schritt 8); Stand aller Apps und Fächer, Ideen und Prüfliste in
+  `docs/UEBERSICHT.md`.
 
 ## Aufgaben
 
@@ -178,17 +180,21 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
    2. Logo und Entwürfe der Startseite (erledigt, PR `simonbruder-hub/apps#20`; Entscheide oben unter «Marke und
       Startseite»).
    3. Designsystem und Startseite (erledigt, PR `simonbruder-hub/apps#21`; Entscheide oben unter «Designsystem»).
-   4. Fundament für die Lern-Apps: Modulkatalog (Obergruppen, Module mit Kürzel und Name), ein Format für Karten, Quiz
-      und Aufgaben (Text und Formeln in Markdown, später daraus auch PDF über LaTeX), Zugang pro Inhalt vorbereitet,
-      ein gemeinsamer Kern für beide Apps mit eigenem Aussehen pro App. Im Study Hub den stündlichen Abruf der
-      Stundenpläne abstellen. Simon: Study Hub auf privat stellen, Student Developer Pack beantragen. Nach den
-      Prüfungen: Taktwerk-Updates umziehen, `apps` privat, Study Hub als Ordner nach `apps`, Adresse der Lern-Apps
-      (GitHub-Organisation oder eigene Domain), Supabase für die Ablage.
-   5. Sprachen-App: zuerst Spanisch A1 aus dem Study Hub, dabei die Vorlage auf das neue Design umstellen; dann A2 und
-      höher, später Englisch.
+   4. Fundament für die Lern-Apps, zwei Chats. Zuerst 2 bis 3 klickbare Entwürfe für das Aussehen (Modulwahl, Karten,
+      Quiz) mit echten Inhalten aus RADS und Spanisch; Simon wählt. Dann: Modulkatalog (Obergruppen, Module mit Kürzel
+      und Name), ein Format für Karten, Quiz und Aufgaben (Text und Formeln in Markdown, später daraus auch PDF über
+      LaTeX), Zugang pro Inhalt vorbereitet, ein gemeinsamer Kern für beide Apps mit eigenem Aussehen pro App. Erste
+      Inhalte: RADS (Karten, Quiz und Fallenliste aus dem Obsidian-Vault im Repo `fhnw-formelsammlungen_overleaf`, per
+      Skript übernommen; Simon bestimmt, was öffentlich wird), MSEE und ELE, sobald ihr Stoff im Vault liegt. Im Study
+      Hub den stündlichen Abruf der Stundenpläne abstellen. Simon: Study Hub auf privat stellen, Student Developer
+      Pack beantragen. Nach den Prüfungen: Taktwerk-Updates umziehen, `apps` privat, Study Hub als Ordner nach `apps`,
+      Adresse der Lern-Apps (GitHub-Organisation oder eigene Domain), Supabase für die Ablage.
+   5. Sprachen-App: zuerst Spanisch A1 aus dem Study Hub (fertig: Zusammenfassungen, Übungen, Quiz, Prüfungstrainer),
+      dabei die Vorlage auf das neue Design umstellen; dann A2 und höher, später Englisch.
    6. ET-App: Modul wählen, Karten für mündliche Prüfungen, Quiz, Prüfung auf Zeit, Fehler nach Plan wiederholen.
       Zuerst die Module der nächsten Prüfungen (rads mit dem bestehenden Trainer, mev, ele, msee), dann das
-      Blockmodul, danach laufend nach Bedarf. Später PDF-Prüfungen aus LaTeX, Formelbuch, Lernlabor und Ablage.
+      Blockmodul, danach laufend nach Bedarf. Später PDF-Prüfungen aus LaTeX, Formelbuch, Ablage und das Lernlabor,
+      ausgebaut auf das Niveau der Module (Wunsch von Simon).
    7. Lebenslauf-App (Bereich Bewerben): im Formular mit Vorschau ausfüllen oder die LaTeX-Vorlage herunterladen;
       Design, Farben, Foto ja oder nein und seine Form, Sprachen mit Regler; Lebenslauf, Brief, Dossier oder einzelne
       Bausteine. Dazu der Bewerbungs-Tracker.
@@ -204,6 +210,9 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
 
 ## Später
 
+- Simulation einer Speicherregelung zum Spielen mit den Werten, mit Wissen aus mehreren Disziplinen und eigener
+  Recherche (Wunsch von Simon, 15.12.2026). Erst wenn sein Projekt dazu abgeschlossen ist, ohne vertrauliche Daten aus
+  dem Projekt.
 - Android-App mit Tauri 2 und iPhone mit Web Push über Supabase (Empfehlung in `taktwerk/docs/PLATTFORMEN.md`).
 - Code-Signing gegen die SmartScreen-Warnung, sobald die App weitergegeben wird (SignPath Foundation, braucht eine
   Open-Source-Lizenz für das Repository).
