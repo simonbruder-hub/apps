@@ -45,12 +45,14 @@ jobs:
       - name: Taktwerk als Einzeldatei
         working-directory: taktwerk
         run: npm run build:single
+      - name: Startseite und Stilseite erzeugen (aus apps.json)
+        run: python3 -B startseite/bau.py
       - name: Seite zusammenstellen
         run: |
           mkdir -p _site
-          cp index.html _site/
-          # Gemeinsame Basis (Schriften, Farben) der Startseite und Bilder für Apps aus anderen Repos
-          cp -r gemeinsam img _site/
+          # Gemeinsame Dateien (Logo mit Übersicht, Schriften, Tokens), dann Startseite, Stilseite und ihre Bilder
+          cp -r gemeinsam _site/
+          cp -r startseite/dist/. _site/
           # Jede App: Weiterleitung und Infoseite aus site/, die App selbst unter app/
           for app in $(node scripts/apps.mjs website); do
             mkdir -p "_site/$app"

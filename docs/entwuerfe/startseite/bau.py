@@ -3,7 +3,7 @@
     python3 docs/entwuerfe/startseite/bau.py
 
 schreibt index.html (Übersicht) und die Varianten a.html, b.html und c.html in diesen Ordner.
-Die Inhalte stehen einmal in BEREICHE, EINTRAEGE und APPS, die Zeichen kommen aus docs/logo/logo.py.
+Die Inhalte stehen einmal in BEREICHE, EINTRAEGE und APPS, die Zeichen kommen aus gemeinsam/logo/logo.py.
 Vorschaubilder für die Übersicht: node docs/entwuerfe/startseite/vorschau.cjs
 """
 import os
@@ -13,7 +13,7 @@ import sys
 sys.dont_write_bytecode = True  # kein __pycache__ im Repo
 
 HIER = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HIER, '..', '..', 'logo'))
+sys.path.insert(0, os.path.join(HIER, '..', '..', '..', 'gemeinsam', 'logo'))
 import logo  # noqa: E402
 import kombi  # noqa: E402
 

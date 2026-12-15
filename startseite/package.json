@@ -1,0 +1,22 @@
+{
+  "name": "viatempo-startseite",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Startseite und Stilseite von ViaTempo, aus apps.json erzeugt (Python ohne Abhängigkeiten)",
+  "type": "module",
+  "scripts": {
+    "build": "python3 -B bau.py",
+    "test": "python3 -B -m unittest discover -s . -p \"test_*.py\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.56.1",
+    "@types/node": "^22.20.5",
+    "typescript": "6.0.3"
+  },
+  "overrides": {
+    "playwright-core": "1.56.1"
+  }
+}

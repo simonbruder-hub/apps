@@ -19,13 +19,13 @@ geprüft, aber nicht veröffentlicht (`"website": false` in `apps.json`).
    `src/App.tsx`, Browser-Tests in `tests/e2e/`
 4. **In `apps.json` eintragen**: `{ "name": "Meine App", "ordner": "meine-app", "website": true }`. Ab dann baut und
    testet die CI sie, und Pages veröffentlicht sie unter `/apps/meine-app/app/`.
-5. **Karte auf der Startseite** (`index.html`): Abschnitt wählen, Farbe als `--xy` bei den anderen Akzenten, Karte
-   mit Link `meine-app/app/`, Vorschaubild unter `site/img/` (nur erfundene Daten), Link in der Kopfzeile
+5. **Auf der Startseite**: in `apps.json` bei einem oder mehreren `bereiche` eine Zeile mit Text, dazu Zeichen und
+   Farben der App (Anleitung in `startseite/README.md`); die Startseite entsteht daraus
 6. **Prüfen und dokumentieren**: `node scripts/apps.mjs pruefen` im Repo-Ordner, eigenes `README.md`, Zeile in
    `README.md` und `CLAUDE.md`, Aufgabe in `docs/AUFGABEN.md`
 
 Eine App aus einem anderen Repo (z. B. später zur Bachelorarbeit) bekommt nur einen Eintrag mit `repo` und
-`adresse` in `apps.json` und eine Karte auf der Startseite, wie der Haushalt.
+`adresse` in `apps.json` und eine Zeile in einem Bereich, wie der Haushalt.
 
 ## Befehle
 

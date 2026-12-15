@@ -1,19 +1,27 @@
 # Gemeinsame Basis
 
-Aussehen, das alle Apps teilen: Schriften, Grundfarben für hell und dunkel, Kopfzeile mit «Alle Apps», Knöpfe,
-Felder, Karten. Genutzt von der Startseite, Kochbuch, Lohnrechner und der Vorlage. Taktwerk behält seine 17 Stile;
-die Grundfarben hier sind die seines Standardstils.
+Aussehen, das alle Apps teilen. Zwei Stufen: `tokens.css` und `bausteine.css` sind das Designsystem von ViaTempo
+(Startseite und Stilseite `/apps/stil/`, Aufgabe 9). `basis.css` nutzen Kochbuch, Lohnrechner und die Vorlage, bis sie
+in Aufgabe 9, Schritt 5 umgestellt werden. Taktwerk behält seine 17 Stile; die Grundfarben von `basis.css` sind die
+seines Standardstils.
 
 | Datei | Inhalt |
 |---|---|
-| `basis.css` | Schriften, Farben (`--bg`, `--surface`, `--ink`, `--muted`, `--line`, `--accent` …), Bausteine |
+| `tokens.css` | Farben hell und dunkel (`--bg`, `--zone`, `--ink`, `--muted`, `--line`, `--wald` …), Farben der Apps (`--app-<id>-d/-m/-l`), Abstände, Schriftgrössen, Radien, Ziele, Bewegung |
+| `bausteine.css` | Knopf, Pfeil, Pille, Chip, Suche, Filter, Liste mit Zeilen, Zeichen der Apps (`.ic`, `.i-<id>`), leerer Zustand, Glaskarte |
+| `icons/` | Icons von Lucide (Lizenz `LICENSE`), werden beim Bau in die Seite geschrieben |
+| `logo/` | Logo und Zeichen der Apps als SVG, Generator `logo.py`, Übersicht `uebersicht.html` |
+| `basis.css` | Ältere Basis der Apps: Schriften, Farben (`--bg`, `--surface`, `--accent` …), Bausteine |
 | `schriften/` | Atkinson Hyperlegible (Text), Bricolage Grotesque (Titel), Martian Mono (Zahlen); Lizenz `OFL.txt` |
-| `apps.svg` | Logo der Startseite |
+
+Die Kontraste aller Farbpaare und die Farben der Zeichen prüft `startseite/test_bau.py`; die Stilseite zeigt alle
+Bausteine. Eine neue App bekommt ihr Zeichen in `logo/logo.py` und ihre Farben in `tokens.css` und `bausteine.css`
+(Anleitung in `startseite/README.md`).
 
 Die Schriften liegen im Repo statt bei Google: kein Aufruf an fremde Server, und eine installierte App hat sie
 schon beim ersten Start offline (Vite packt sie in den Build, der Service Worker speichert sie).
 
-## Einbinden
+## Einbinden (basis.css, bis Schritt 5)
 
 In einer App, oben in `src/styles/app.css`, danach nur die eigene Farbe:
 
@@ -29,10 +37,10 @@ In einer App, oben in `src/styles/app.css`, danach nur die eigene Farbe:
 
 In `vite.config.ts` den Ordner für den Entwicklungsserver freigeben:
 `server: { fs: { allow: [<App-Ordner>, <../gemeinsam>] } }` (siehe `vorlage/vite.config.ts`).
-Die Startseite bindet die Datei mit `<link rel="stylesheet" href="gemeinsam/basis.css">` ein; Pages kopiert dafür
-den Ordner nach `/apps/gemeinsam/`.
+Pages kopiert den Ordner nach `/apps/gemeinsam/` (die Übersicht der Zeichen liegt so unter
+`/apps/gemeinsam/logo/uebersicht.html`).
 
-## Bausteine
+## Bausteine (basis.css)
 
 | Klasse | Wofür |
 |---|---|
@@ -46,5 +54,5 @@ den Ordner nach `/apps/gemeinsam/`.
 | `.toast`, `.sr-only`, `.mono`, `.muted`, `.small` | Meldung unten und Hilfsklassen |
 
 Hell und dunkel folgen dem Gerät; `data-theme="light"` oder `"dark"` auf `<html>` legt eines fest (wie im
-Kochbuch). Ändert sich hier etwas, betrifft es alle Apps: danach Startseite, Kochbuch, Lohnrechner und Vorlage
-ansehen und ihre Tests laufen lassen.
+Kochbuch). Ändert sich `basis.css`, betrifft es Kochbuch, Lohnrechner und Vorlage: danach alle drei ansehen
+und ihre Tests laufen lassen. Bei `tokens.css` und `bausteine.css` die Tests in `startseite/`.

@@ -1,11 +1,12 @@
-"""ViaTempo: Logo-Entwürfe (Aufgabe 9, Schritt 2).
+"""ViaTempo: Logo und Zeichen der Apps (Aufgabe 9, Schritte 2 und 3).
 
-    python3 docs/logo/logo.py
+    python3 gemeinsam/logo/logo.py
 
-schreibt die SVG-Dateien und uebersicht.html in diesen Ordner.
+schreibt die SVG-Dateien und uebersicht.html in diesen Ordner. Die Startseite (startseite/bau.py) liest ZEICHEN
+und FARBEN von hier; die gleichen Farben stehen in gemeinsam/tokens.css (ein Test vergleicht beide).
 
 Hauptlogo C (offenes Buch) in Waldgrün (Wahl von Simon), Reserve A (Ranke), dazu ein Zeichen pro App.
-Der Haushalt bekommt in Schritt 3 eine neue Farbe, sein Grün ist fast gleich wie Waldgrün.
+Seit Schritt 3 hat der Haushalt Beere und der Study Hub Türkisblau, damit keine App dem Waldgrün gleicht.
 Regel der Familie: offenes Sechseck in der dunklen Farbe, Symbol in zwei Tönen (mittel und dunkel),
 darüber die Spirale im hellen Ton (Weg und Zeit). Jede App behält ihre Farbe.
 Entwurf: ein Designer kann es später ausarbeiten. Koordinaten im Feld 120 mal 120.
@@ -144,11 +145,15 @@ def flieger(c):  # Bewerben: Papierflieger
 HAUPT = [('waldgruen', 'Waldgrün', dict(d='#173F2C', m='#2E7550', l='#7CC795'))]
 APPS = [('taktwerk', 'Taktwerk', 'Metronom', metronom, dict(d='#7A1E14', m='#C63A29', l='#F08A78')),
         ('lernlabor', 'Lernlabor', 'Kolben', kolben, dict(d='#13306F', m='#2456C9', l='#7FA6F2')),
-        ('study-hub', 'Study Hub', 'Doktorhut', hut, dict(d='#0B3F3A', m='#0F6B62', l='#5FD0C0')),
+        ('studyhub', 'Study Hub', 'Doktorhut', hut, dict(d='#0A3A4C', m='#0E6F8A', l='#68C6E0')),
         ('kochbuch', 'Kochbuch', 'Topf mit Dampf', topf, dict(d='#6E3410', m='#B9581B', l='#F0A060')),
-        ('haushalt', 'Haushalt', 'Haus', haus, dict(d='#0F3D2D', m='#1C6A4F', l='#5FBF93')),
+        ('haushalt', 'Haushalt', 'Haus', haus, dict(d='#5C1838', m='#A33266', l='#F28CBA')),
         ('lohnrechner', 'Lohnrechner', 'Banknoten', noten, dict(d='#3A2378', m='#6A46C9', l='#B39CF2')),
         ('bewerben', 'Bewerben', 'Papierflieger', flieger, dict(d='#5C4510', m='#A57A12', l='#E9C35B'))]
+
+# Für die Startseite: Zeichen und Farben nach der id in apps.json, «via» ist das Hauptlogo
+ZEICHEN = {'via': buch, **{k: fn for k, _, _, fn, _ in APPS}}
+FARBEN = {'via': HAUPT[0][2], **{k: c for k, _, _, _, c in APPS}}
 
 
 def svg(inhalt, px=None, grund=False):
@@ -163,14 +168,14 @@ def schreiben(name, inhalt):
 
 
 def lockup(inhalt, px=120):
-    return f'<div class="lock">{svg(inhalt, px)}<span class="wort">viatempo</span></div>'
+    return f'<div class="lock">{svg(inhalt, px)}<span class="wort">ViaTempo</span></div>'
 
 
 def main():
     haupt, zusammen, reserve = '', '', ''
     for k, name, c in HAUPT:
-        schreiben(f'viatempo-{k}.svg', buch(c))
-        schreiben(f'reserve-ranke-{k}.svg', ranke(c))
+        schreiben('viatempo.svg', buch(c))
+        schreiben('reserve-ranke.svg', ranke(c))
         klein = ''.join(f'<span class="k">{svg(buch(c, px >= 48), px)}<em>{px}</em></span>' for px in (48, 32, 16))
         haupt += f'<div>{lockup(buch(c), 140)}<div class="reihe">{klein}<i>{name}</i></div></div>'
         reihe = svg(buch(c), 64) + '<span class="strich"></span>' + ''.join(svg(fn(a), 48) for _, _, _, fn, a in APPS)
@@ -181,9 +186,9 @@ def main():
         schreiben(f'app-{k}.svg', fn(c))
         apps += (f'<div class="app">{svg(fn(c), 112)}<b>{name}</b><span>{symbol}</span>'
                  f'<div class="mini">{svg(fn(c), 32)}{svg(fn(c), 16)}</div></div>')
-    html = f'''<!doctype html><html lang="de-CH"><meta charset="utf-8"><title>ViaTempo: Logo-Entwürfe</title><style>
-@font-face {{ font-family: B; src: url("../../gemeinsam/schriften/bricolage-grotesque.woff2"); font-weight: 200 800; }}
-@font-face {{ font-family: A; src: url("../../gemeinsam/schriften/atkinson-hyperlegible-400.woff2"); }}
+    html = f'''<!doctype html><html lang="de-CH"><meta charset="utf-8"><title>ViaTempo: Logo und Zeichen</title><style>
+@font-face {{ font-family: B; src: url("../schriften/bricolage-grotesque.woff2"); font-weight: 200 800; }}
+@font-face {{ font-family: A; src: url("../schriften/atkinson-hyperlegible-400.woff2"); }}
 body {{ margin: 0; background: {BG}; color: {INK}; font: 16px/1.5 A, sans-serif; width: 1200px; }}
 header {{ padding: 40px 48px 8px; }} h1 {{ font: 400 40px/1.1 B; margin: 0 0 8px; letter-spacing: -0.02em; }}
 header p, .t {{ margin: 0; color: #5d5759; }} h2 {{ font: 500 24px B; margin: 0 0 4px; }}
@@ -200,10 +205,10 @@ i {{ font-style: normal; font-size: 14px; color: #5d5759; }} .reihe i {{ margin-
 .zus {{ display: flex; align-items: center; gap: 12px; margin-top: 16px; }} .zus i {{ width: 120px; }}
 .strich {{ width: 1px; height: 40px; background: #d9d4cd; margin: 0 8px; }}
 .zwei .lock .wort {{ font-size: 32px; }}
-</style><header><h1>ViaTempo: Logo-Entwürfe</h1><p>Regel der Familie: offenes Sechseck in der dunklen Farbe, ein Symbol in zwei Tönen, darüber die Spirale im hellen Ton. Jede App behält ihre Farbe.</p></header>
+</style><header><h1>ViaTempo: Logo und Zeichen</h1><p>Regel der Familie: offenes Sechseck in der dunklen Farbe, ein Symbol in zwei Tönen, darüber die Spirale im hellen Ton. Jede App behält ihre Farbe.</p></header>
 <section><h2>Hauptlogo C</h2><p class="t">Unter 48 px ohne die kleinen Spiralen auf den Seiten.</p><div class="zwei">{haupt}</div></section>
 <section><h2>Apps</h2><p class="t">Darunter je 32 und 16 px.</p><div class="apps">{apps}</div></section>
-<section><h2>Zusammen</h2><p class="t">Hauptlogo neben allen Apps. Der Haushalt bekommt in Schritt 3 eine neue Farbe.</p>{zusammen}</section>
+<section><h2>Zusammen</h2><p class="t">Hauptlogo neben allen Apps.</p>{zusammen}</section>
 <section><h2>Reserve A</h2><div class="zwei">{reserve}</div></section></html>'''
     with open(os.path.join(HIER, 'uebersicht.html'), 'w', encoding='utf-8') as d:
         d.write(html + '\n')
