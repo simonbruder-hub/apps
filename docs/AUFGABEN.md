@@ -101,9 +101,22 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
   `gemeinsam/bausteine.css` (Knopf, Pille, Chip, Suche, Filter, Zeile, leerer Zustand, Glaskarte), Icons von Lucide
   in `gemeinsam/icons/`. Die Startseite erzeugt `startseite/bau.py` (Python ohne Abhängigkeiten) aus `apps.json`,
   dazu die Stilseite `/apps/stil/` mit allen Bausteinen; Pages baut beide bei jedem Merge. Kochbuch, Lohnrechner und
-  Vorlage behalten `gemeinsam/basis.css` bis Schritt 5 (Wahl von Simon), damit keine App halb alt und halb neu
+  Vorlage behalten `gemeinsam/basis.css` bis Schritt 8 (Wahl von Simon), damit keine App halb alt und halb neu
   aussieht. Tests: Kontraste aller Farbpaare und der Zeichen, Inhalt und Links des Builds, axe auf beiden Seiten
   (hell, dunkel, Handy, Laptop), Suche, Filter, Stapel und Farbschema.
+- Lernen (15.12.2026, Aufgabe 9 Schritt 4): Zwei eigene Lern-Apps. **Sprachen** (Spanisch A1, dann A2 und höher,
+  später Englisch) und **Elektrotechnik** (Arbeitsname ET-App) mit allen Modulen des Studiengangs, auch Mathematik,
+  Physik und Informatik: Modul wählen, Prüfungen wie im RADS-Trainer digital lösen oder als PDF herunterladen. Alte
+  Prüfungen nie 1:1 übernehmen, sondern Aufbau und Aufgabentypen in einer eigenen, sauberen Fassung in LaTeX. Module
+  in wenigen Obergruppen, darunter die Module mit Kürzel aus der Modultabelle der FHNW (Vorschlag in
+  `docs/UEBERSICHT.md`); ein Modul kommt dazu, wenn Simon es braucht. Zugang: zuerst alles offen, pro Inhalt so
+  vorbereitet, dass einzelne Inhalte später nur mit FHNW-Login sichtbar sind. Unterlagen der Dozierenden (Skripte,
+  alte Prüfungen) nie ins Repo, nur in die Ablage mit Login und erst mit Erlaubnis. Die Formelsammlungen bleiben im
+  Repo `fhnw-formelsammlungen_overleaf`, solange Overleaf es synchronisiert; ihre PDFs kommen in die ET-App. Projekt-
+  und Bachelor-Repos bleiben privat und getrennt. Am Ende ein Repo für die Apps (ersetzt «Die Repos bleiben
+  getrennt»), wo es sicherer ist zuerst getrennt und später zusammengeführt; der Study Hub wird privat. Eigene Domain
+  erst, wenn alles gut läuft und Kollegen und Bekannte es ausführlich getestet haben. Nach dem Ausbau eine Runde
+  Qualität (Schritt 8); Stand aller Apps und Fächer, Ideen und Prüfliste in `docs/UEBERSICHT.md`.
 
 ## Aufgaben
 
@@ -165,21 +178,25 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
    2. Logo und Entwürfe der Startseite (erledigt, PR `simonbruder-hub/apps#20`; Entscheide oben unter «Marke und
       Startseite»).
    3. Designsystem und Startseite (erledigt, PR `simonbruder-hub/apps#21`; Entscheide oben unter «Designsystem»).
-   4. Angebote anschliessen: Study Hub (GitHub-Organisation `viatempo`, falls frei; Pages einschalten), Bewerben (Tracker, Vorlagen),
-      Infoseite pro App. Wunsch von Simon (15.12.2026): alles zum Lernen an einem Ort, pro Fach von den Grundlagen
-      bis zur Vertiefung: eigene Quiz, Formelsammlungen, Skripte, Übungen und alte Prüfungen, nur für Studierende und
-      Simon; die Lern-Repos am Ende in eines. Vorschlag: Ort ist der Study Hub. Eigene Inhalte (Quiz, Zusammenfassungen)
-      offen wie `faecher/` dort; Unterlagen der Dozierenden nie ins öffentliche Repo, nur in die Ablage mit Login
-      (Studierenden-Mail und Freischaltung durch Simon), vorher die Erlaubnis von FHNW und Dozierenden klären.
-      `fhnw-formelsammlungen_overleaf` bleibt eigenes Repo, solange Overleaf es synchronisiert (ein Repo pro Projekt),
-      die PDFs kommen in die Ablage. Projekt- und Bachelor-Repos bleiben privat und getrennt. Offen: wo die Quiz
-      liegen und in welchem Format. Details in `docs/AUFGABEN.md` des Study Hub, in einem eigenen Chat.
-   5. Apps angleichen, ein Chat pro App: Lohnrechner, Kochbuch, Taktwerk (Standardstil), Haushalt, Study Hub,
-      Lernlabor. Massstab ist eine Prüfliste aus Simons Regeln: Kontrast 4.5:1 für Text und 3:1 für Ränder und Fokus,
-      Ziele 44 px, Abstände aus der Skala, eine Hauptaktion pro Ansicht, `tabular-nums`, leere Zustände mit erstem
-      Schritt, kurze direkte Texte.
-   6. Bereit zum Anbieten: Datenschutz, Impressum, Lizenz (heute in keinem Repo), Test mit 5 Personen, Domain und
-      Markenprüfung (Swissreg).
+   4. Fundament für die Lern-Apps: Modulkatalog (Obergruppen, Module mit Kürzel und Name), ein Format für Karten, Quiz
+      und Aufgaben (Text und Formeln in Markdown, später daraus auch PDF über LaTeX), Zugang pro Inhalt vorbereitet,
+      ein gemeinsamer Kern für beide Apps mit eigenem Aussehen pro App. Im Study Hub den stündlichen Abruf der
+      Stundenpläne abstellen. Simon: Study Hub auf privat stellen, Student Developer Pack beantragen. Nach den
+      Prüfungen: Taktwerk-Updates umziehen, `apps` privat, Study Hub als Ordner nach `apps`, Adresse der Lern-Apps
+      (GitHub-Organisation oder eigene Domain), Supabase für die Ablage.
+   5. Sprachen-App: zuerst Spanisch A1 aus dem Study Hub, dabei die Vorlage auf das neue Design umstellen; dann A2 und
+      höher, später Englisch.
+   6. ET-App: Modul wählen, Karten für mündliche Prüfungen, Quiz, Prüfung auf Zeit, Fehler nach Plan wiederholen.
+      Zuerst die Module der nächsten Prüfungen (rads mit dem bestehenden Trainer, mev, ele, msee), dann das
+      Blockmodul, danach laufend nach Bedarf. Später PDF-Prüfungen aus LaTeX, Formelbuch, Lernlabor und Ablage.
+   7. Lebenslauf-App (Bereich Bewerben): im Formular mit Vorschau ausfüllen oder die LaTeX-Vorlage herunterladen;
+      Design, Farben, Foto ja oder nein und seine Form, Sprachen mit Regler; Lebenslauf, Brief, Dossier oder einzelne
+      Bausteine. Dazu der Bewerbungs-Tracker.
+   8. Qualität, ein Chat pro App (ersetzt «Apps angleichen»): Prüfliste und Stand in `docs/UEBERSICHT.md`; Design aus
+      `gemeinsam/` mit eigenem Charakter pro App, Sicherheit, Stabilität, Taktwerk-Spiele aufräumen (wenige, dafür
+      gute), jede App einzeln installierbar.
+   9. Bereit zum Anbieten: Infoseite pro App, Datenschutz, Impressum, Lizenz (heute in keinem Repo), Test mit Kollegen
+      und Bekannten, dann Domain und Markenprüfung (Swissreg).
 
    Funde vom 15.12.2026: Startseite veraltet (Lernlabor vorne, Study Hub fehlt), 5 Akzentfarben mit 5 farbigen
    Hauptknöpfen, auf dem Handy 5300 px lang, Navigation bricht um. In `gemeinsam/basis.css`: Rand der Eingabefelder
@@ -206,7 +223,7 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
   `node scripts/apps.mjs pruefen` (Liste, Bereiche, Ordner). CI: ein Job pro App aus der Liste, Taktwerk
   mit eigenem Job. `npm run db:test` in `taktwerk/` prüft auch `konten/zugang.sql` (Zugang des gemeinsamen
   Projekts).
-- Aussehen: `gemeinsam/basis.css` gilt bis Schritt 5 für Kochbuch, Lohnrechner und Vorlage, die Startseite nutzt
+- Aussehen: `gemeinsam/basis.css` gilt bis Schritt 8 für Kochbuch, Lohnrechner und Vorlage, die Startseite nutzt
   `gemeinsam/tokens.css` und `gemeinsam/bausteine.css`. Nach Änderungen dort die betroffenen Apps ansehen (hell,
   dunkel, 360 px breit) und ihre Tests laufen lassen.
 - Playwright in der Cloud: Chromium unter `/opt/pw-browsers/chromium`. Lokale Config mit

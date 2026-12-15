@@ -14,7 +14,7 @@ eigenem `package.json`; Befehle immer im Ordner der App.
 | `lernlabor/` | Elektrotechnik-Lernapp; vorerst stillgelegt, soll in den Study Hub (Repo `study-hub`) umziehen | `lernlabor/README.md` |
 | `vorlage/` | Leere App mit Beispiel und Tests, Ausgangspunkt für neue Apps (nicht veröffentlicht) | `vorlage/README.md` |
 | `startseite/` | Startseite und Stilseite (`/apps/stil/`), mit Python aus `apps.json` erzeugt | `startseite/README.md` |
-| `gemeinsam/` | Gemeinsames Aussehen: `tokens.css` und `bausteine.css` (Startseite), Logo, Icons; `basis.css` der Apps bis Aufgabe 9, Schritt 5 | `gemeinsam/README.md` |
+| `gemeinsam/` | Gemeinsames Aussehen: `tokens.css` und `bausteine.css` (Startseite), Logo, Icons; `basis.css` der Apps bis Aufgabe 9, Schritt 8 | `gemeinsam/README.md` |
 | `konten/` | Gemeinsames Supabase-Konto (Projekt von Taktwerk, auch Haushalt): Anleitung fürs Dashboard, SQL für den Zugang | `konten/README.md` |
 
 Die Haushalt-App ist nur auf der Startseite verlinkt, sie liegt im eigenen Repo `haushaltskasse-app`.

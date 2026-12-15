@@ -8,23 +8,45 @@ Begriffe: **fertig**, **teilweise** (begonnen oder Gerüst), **geplant** (entsch
 
 ## 1 Fächer
 
-### Elektrotechnik
+### Module (Vorschlag)
 
-| Fach | Formelsammlung (LaTeX) | Formelbuch (Study Hub) | Notizen, Karten, Quiz | Trainer | Lernlabor |
+Wenige Obergruppen nach Themen, darunter die Module mit Kürzel aus der
+[Modultabelle der FHNW](https://www.fhnw.ch/de/technik-umwelt/studium/rund-ums-studium/modultabellen/modultabelle-eit-ab-25hs_final_sg-3.pdf).
+Sie gilt ab Studienbeginn HS25, für frühere Jahrgänge können Namen abweichen. Eine Auswahl, weitere Module aus der
+Tabelle jederzeit. Ein Modul kommt in die App, wenn Simon es braucht. **Fett:** die Module der nächsten Prüfungen.
+
+| Obergruppe | Module |
+| --- | --- |
+| Mathematik | lalg1 Lineare Algebra 1, alg Algebra, an1 bis an3E Analysis 1 bis 3, mds Modellieren dynamischer Systeme, wst Wahrscheinlichkeitstheorie und Statistik |
+| Physik | mech Mechanik, wus Wärme und Strahlung, elmag Elektromagnetismus, sww Schwingungen und Wellen, thd Thermodynamik, werkE Werkstoffe |
+| Elektrotechnik und Elektronik | aet1 und aet2 Allgemeine Elektrotechnik, ant Analogtechnik, astGL Analoge Schaltungstechnik, dt1 und dt2 Digitaltechnik, emtL Labor Elektrische Messtechnik, mst Mess- und Sensortechnik |
+| Signale und Regelung | siv Signalverarbeitung, dsvGL und dsv Digitale Signalverarbeitung, komGL Kommunikationstechnik, rtGL Regelungstechnik Grundlagen, **rads Reglerauslegung für dynamische Systeme** |
+| Energie und Antriebe | eetGL Elektrische Energietechnik, leaGL Leistungselektronik und Antriebe, **ele Effiziente Leistungselektronik**, dya Dynamische Antriebe, **mev Moderne Energieversorgung**, spe Smart Power Engineering, **msee Moderne Speichertechnologien für elektrische Energie**, enau Energieautomation, enwi Energiewirtschaft |
+| Informatik | oop1 und oop2 Objektorientierte Programmierung, spy Scientific Python, mcGL Mikrocontroller, dnet Datennetze, matl MATLAB-Workshop, pyws Python-Workshop |
+
+Sprachen haben eine eigene App: Spanisch, später Englisch (den1, den2, ten1, ten2).
+
+**Nächste Prüfungen** (Stand 15.12.2026): rads Test 2, msee, Spanisch; danach mündlich mev, rads und ele; dann ein
+Blockmodul von zwei Wochen.
+
+### Was es schon gibt
+
+| Modul | Formelsammlung (LaTeX) | Formelbuch (Study Hub) | Notizen, Karten, Quiz | Trainer | Lernlabor |
 | --- | --- | --- | --- | --- | --- |
-| RADS | fertig: Kompakt, Teile 1 bis 4, Gesamt, Handnotiz | nein | Kapitel 2 und 3 fertig, Kapitel 1 Gerüst; Karten und Quiz zu Kapitel 2 | fertig: 3 Stufen, dazu eine Generalprobe | nein |
-| RtGl | teilweise: Reserve in RADS Teil 1 (PID, Einstellregeln, Zweipunktregler) | nein | nein | geplant | nein |
-| Grundlagen: Gleichstrom, Wechselstrom, Schaltvorgänge | nein | 22 Knoten | nein | nein | 16 Aufgaben in 3 Stufen |
-| Wärmetransport | nein | 2 Knoten | nein | nein | nein |
-| Elektromagnetismus | nein | nein | nein | nein | Platzhalter |
+| rads | fertig: Kompakt, Teile 1 bis 4, Gesamt, Handnotiz | nein | Kapitel 2 und 3 fertig, Kapitel 1 Gerüst; Karten und Quiz zu Kapitel 2 | fertig: 3 Stufen, dazu eine Generalprobe | nein |
+| rtGL | teilweise: Reserve in RADS Teil 1 (PID, Einstellregeln, Zweipunktregler) | nein | nein | geplant | nein |
+| aet1, aet2: Gleichstrom, Wechselstrom, Schaltvorgänge | nein | 22 Knoten | nein | nein | 16 Aufgaben in 3 Stufen |
+| wus: Wärmetransport | nein | 2 Knoten | nein | nein | nein |
+| elmag | nein | nein | nein | nein | Platzhalter |
+| msee, mev, ele | nein | nein | nein | nein | nein |
 
-- **Weitere Module:** Die Liste aller Module (Semester, Grundlagen bis Vertiefung) fehlt noch. Die Modulcodes im
-  Formelbuch sind Beispiele (ETG1, ETG2, LEL).
 - **RADS** hat dazu MATLAB- und Simulink-Vorlagen, ein Python-Skript zum Prüfen von Zustandsraum-Rechnungen und eine
   Fallenliste.
 - **Prüfungen als eigene LaTeX-Fassung** gibt es noch für kein Fach (geplant in der ET-App). Eine Probeprüfung steht
   in RADS Teil 2.
-- **Ablage** für Skripte, Übungen und alte Prüfungen: im Study Hub gebaut, ohne Server noch leer.
+- **Ablage** für Skripte, Übungen und alte Prüfungen: im Study Hub gebaut, ohne Server noch leer. Unterlagen der
+  Dozierenden kommen nie ins Repo, nur dorthin und erst mit Login und Erlaubnis.
+- **Modulcodes im Formelbuch** sind noch Beispiele (ETG1, ETG2, LEL), sie werden durch die Kürzel oben ersetzt.
 
 Wo es liegt: Formelsammlung und Notizen im privaten Repo `fhnw-formelsammlungen_overleaf` (Overleaf und Obsidian),
 Formelbuch, Ablage und Spanisch im Repo `study-hub`, das Lernlabor in `lernlabor/`. Der RADS-Trainer und die
@@ -36,13 +58,16 @@ Generalprobe sind Artifacts auf claude.ai und noch in keinem Repo.
 | --- | --- | --- | --- | --- |
 | Spanisch A1 | fertig | fertig | fertig | fertig: Lücken, Lesen, ganze Verbtabellen, Probeprüfung |
 | Spanisch A2 und höher | geplant | geplant | geplant | geplant |
+| Englisch | Idee | Idee | Idee | Idee |
 
 ### Ideen zum Lernen
 
 - Jede Aufgabe aus einer Quelle: digital lösen oder als PDF aus LaTeX herunterladen (Wunsch, geplant in der ET-App).
+- Karten für mündliche Prüfungen: Frage lesen, laut antworten, aufdecken, selbst bewerten.
 - Karten aus Obsidian (Callout `[!question]-`) automatisch in die App holen und nach Plan wiederholen
   (Spaced Repetition).
 - Die Fallenliste als eigenes Quiz: gezielt die eigenen Fehler üben.
+- Eine eigene Quiz-Datei laden, die nur auf dem Gerät bleibt, zum Beispiel für ein Blockmodul.
 - Vom Knoten im Formelbuch direkt zu passenden Aufgaben im Trainer und zurück.
 - Prüfungsmodus auf Zeit, mit Auswertung pro Thema.
 - MATLAB-, Simulink- und PLECS-Vorlagen pro Modul zum Herunterladen.
@@ -103,21 +128,21 @@ Generalprobe sind Artifacts auf claude.ai und noch in keinem Repo.
 
 | App | Bereich | Inhalt |
 | --- | --- | --- |
-| Sprachen-App | Lernen | Spanisch A1 aus dem Study Hub, dann A2 und höher |
-| ET-App | Lernen | alle Module der Elektrotechnik: Modul wählen, Prüfungen digital lösen oder als PDF laden, Trainer, Formelbuch, Lernlabor, Ablage |
+| Sprachen-App | Lernen | Spanisch A1 aus dem Study Hub, dann A2 und höher, später Englisch |
+| ET-App | Lernen | alle Module des Studiengangs, auch Mathematik, Physik und Informatik: Modul wählen, Karten für mündliche Prüfungen, Quiz, Prüfungen digital lösen oder als PDF laden; dazu Trainer, Formelbuch, Lernlabor, Ablage |
 | Lebenslauf-App | Bewerben | Formular oder LaTeX-Vorlage, Designs, Farben, Foto, Sprachen mit Regler; Lebenslauf, Brief, Dossier oder einzelne Bausteine |
 | Bewerbungs-Tracker | Bewerben | Stellen, Status, Fristen, Nachfassen; die Daten bleiben im Browser |
 
 ## 3 Qualität
 
-Nach dem Ausbau, eine App pro Chat. Ziel: Jede App läuft sauber, lässt sich einzeln installieren, passt zur Familie
-und hat trotzdem ihren eigenen Charakter.
+Nach dem Ausbau (Aufgabe 9, Schritt 8), eine App pro Chat. Ziel: Jede App läuft sauber, lässt sich einzeln
+installieren, passt zur Familie und hat trotzdem ihren eigenen Charakter.
 
 ### Prüfliste
 
 | Bereich | Massstab |
 | --- | --- |
-| Design | Tokens aus `gemeinsam/`, Kontrast 4.5:1 für Text und 3:1 für Ränder, Ziele 44 px, eine Hauptaktion pro Ansicht, leere Zustände mit erstem Schritt |
+| Design | Tokens aus `gemeinsam/`, Abstände aus der Skala, Kontrast 4.5:1 für Text und 3:1 für Ränder, Ziele 44 px, eine Hauptaktion pro Ansicht, `tabular-nums` für Zahlen, leere Zustände mit erstem Schritt |
 | Charakter | eigene Farbe und eigenes Zeichen, eine Besonderheit, die nur diese App hat |
 | Sicherheit | keine Schlüssel im Code, Regeln der Datenbank getestet, Content Security Policy, Abhängigkeiten aktuell |
 | Stabilität | Unit- und Browsertests in der CI, keine wackligen Tests |
@@ -158,9 +183,7 @@ Entfernte Spiele bleiben in der Git-Geschichte und lassen sich zurückholen.
 
 ## 4 Offene Entscheide
 
-1. Was ist offen, was nur mit FHNW-Login: Formelbuch, Lernlabor, Sprachen-App, Lebenslauf-App, Formelsammlungen,
-   Prüfungen, Ablage.
-2. Reihenfolge der Schritte: Fundament, Sprachen-App, ET-App, Lebenslauf-App, Qualität, Testen und Anbieten.
-3. Liste aller Module.
+1. Obergruppen der Module (Vorschlag in Abschnitt 1).
+2. Welches Blockmodul nach den mündlichen Prüfungen kommt (mev heisst in der Tabelle «Moderne Energieversorgung»).
+3. Termine von msee und Spanisch.
 4. RADS-Trainer und Generalprobe als HTML-Dateien ins Repo holen.
-5. Nächste Prüfungstermine, damit das passende Fach zuerst kommt.
