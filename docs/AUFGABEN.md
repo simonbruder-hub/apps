@@ -78,8 +78,23 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
   Listen mit Trennlinien und runden Pfeilknöpfen statt Karten, echte Bildschirmfotos der Apps, dunkler Abschluss mit
   grossem Namen im Hintergrund des Fusses. Nicht übernehmen: Fliesstext 14 px (bei uns mindestens 16 px), sehr lange
   Seite (dort 11800 px), Werbesprache und «Sie» (bei uns «du», kurz und direkt), Kundenlogos und Kennzahlen. Die Titel
-  setzt Ebury in KMR Apparat (kostenpflichtig); in Schritt 2 Bricolage Grotesque in normaler Stärke mit einer freien
-  Alternative vergleichen.
+  setzt Ebury in KMR Apparat (kostenpflichtig), bei uns Bricolage Grotesque in normaler Stärke (frei, Wahl von Simon).
+- Marke und Startseite (15.12.2026, Aufgabe 9 Schritt 2, PR `simonbruder-hub/apps#20`): Hauptfarbe Waldgrün; das Grün
+  des Haushalts ist fast gleich, darum bekommt der Haushalt in Schritt 3 eine neue Farbe (frei sind etwa Beere oder
+  Oliv), dort auch Study Hub (Petrol, nah an Grün) prüfen. Wortmarke «ViaTempo», Titel in Bricolage Grotesque. Logo:
+  offenes Buch in drei Tönen im offenen Sechseck, darüber eine Spirale für Weg und Zeit (Reserve: zwei Blätter als V
+  mit Ranke). Jede App hat ein eigenes Zeichen nach derselben Regel (offenes Sechseck in ihrer dunklen Farbe, Symbol
+  in zwei Tönen, darüber die Spirale im hellen Ton): Taktwerk Metronom, Lernlabor Kolben, Study Hub Doktorhut,
+  Kochbuch Topf mit Dampf, Haushalt Haus, Lohnrechner Banknoten, Bewerben Papierflieger. SVG und Generator in
+  `docs/logo/` (`python3 docs/logo/logo.py`, Übersicht `uebersicht.html`), später kann ein Designer alles ausarbeiten.
+  Illustrationen sparsam (leere Zustände, Fehlerseite, Erfolgsmomente): kräftige Kontur, flächige Farbe, Spiralmuster,
+  Ton in Ton; keine fremden Figuren. Die Startseite folgt dem Entwurf «Kombination» in `docs/entwuerfe/startseite/`
+  (`kombi.html`, erzeugt mit `python3 docs/entwuerfe/startseite/bau.py`): am Laptop der ruhige Einstieg mit Titel und
+  Bildschirmfotos (Entwurf A), am Handy der Startbildschirm mit Suche, Schnellstart und allen Apps mit Filter (Entwurf
+  C), die Strichsymbole der Bereiche aus Entwurf B. Dazu nach Ebury die vier Bereiche als Kartenstapel mit bewegten
+  Bildern (`figuren.py`) und ein Abschnitt, in dem das Bild stehen bleibt und beim Scrollen wechselt; am Ende der
+  dunkle Abschluss mit grossem Namen. Die Entwürfe A, B und C bleiben dort zum Vergleich; zum Durchklicken als
+  Artefakt: https://claude.ai/artifact/6a2muJFkFE6w1Uuiu5R8sc.
 
 ## Aufgaben
 
@@ -137,42 +152,14 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
    noch alle Geräte ab, eine Zeile in `v2/src/lib/sync.ts`). Ein Teil pro Chat.
 9. **Website als Plattform** (Entscheide und Designrichtung oben, 15.12.2026). Ein Chat pro Schritt, vor jedem
    Schritt entscheidet Simon.
-   1. Zielbild und Struktur (erledigt, PR `simonbruder-hub/apps#19`; Name ViaTempo, Schreibweise im Logo in Schritt 2).
-   2. Entwürfe: 2 bis 3 klickbare Varianten der Startseite mit echten Inhalten, Handy und Laptop, hell und dunkel,
-      nach der Designrichtung; Simon wählt oder kombiniert. Hauptfarbe Waldgrün (Wahl von Simon, 15.12.2026). Das Grün
-      des Haushalts ist fast gleich, darum bekommt der Haushalt in Schritt 3 eine neue Farbe (frei sind etwa Beere
-      oder Oliv); Study Hub (Petrol) liegt nah an Grün, dort ebenfalls prüfen. Logo (Entwurf vom 15.12.2026):
-      Hauptlogo C, ein offenes Buch in drei Tönen im offenen Sechseck, darüber eine Spirale für Weg und Zeit; Reserve
-      A, zwei Blätter als V mit Ranke. Jede App bekommt ein eigenes Zeichen nach derselben Regel: Sechseck in ihrer
-      dunklen Farbe, Symbol in zwei Tönen, darüber die Spirale im hellen Ton (Taktwerk Metronom, Lernlabor Kolben,
-      Study Hub Doktorhut, Kochbuch Topf mit Dampf, Haushalt Haus, Lohnrechner Banknoten, Bewerben Papierflieger;
-      passen laut Simon vorerst). SVG und Generator in `docs/logo/` (`python3 docs/logo/logo.py`, Übersicht
-      `uebersicht.html`); Wortmarke «ViaTempo» mit zwei Grossbuchstaben (Wahl von Simon, 15.12.2026). Später kann ein
-      Designer alles ausarbeiten. Inspiration von Simon: geometrisches Zeichen aus wenigen Flächen, symmetrisch, Tiefe
-      durch drei Töne einer Farbe (offenes Buch mit Blättern und Raute in Blau, vermutlich eine Stockgrafik, darum nur
-      als Richtung). Illustrationen: kräftige Kontur, flächige Farbe, Spiralmuster (Inspiration von Simon:
-      Teufelsfrucht aus One Piece; fremdes Werk, darum nur Stil und Spirale, keine Frucht). Sparsam einsetzen (leere
-      Zustände, Fehlerseite, Erfolgsmomente), Ton in Ton in der Markenfarbe; die Oberfläche bleibt ruhig. Die
-      Cloud-Umgebung «Applications» erlaubt für den Vergleich ebury.com, www.ebury.com, cdn.prod.website-files.com und
-      media.ebury.com; danach wieder entfernen.
-      Stand 15.12.2026: drei Entwürfe in `docs/entwuerfe/startseite/`: A «Ruhig» (nah an Ebury, Bildschirmfotos der
-      Apps, Listen, dunkler Abschluss), B «Bereiche» (vier Kacheln auf Waldgrün, am Handy Sprungleiste unten), C
-      «Startbildschirm» (Suche, Schnellstart, alle Apps als Zeichen mit Filter). Wahl von Simon (15.12.2026): am Laptop
-      A (hell), am Handy C (dunkel), dazu die Bereichssymbole von B und die Schreibweise «ViaTempo»; Titelschrift
-      Bricolage Grotesque wie in A und C (von Simon noch zu bestätigen). Dazu zwei Bewegungen nach Ebury: die vier
-      Bereiche als Kartenstapel (jede Karte bleibt beim Scrollen oben hängen, die nächste schiebt sich darüber, die
-      verdeckte wird kleiner und blasser; rechts pro Bereich ein bewegtes Bild aus `figuren.py`: Buch blättert, Pendel
-      schwingt, Flieger fliegt, Topf dampft) und ein Abschnitt, in dem das Bild rechts stehen bleibt und mit jedem
-      Schritt wechselt (Bildschirmfotos der Apps mit Glaskarten). Umgesetzt als Entwurf «Kombination» (`kombi.py`,
-      `kombi.html`); A, B und C bleiben zum Vergleich. Erzeugen mit `python3 docs/entwuerfe/startseite/bau.py`,
-      Vorschaubilder mit `node docs/entwuerfe/startseite/vorschau.cjs`; die Bildschirmfotos der Apps (hell und dunkel)
-      liegen in `bilder/`. Zum Durchklicken als Artefakt: https://claude.ai/artifact/6a2muJFkFE6w1Uuiu5R8sc. Offen: OK
-      von Simon zur Kombination, dann Schritt 3.
+   1. Zielbild und Struktur (erledigt, PR `simonbruder-hub/apps#19`; Name ViaTempo).
+   2. Logo und Entwürfe der Startseite (erledigt, PR `simonbruder-hub/apps#20`; Entscheide oben unter «Marke und
+      Startseite»).
    3. Designsystem und Startseite: Tokens in `gemeinsam/` (Abstände in 8er-Schritten, Schriftskala mit klaren
       Sprüngen, eine Akzentfarbe, Farben der Apps und Kategorien nur als Erkennungszeichen, Bewegung mit
       `prefers-reduced-motion`, Ziele mindestens 44 px, ein Icon-Set), Stilseite mit allen Bausteinen, Kontrast- und
       axe-Test in der CI. `apps.json` mit Kategorie, Status und Kurztext, auch für Apps aus anderen Repos; die
-      Startseite wird daraus erzeugt. Kategorien als Sprungleiste, auf dem Handy unten.
+      Startseite wird daraus erzeugt. Aufbau nach dem Entwurf «Kombination» (Entscheide oben).
    4. Angebote anschliessen: Study Hub (GitHub-Organisation `viatempo`, falls frei; Pages einschalten), Bewerben (Tracker, Vorlagen),
       Infoseite pro App.
    5. Apps angleichen, ein Chat pro App: Lohnrechner, Kochbuch, Taktwerk (Standardstil), Haushalt, Study Hub,
@@ -213,7 +200,7 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
   `tests/e2e/sound.spec.ts` bildet die Ton-Sperre darum nach.
 - 3D-Spiele laufen ohne Grafikkarte sehr langsam. E2E-Tests mit 3D unter Last einzeln wiederholen.
 - Der E2E-Test «läuft nach dem Neuladen an der richtigen Stelle weiter» (mobile) schlägt lokal fehl, in der CI
-  läuft er durch.
+  meist nicht (15.12.2026 einmal mit Zeitüberschreitung bei einer Änderung nur in `docs/`).
 - `pkill` immer in einem eigenen Bash-Aufruf.
 - Desktop-App: `npm run build:desktop` baut die eingebaute App nach `dist/desktop`. Rust prüfen im Ordner
   `taktwerk/desktop/src-tauri` mit `cargo check` (Linux braucht `libwebkit2gtk-4.1-dev libasound2-dev`). Die echte App
