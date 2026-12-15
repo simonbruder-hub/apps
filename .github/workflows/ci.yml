@@ -20,7 +20,7 @@ jobs:
       standard: ${{ steps.liste.outputs.standard }}
     steps:
       - uses: actions/checkout@v4
-      - name: apps.json, Ordner und Karten der Startseite prüfen
+      - name: apps.json, Bereiche und Ordner prüfen
         run: node scripts/apps.mjs pruefen
       - id: liste
         run: echo "standard=$(node scripts/apps.mjs ci)" >> "$GITHUB_OUTPUT"

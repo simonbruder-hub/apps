@@ -80,13 +80,14 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
   Seite (dort 11800 px), Werbesprache und «Sie» (bei uns «du», kurz und direkt), Kundenlogos und Kennzahlen. Die Titel
   setzt Ebury in KMR Apparat (kostenpflichtig), bei uns Bricolage Grotesque in normaler Stärke (frei, Wahl von Simon).
 - Marke und Startseite (15.12.2026, Aufgabe 9 Schritt 2, PR `simonbruder-hub/apps#20`): Hauptfarbe Waldgrün; das Grün
-  des Haushalts ist fast gleich, darum bekommt der Haushalt in Schritt 3 eine neue Farbe (frei sind etwa Beere oder
-  Oliv), dort auch Study Hub (Petrol, nah an Grün) prüfen. Wortmarke «ViaTempo», Titel in Bricolage Grotesque. Logo:
+  des Haushalts war fast gleich, darum ist der Haushalt jetzt Beere und der Study Hub Türkisblau statt Petrol (Wahl
+  von Simon in Schritt 3). Wortmarke «ViaTempo», Titel in Bricolage Grotesque. Logo:
   offenes Buch in drei Tönen im offenen Sechseck, darüber eine Spirale für Weg und Zeit (Reserve: zwei Blätter als V
   mit Ranke). Jede App hat ein eigenes Zeichen nach derselben Regel (offenes Sechseck in ihrer dunklen Farbe, Symbol
   in zwei Tönen, darüber die Spirale im hellen Ton): Taktwerk Metronom, Lernlabor Kolben, Study Hub Doktorhut,
   Kochbuch Topf mit Dampf, Haushalt Haus, Lohnrechner Banknoten, Bewerben Papierflieger. SVG und Generator in
-  `docs/logo/` (`python3 docs/logo/logo.py`, Übersicht `uebersicht.html`), später kann ein Designer alles ausarbeiten.
+  `gemeinsam/logo/` (`python3 gemeinsam/logo/logo.py`, Übersicht `uebersicht.html`), später kann ein Designer alles
+  ausarbeiten.
   Illustrationen sparsam (leere Zustände, Fehlerseite, Erfolgsmomente): kräftige Kontur, flächige Farbe, Spiralmuster,
   Ton in Ton; keine fremden Figuren. Die Startseite folgt dem Entwurf «Kombination» in `docs/entwuerfe/startseite/`
   (`kombi.html`, erzeugt mit `python3 docs/entwuerfe/startseite/bau.py`): am Laptop der ruhige Einstieg mit Titel und
@@ -95,6 +96,14 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
   Bildern (`figuren.py`) und ein Abschnitt, in dem das Bild stehen bleibt und beim Scrollen wechselt; am Ende der
   dunkle Abschluss mit grossem Namen. Die Entwürfe A, B und C bleiben dort zum Vergleich; zum Durchklicken als
   Artefakt: https://claude.ai/artifact/6a2muJFkFE6w1Uuiu5R8sc.
+- Designsystem (15.12.2026, Aufgabe 9 Schritt 3, PR `simonbruder-hub/apps#21`): `gemeinsam/tokens.css` (Farben hell
+  und dunkel, Abstände in 4er- und 8er-Schritten, Schriftskala, Radien, Ziele 44 px, Bewegung) und
+  `gemeinsam/bausteine.css` (Knopf, Pille, Chip, Suche, Filter, Zeile, leerer Zustand, Glaskarte), Icons von Lucide
+  in `gemeinsam/icons/`. Die Startseite erzeugt `startseite/bau.py` (Python ohne Abhängigkeiten) aus `apps.json`,
+  dazu die Stilseite `/apps/stil/` mit allen Bausteinen; Pages baut beide bei jedem Merge. Kochbuch, Lohnrechner und
+  Vorlage behalten `gemeinsam/basis.css` bis Schritt 5 (Wahl von Simon), damit keine App halb alt und halb neu
+  aussieht. Tests: Kontraste aller Farbpaare und der Zeichen, Inhalt und Links des Builds, axe auf beiden Seiten
+  (hell, dunkel, Handy, Laptop), Suche, Filter, Stapel und Farbschema.
 
 ## Aufgaben
 
@@ -155,13 +164,16 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
    1. Zielbild und Struktur (erledigt, PR `simonbruder-hub/apps#19`; Name ViaTempo).
    2. Logo und Entwürfe der Startseite (erledigt, PR `simonbruder-hub/apps#20`; Entscheide oben unter «Marke und
       Startseite»).
-   3. Designsystem und Startseite: Tokens in `gemeinsam/` (Abstände in 8er-Schritten, Schriftskala mit klaren
-      Sprüngen, eine Akzentfarbe, Farben der Apps und Kategorien nur als Erkennungszeichen, Bewegung mit
-      `prefers-reduced-motion`, Ziele mindestens 44 px, ein Icon-Set), Stilseite mit allen Bausteinen, Kontrast- und
-      axe-Test in der CI. `apps.json` mit Kategorie, Status und Kurztext, auch für Apps aus anderen Repos; die
-      Startseite wird daraus erzeugt. Aufbau nach dem Entwurf «Kombination» (Entscheide oben).
+   3. Designsystem und Startseite (erledigt, PR `simonbruder-hub/apps#21`; Entscheide oben unter «Designsystem»).
    4. Angebote anschliessen: Study Hub (GitHub-Organisation `viatempo`, falls frei; Pages einschalten), Bewerben (Tracker, Vorlagen),
-      Infoseite pro App.
+      Infoseite pro App. Wunsch von Simon (15.12.2026): alles zum Lernen an einem Ort, pro Fach von den Grundlagen
+      bis zur Vertiefung: eigene Quiz, Formelsammlungen, Skripte, Übungen und alte Prüfungen, nur für Studierende und
+      Simon; die Lern-Repos am Ende in eines. Vorschlag: Ort ist der Study Hub. Eigene Inhalte (Quiz, Zusammenfassungen)
+      offen wie `faecher/` dort; Unterlagen der Dozierenden nie ins öffentliche Repo, nur in die Ablage mit Login
+      (Studierenden-Mail und Freischaltung durch Simon), vorher die Erlaubnis von FHNW und Dozierenden klären.
+      `fhnw-formelsammlungen_overleaf` bleibt eigenes Repo, solange Overleaf es synchronisiert (ein Repo pro Projekt),
+      die PDFs kommen in die Ablage. Projekt- und Bachelor-Repos bleiben privat und getrennt. Offen: wo die Quiz
+      liegen und in welchem Format. Details in `docs/AUFGABEN.md` des Study Hub, in einem eigenen Chat.
    5. Apps angleichen, ein Chat pro App: Lohnrechner, Kochbuch, Taktwerk (Standardstil), Haushalt, Study Hub,
       Lernlabor. Massstab ist eine Prüfliste aus Simons Regeln: Kontrast 4.5:1 für Text und 3:1 für Ränder und Fokus,
       Ziele 44 px, Abstände aus der Skala, eine Hauptaktion pro Ansicht, `tabular-nums`, leere Zustände mit erstem
@@ -188,13 +200,15 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
 
 ## Technische Hinweise
 
-- In jedem App-Ordner aus `apps.json` (`taktwerk/`, `lernlabor/`, `kochbuch/`, `lohn/`, `vorlage/`): `npm run typecheck`,
-  `npm test`, `npm run build`, `npm run test:e2e`; in `taktwerk/` dazu `npm run build:single`. Im Repo-Ordner
-  `node scripts/apps.mjs pruefen` (Liste, Ordner, Karten der Startseite). CI: ein Job pro App aus der Liste, Taktwerk
+- In jedem App-Ordner aus `apps.json` (`taktwerk/`, `lernlabor/`, `kochbuch/`, `lohn/`, `vorlage/`, `startseite/`):
+  `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e`; in `taktwerk/` dazu `npm run build:single`.
+  `startseite/` baut mit Python (`python3 bau.py`), Node braucht es nur für die Tests. Im Repo-Ordner
+  `node scripts/apps.mjs pruefen` (Liste, Bereiche, Ordner). CI: ein Job pro App aus der Liste, Taktwerk
   mit eigenem Job. `npm run db:test` in `taktwerk/` prüft auch `konten/zugang.sql` (Zugang des gemeinsamen
   Projekts).
-- Aussehen: `gemeinsam/basis.css` gilt für Startseite, Kochbuch, Lohnrechner und Vorlage. Nach Änderungen dort alle
-  vier ansehen (hell, dunkel, 360 px breit) und ihre Tests laufen lassen.
+- Aussehen: `gemeinsam/basis.css` gilt bis Schritt 5 für Kochbuch, Lohnrechner und Vorlage, die Startseite nutzt
+  `gemeinsam/tokens.css` und `gemeinsam/bausteine.css`. Nach Änderungen dort die betroffenen Apps ansehen (hell,
+  dunkel, 360 px breit) und ihre Tests laufen lassen.
 - Playwright in der Cloud: Chromium unter `/opt/pw-browsers/chromium`. Lokale Config mit
   `launchOptions.executablePath`, nicht committen. Der Testbrowser ohne Bildschirm erlaubt Ton immer,
   `tests/e2e/sound.spec.ts` bildet die Ton-Sperre darum nach.

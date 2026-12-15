@@ -1,11 +1,122 @@
 {
-  "hinweis": "Liste aller Apps. CI und GitHub Pages bauen jede App mit ordner. website: true veröffentlicht sie unter /<ordner>/app/ und verlangt eine Karte auf der Startseite. ci: eigen hat einen eigenen CI-Job. Apps mit adresse liegen in anderen Repos und sind nur verlinkt. Prüfen: node scripts/apps.mjs pruefen",
+  "hinweis": "Liste aller Apps und Bereiche. Die Startseite wird daraus erzeugt (python3 startseite/bau.py), CI und GitHub Pages bauen jede App mit ordner. website: true veröffentlicht eine App unter /<ordner>/app/ (Weiterleitung und Infoseite in <ordner>/site/). ci: eigen hat einen eigenen CI-Job. Apps mit adresse liegen in anderen Repos und sind nur verlinkt. status bald oder geplant zeigt eine Pille statt eines Links. Die Bereiche ordnen die Apps auf der Startseite, eine App darf in mehreren stehen. Prüfen: node scripts/apps.mjs pruefen",
+  "bereiche": [
+    {
+      "id": "lernen",
+      "name": "Lernen",
+      "icon": "book-open",
+      "titel": "Formeln nachschlagen, Schaltungen ausprobieren und konzentriert lernen.",
+      "zeilen": [
+        { "app": "studyhub", "text": "Formelbuch, Semesterplaner und Spanisch-Trainer, später eine Ablage für alte Prüfungen." },
+        { "app": "taktwerk", "text": "Pomodoro mit Projekten pro Fach und einer Auswertung deiner Lernzeit." },
+        {
+          "app": "lernlabor",
+          "text": "Schaltungen bauen und Strom und Spannung live sehen.",
+          "neben": [{ "text": "Zum Baukasten", "link": "lernlabor/app/#/et/bauen" }]
+        }
+      ]
+    },
+    {
+      "id": "arbeiten",
+      "name": "Arbeiten",
+      "icon": "briefcase",
+      "titel": "Arbeitszeit erfassen, fokussiert arbeiten und den Lohn umrechnen.",
+      "zeilen": [
+        {
+          "app": "taktwerk",
+          "text": "Stechuhr und Pomodoro für die Arbeit, mit Abgleich zwischen deinen Geräten.",
+          "neben": [{ "text": "Mehr erfahren", "link": "taktwerk/" }]
+        },
+        { "app": "lohnrechner", "text": "Monatslohn und Stundenlohn umrechnen, brutto und netto." }
+      ]
+    },
+    {
+      "id": "bewerben",
+      "name": "Bewerben",
+      "icon": "send",
+      "titel": "Bewerbungen im Blick behalten und die Lohnvorstellung prüfen.",
+      "zeilen": [
+        { "app": "bewerben", "text": "Stellen, Fristen und Nachfassen im Blick, dazu Vorlagen für den Lebenslauf in Overleaf." },
+        { "app": "lohnrechner", "text": "Lohnvorstellung prüfen: was vom Bruttolohn netto bleibt." }
+      ]
+    },
+    {
+      "id": "alltag",
+      "name": "Alltag und Freizeit",
+      "kurz": "Alltag",
+      "icon": "house",
+      "titel": "Haushaltskasse, Rezepte und eine kurze Pause zwischendurch.",
+      "zeilen": [
+        {
+          "app": "haushalt",
+          "text": "Einkäufe, Konten, Budget und Ausgleich für zwei.",
+          "neben": [{ "text": "Kasse unterwegs", "link": "https://simonbruder-hub.github.io/haushaltskasse-app/" }]
+        },
+        {
+          "app": "kochbuch",
+          "text": "Rezepte finden, Portionen umrechnen, Einkaufszettel schreiben.",
+          "neben": [{ "text": "Einkaufszettel", "link": "kochbuch/app/#/einkauf" }]
+        },
+        { "app": "taktwerk", "name": "Pausenspiele", "text": "Ein Spiel für jede Pause in Taktwerk, zwei davon in 3D." }
+      ]
+    }
+  ],
   "apps": [
-    { "name": "Taktwerk", "ordner": "taktwerk", "website": true, "ci": "eigen" },
-    { "name": "Lernlabor", "ordner": "lernlabor", "website": true },
-    { "name": "Kochbuch", "ordner": "kochbuch", "website": true },
-    { "name": "Lohnrechner", "ordner": "lohn", "website": true },
-    { "name": "Vorlage", "ordner": "vorlage", "website": false },
-    { "name": "Haushalt", "repo": "simonbruder-hub/haushaltskasse-app", "adresse": "https://simonbruder-hub.github.io/haushaltskasse-app/neu/" }
+    {
+      "id": "taktwerk",
+      "name": "Taktwerk",
+      "ordner": "taktwerk",
+      "website": true,
+      "ci": "eigen",
+      "suchwoerter": "pomodoro timer stechuhr fokus zeit pause spiele lernzeit",
+      "schnellstart": { "text": "Fokus starten", "link": "taktwerk/app/#fokus" }
+    },
+    {
+      "id": "studyhub",
+      "name": "Study Hub",
+      "repo": "simonbruder-hub/study-hub",
+      "status": "bald",
+      "suchwoerter": "formel formelbuch formelsammlung semester planer spanisch quiz prüfung ablage"
+    },
+    {
+      "id": "lernlabor",
+      "name": "Lernlabor",
+      "ordner": "lernlabor",
+      "website": true,
+      "suchwoerter": "schaltung elektrotechnik strom spannung oszilloskop baukasten",
+      "schnellstart": { "text": "Schaltung bauen", "link": "lernlabor/app/#/et/bauen" }
+    },
+    {
+      "id": "lohnrechner",
+      "name": "Lohnrechner",
+      "ordner": "lohn",
+      "website": true,
+      "suchwoerter": "lohn brutto netto stundenlohn monatslohn geld",
+      "schnellstart": { "text": "Lohn umrechnen", "link": "lohn/app/" }
+    },
+    {
+      "id": "bewerben",
+      "name": "Bewerbungen",
+      "status": "geplant",
+      "suchwoerter": "bewerbung lebenslauf vorlage overleaf stelle frist"
+    },
+    {
+      "id": "haushalt",
+      "name": "Haushalt",
+      "repo": "simonbruder-hub/haushaltskasse-app",
+      "adresse": "https://simonbruder-hub.github.io/haushaltskasse-app/neu/",
+      "suchwoerter": "budget geld einkauf konto beleg kasse ausgaben",
+      "schnellstart": { "text": "Haushaltskasse", "link": "https://simonbruder-hub.github.io/haushaltskasse-app/neu/" }
+    },
+    {
+      "id": "kochbuch",
+      "name": "Kochbuch",
+      "ordner": "kochbuch",
+      "website": true,
+      "suchwoerter": "rezept kochen einkauf einkaufszettel portionen essen",
+      "schnellstart": { "text": "Einkaufszettel", "link": "kochbuch/app/#/einkauf" }
+    },
+    { "id": "vorlage", "name": "Vorlage", "ordner": "vorlage", "website": false },
+    { "id": "startseite", "name": "Startseite", "ordner": "startseite", "website": false }
   ]
 }

@@ -93,8 +93,8 @@ die App unter `https://simonbruder-hub.github.io/apps/taktwerk/app/`.
 - **Haushalt auf der Startseite** (Aufgabe 4, erster Schritt): Karte im Abschnitt «Für den Alltag» und Link in der
   Kopfzeile. Die App bleibt im eigenen Repo `simonbruder-hub/haushaltskasse-app` (Build in `neu/`, Adresse
   `/haushaltskasse-app/neu/`); der zweite Knopf führt zur älteren App «Kasse unterwegs» mit der Einkaufsliste.
-  Vorschaubild `img/haushalt.jpg` nur mit erfundenen Daten (Haushalt von Anna und Luca, mit Playwright aufgenommen),
-  Pages kopiert `img/` mit. Auf schmalen Handys bricht die Kopfzeile in zwei Zeilen um, statt seitlich zu überlaufen.
+  Seit Aufgabe 9 (Schritt 3) erzeugt `startseite/` die Startseite aus `apps.json`; das frühere Vorschaubild
+  `img/haushalt.jpg` ist entfallen.
 - **Lohnrechner** (eigene App `../../lohn/`, Details in [`../../lohn/README.md`](../../lohn/README.md)): aus der
   Excel-Vorlage «Berechnung ML auf Std.» gebaut und erweitert. Monatslohn in Brutto-Stundenlohn mit 13. Monatslohn,
   Ferien- und Feiertagszuschlag (Tage / (260 - Tage)), auch rückwärts vom Stundenlohn auf den Monatslohn, Pensum,

@@ -2,9 +2,9 @@
 
 Diese Datei lädt in jedem Chat automatisch. Kurz halten, nur Orientierung.
 
-**Repo:** Simons eigene Apps für Studium und Alltag, eine gemeinsame Website auf GitHub Pages
-(https://simonbruder-hub.github.io/apps/, Startseite `index.html`). Jede App hat ihren eigenen Ordner mit eigenem
-`package.json`; Befehle immer im Ordner der App.
+**Repo:** Simons eigene Apps für Studium und Alltag, eine gemeinsame Website «ViaTempo» auf GitHub Pages
+(https://simonbruder-hub.github.io/apps/, Startseite aus `startseite/`). Jede App hat ihren eigenen Ordner mit
+eigenem `package.json`; Befehle immer im Ordner der App.
 
 | Ordner | App | Stand und Doku |
 |---|---|---|
@@ -13,11 +13,12 @@ Diese Datei lädt in jedem Chat automatisch. Kurz halten, nur Orientierung.
 | `lohn/` | Lohnrechner: Monatslohn und Stundenlohn umrechnen, nach der Excel-Vorlage «Berechnung ML auf Std.» | `lohn/README.md` |
 | `lernlabor/` | Elektrotechnik-Lernapp; vorerst stillgelegt, soll in den Study Hub (Repo `study-hub`) umziehen | `lernlabor/README.md` |
 | `vorlage/` | Leere App mit Beispiel und Tests, Ausgangspunkt für neue Apps (nicht veröffentlicht) | `vorlage/README.md` |
-| `gemeinsam/` | Gemeinsames Aussehen: `basis.css` mit Schriften, Farben, Bausteinen; jede App setzt nur ihre Akzentfarbe | `gemeinsam/README.md` |
+| `startseite/` | Startseite und Stilseite (`/apps/stil/`), mit Python aus `apps.json` erzeugt | `startseite/README.md` |
+| `gemeinsam/` | Gemeinsames Aussehen: `tokens.css` und `bausteine.css` (Startseite), Logo, Icons; `basis.css` der Apps bis Aufgabe 9, Schritt 5 | `gemeinsam/README.md` |
 | `konten/` | Gemeinsames Supabase-Konto (Projekt von Taktwerk, auch Haushalt): Anleitung fürs Dashboard, SQL für den Zugang | `konten/README.md` |
 
 Die Haushalt-App ist nur auf der Startseite verlinkt, sie liegt im eigenen Repo `haushaltskasse-app`.
-`apps.json` listet alle Apps; CI und Pages bauen daraus. Neue App: `vorlage/README.md`.
+`apps.json` listet alle Apps und die Bereiche der Startseite; CI und Pages bauen daraus. Neue App: `vorlage/README.md`.
 
 **Neuer Chat:** «Mach Aufgabe N aus docs/AUFGABEN.md.» Dort stehen Entscheide, Aufgaben und technische Hinweise.
 `taktwerk/docs/STATUS.md` nur für Aufgaben zu Taktwerk lesen.
@@ -42,7 +43,8 @@ npm run build
 PW_CHROMIUM=/opt/pw-browsers/chromium npm run test:e2e
 npm run db:test        # nur taktwerk, braucht PostgreSQL 16; prüft auch konten/zugang.sql
 npm run build:single   # nur taktwerk
-node scripts/apps.mjs pruefen   # im Repo-Ordner: apps.json, Ordner und Karten der Startseite
+node scripts/apps.mjs pruefen   # im Repo-Ordner: apps.json, Bereiche und Ordner
+python3 gemeinsam/logo/logo.py  # im Repo-Ordner: Logo und Zeichen der Apps neu erzeugen
 ```
 
 ## Stolpersteine in der Cloud
