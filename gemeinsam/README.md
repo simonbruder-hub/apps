@@ -2,7 +2,7 @@
 
 Aussehen, das alle Apps teilen. Zwei Stufen: `tokens.css` und `bausteine.css` sind das Designsystem von ViaTempo
 (Startseite und Stilseite `/apps/stil/`, Aufgabe 9). `basis.css` nutzen Kochbuch, Lohnrechner und die Vorlage, bis sie
-in Aufgabe 9, Schritt 5 umgestellt werden. Taktwerk behält seine 17 Stile; die Grundfarben von `basis.css` sind die
+in Aufgabe 9, Schritt 8 umgestellt werden. Taktwerk behält seine 17 Stile; die Grundfarben von `basis.css` sind die
 seines Standardstils.
 
 | Datei | Inhalt |
@@ -21,7 +21,7 @@ Bausteine. Eine neue App bekommt ihr Zeichen in `logo/logo.py` und ihre Farben i
 Die Schriften liegen im Repo statt bei Google: kein Aufruf an fremde Server, und eine installierte App hat sie
 schon beim ersten Start offline (Vite packt sie in den Build, der Service Worker speichert sie).
 
-## Einbinden (basis.css, bis Schritt 5)
+## Einbinden (basis.css, bis Schritt 8)
 
 In einer App, oben in `src/styles/app.css`, danach nur die eigene Farbe:
 

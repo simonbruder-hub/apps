@@ -1,0 +1,194 @@
+# Übersicht: Apps, Fächer, Ideen
+
+Stand 15.12.2026. Hier steht auf einer Seite, was es gibt, was offen ist und welche Ideen anstehen. Entscheide und
+Schritte stehen in [AUFGABEN.md](AUFGABEN.md), Einzelheiten in den Dateien der Apps. Nach jeder Aufgabe nachführen.
+
+Begriffe: **fertig**, **teilweise** (begonnen oder Gerüst), **geplant** (entschieden, noch nicht begonnen), **Idee**
+(noch nicht entschieden).
+
+## 1 Fächer
+
+### Module
+
+Sechs Obergruppen nach Themen (Entscheid vom 15.12.2026), darunter die Module mit Kürzel aus der
+[Modultabelle der FHNW](https://www.fhnw.ch/de/technik-umwelt/studium/rund-ums-studium/modultabellen/modultabelle-eit-ab-25hs_final_sg-3.pdf).
+Sie gilt ab Studienbeginn HS25, für frühere Jahrgänge können Namen abweichen. Eine Auswahl, weitere Module aus der
+Tabelle jederzeit. Ein Modul kommt in die App, wenn Simon es braucht. **Fett:** die Module der nächsten Prüfungen.
+
+| Obergruppe | Module |
+| --- | --- |
+| Mathematik | lalg1 Lineare Algebra 1, alg Algebra, an1 bis an3E Analysis 1 bis 3, mds Modellieren dynamischer Systeme, wst Wahrscheinlichkeitstheorie und Statistik |
+| Physik | mech Mechanik, wus Wärme und Strahlung, elmag Elektromagnetismus, sww Schwingungen und Wellen, thd Thermodynamik, werkE Werkstoffe |
+| Elektrotechnik und Elektronik | aet1 und aet2 Allgemeine Elektrotechnik, ant Analogtechnik, astGL Analoge Schaltungstechnik, dt1 und dt2 Digitaltechnik, emtL Labor Elektrische Messtechnik, mst Mess- und Sensortechnik |
+| Signale und Regelung | siv Signalverarbeitung, dsvGL und dsv Digitale Signalverarbeitung, komGL Kommunikationstechnik, rtGL Regelungstechnik Grundlagen, **rads Reglerauslegung für dynamische Systeme** |
+| Energie und Antriebe | eetGL Elektrische Energietechnik, leaGL Leistungselektronik und Antriebe, **ele Effiziente Leistungselektronik**, dya Dynamische Antriebe, **mev Moderne Energieversorgung**, spe Smart Power Engineering, **msee Moderne Speichertechnologien für elektrische Energie**, enau Energieautomation, enwi Energiewirtschaft |
+| Informatik | oop1 und oop2 Objektorientierte Programmierung, spy Scientific Python, mcGL Mikrocontroller, dnet Datennetze, matl MATLAB-Workshop, pyws Python-Workshop |
+
+Sprachen haben eine eigene App: Spanisch, später Englisch (den1, den2, ten1, ten2).
+
+**Nächste Prüfungen** (Stand 15.12.2026): rads Test 2, msee, Spanisch; danach mündlich mev, rads und ele; dann ein
+Blockmodul von zwei Wochen.
+
+### Was es schon gibt
+
+| Modul | Formelsammlung (LaTeX) | Formelbuch (Study Hub) | Notizen, Karten, Quiz | Trainer | Lernlabor |
+| --- | --- | --- | --- | --- | --- |
+| rads | fertig: Kompakt, Teile 1 bis 4, Gesamt, Handnotiz | nein | Kapitel 2 und 3 fertig, Kapitel 1 Gerüst; Karten und Quiz zu Kapitel 2 | fertig: 3 Stufen, dazu eine Generalprobe | nein |
+| rtGL | teilweise: Reserve in RADS Teil 1 (PID, Einstellregeln, Zweipunktregler) | nein | nein | geplant | nein |
+| aet1, aet2: Gleichstrom, Wechselstrom, Schaltvorgänge | nein | 22 Knoten | nein | nein | 16 Aufgaben in 3 Stufen |
+| wus: Wärmetransport | nein | 2 Knoten | nein | nein | nein |
+| elmag | nein | nein | nein | nein | Platzhalter |
+| msee, mev, ele | nein | nein | nein | nein | nein |
+
+- **msee und ele** erarbeitet Simon gerade, ihr Stoff liegt noch in keinem Repo. Am einfachsten kommt er in den
+  Obsidian-Vault unter `notizen/msee/` und `notizen/ele/`, wie bei rads.
+- **RADS** hat dazu MATLAB- und Simulink-Vorlagen, ein Python-Skript zum Prüfen von Zustandsraum-Rechnungen und eine
+  Fallenliste.
+- **Prüfungen als eigene LaTeX-Fassung** gibt es noch für kein Fach (geplant in der ET-App). Eine Probeprüfung steht
+  in RADS Teil 2.
+- **Ablage** für Skripte, Übungen und alte Prüfungen: im Study Hub gebaut, ohne Server noch leer. Unterlagen der
+  Dozierenden kommen nie ins Repo, nur dorthin und erst mit Login und Erlaubnis.
+- **Modulcodes im Formelbuch** sind noch Beispiele (ETG1, ETG2, LEL), sie werden durch die Kürzel oben ersetzt.
+
+Wo es liegt: Formelsammlung und Notizen im privaten Repo `fhnw-formelsammlungen_overleaf` (Overleaf und Obsidian),
+Formelbuch, Ablage und Spanisch im Repo `study-hub`, das Lernlabor in `lernlabor/`. Der RADS-Trainer und die
+Generalprobe sind Artifacts auf claude.ai und noch in keinem Repo.
+
+### Sprachen
+
+| Fach | Zusammenfassungen | Übungen mit Lösungen | Quiz | Prüfungstrainer |
+| --- | --- | --- | --- | --- |
+| Spanisch A1 | fertig | fertig | fertig | fertig: Lücken, Lesen, ganze Verbtabellen, Probeprüfung |
+| Spanisch A2 und höher | geplant | geplant | geplant | geplant |
+| Englisch | Idee | Idee | Idee | Idee |
+
+### Ideen zum Lernen
+
+- Jede Aufgabe aus einer Quelle: digital lösen oder als PDF aus LaTeX herunterladen (Wunsch, geplant in der ET-App).
+- Karten für mündliche Prüfungen: Frage lesen, laut antworten, aufdecken, selbst bewerten.
+- Karten aus Obsidian (Callout `[!question]-`) automatisch in die App holen und nach Plan wiederholen
+  (Spaced Repetition).
+- Die Fallenliste als eigenes Quiz: gezielt die eigenen Fehler üben.
+- Eine eigene Quiz-Datei laden, die nur auf dem Gerät bleibt, zum Beispiel für ein Blockmodul.
+- Vom Knoten im Formelbuch direkt zu passenden Aufgaben im Trainer und zurück.
+- Prüfungsmodus auf Zeit, mit Auswertung pro Thema.
+- MATLAB-, Simulink- und PLECS-Vorlagen pro Modul zum Herunterladen.
+- Lernlabor auf das Niveau der Module ausbauen: Diode, Transistor, Operationsverstärker; Fächer Elektromagnetismus,
+  Physik, Chemie, Mathematik.
+- Taktwerk und ET-App verbinden: Ein Pomodoro startet direkt eine Runde im Trainer.
+- Simulation einer Speicherregelung zum Spielen mit den Werten, mit Wissen aus mehreren Disziplinen; erst nach
+  Abschluss des eigenen Projekts, ohne vertrauliche Daten.
+
+## 2 Apps
+
+### Live auf der Website
+
+**Startseite und Designsystem** (`startseite/`, `gemeinsam/`)
+- Stand: live seit 15.12.2026, Stilseite unter `/apps/stil/`, Tests für Kontrast und Barrierefreiheit.
+- Offen: Infoseite pro App; Datenschutz, Impressum, Lizenz.
+- Ideen: Knopf «Installieren» pro App; zuletzt benutzte Apps zuerst.
+
+**Taktwerk** (Lernen, Arbeiten)
+- Stand: Pomodoro und Stechuhr, Abgleich über das Konto, Desktop-App 1.1.0, 10 Pausenspiele.
+- Offen: Projekte, Kalender und Excel-Import (Phasen 2 bis 4), CSV-Export, mehr Browsertests, Updater beim nächsten
+  Release prüfen; Code-Audit für Timer, Oberfläche, Excel, Spiele und Desktop-App.
+- Ideen: Spiele aufräumen (Abschnitt 3), Android über Tauri, iPhone mit Web Push, Verbindung zur ET-App.
+
+**Kochbuch** (Alltag)
+- Stand: Rezepte filtern, Portionen, Einkauf; die Rezepte kommen aus dem privaten Repo. Code-Audit erledigt.
+- Offen: auf dem Handy prüfen, Grundvorrat anpassen; im Kochbuch-Repo Overleaf abgleichen und die Einteilung
+  durchsehen.
+- Ideen: Buch mit mehr Charakter (Geschichten, Geheimtipps), Rezepte über das Konto synchronisieren, Einkaufszettel
+  an den Haushalt (sobald dort M6 steht), Wochenplan.
+
+**Lohnrechner** (Arbeiten)
+- Stand: Monatslohn und Stundenlohn umrechnen, nach der Excel-Vorlage.
+- Offen: Code-Audit.
+- Ideen: Hilfe für die Lohnvorstellung beim Bewerben (entschieden), Netto aus Brutto mit den üblichen Abzügen.
+
+**Haushalt** (Alltag, Repo `haushaltskasse-app`)
+- Stand: Module M1 bis M5 veröffentlicht, bis Budget und Sparziele.
+- Offen bei Simon: Konto einrichten (`konten/README.md`), auf dem Handy testen (Scanner, KI-Scan, Budget), einen
+  Export von Cumulus oder Supercard für den Import liefern. Im Code: «Abmelden» meldet alle Geräte ab.
+- Geplant: M6 Rechnungen und Planung (QR-Rechnung, Garantien, Einkaufsliste), M7 alte Daten übernehmen. Danach
+  fällt «Kasse unterwegs» weg.
+
+**Lernlabor** (Lernen)
+- Stand: Elektrotechnik mit 16 Aufgaben in 3 Stufen, stillgelegt.
+- Geplant: Umzug in die ET-App.
+
+### Noch nicht online
+
+**Study Hub** (Lernen, Repo `study-hub`)
+- Stand: Formelbuch mit 24 Knoten, Ablage mit Login, Semesterplaner, Spanisch A1. GitHub Pages ist aus, Supabase
+  fehlt.
+- Offen: Repo privat stellen (Wunsch), Supabase einrichten, Studienplan eintragen, Knoten mit den Skripten abgleichen,
+  echte Modulcodes, 5 Regeln im Semesterplaner ersetzen, die aus fremdem Code (AGPL) stammen.
+- Geplant: wird Teil der ET-App; Spanisch zieht in die Sprachen-App.
+
+**Vorlage** (`vorlage/`, nicht veröffentlicht)
+- Offen: auf das neue Design umstellen, beim Bau der Sprachen-App.
+
+### Geplant
+
+| App | Bereich | Inhalt |
+| --- | --- | --- |
+| Sprachen-App | Lernen | Spanisch A1 aus dem Study Hub, dann A2 und höher, später Englisch |
+| ET-App | Lernen | alle Module des Studiengangs, auch Mathematik, Physik und Informatik: Modul wählen, Karten für mündliche Prüfungen, Quiz, Prüfungen digital lösen oder als PDF laden; dazu Trainer, Formelbuch, Lernlabor, Ablage |
+| Lebenslauf-App | Bewerben | Formular oder LaTeX-Vorlage, Designs, Farben, Foto, Sprachen mit Regler; Lebenslauf, Brief, Dossier oder einzelne Bausteine |
+| Bewerbungs-Tracker | Bewerben | Stellen, Status, Fristen, Nachfassen; die Daten bleiben im Browser |
+
+## 3 Qualität
+
+Nach dem Ausbau (Aufgabe 9, Schritt 8), eine App pro Chat. Ziel: Jede App läuft sauber, lässt sich einzeln
+installieren, passt zur Familie und hat trotzdem ihren eigenen Charakter.
+
+### Prüfliste
+
+| Bereich | Massstab |
+| --- | --- |
+| Design | Tokens aus `gemeinsam/`, Abstände aus der Skala, Kontrast 4.5:1 für Text und 3:1 für Ränder, Ziele 44 px, eine Hauptaktion pro Ansicht, `tabular-nums` für Zahlen, leere Zustände mit erstem Schritt |
+| Charakter | eigene Farbe und eigenes Zeichen, eine Besonderheit, die nur diese App hat |
+| Sicherheit | keine Schlüssel im Code, Regeln der Datenbank getestet, Content Security Policy, Abhängigkeiten aktuell |
+| Stabilität | Unit- und Browsertests in der CI, keine wackligen Tests |
+| Tempo | Start unter 2 s auf dem Handy, Antwort auf Eingaben unter 400 ms |
+| Installieren | einzeln als App installierbar, läuft offline; Taktwerk zusätzlich als Desktop-App |
+| Datenschutz | keine privaten Inhalte öffentlich, Daten auf dem Gerät oder im eigenen Konto |
+| Texte | kurz und direkt, Schweizer Schreibweise |
+
+### Stand pro App
+
+| App | Design angeglichen | Code-Audit | Browsertests | Installierbar |
+| --- | --- | --- | --- | --- |
+| Startseite | ja | offen | ja | nicht nötig |
+| Taktwerk | nein | teilweise (Konto und Abgleich) | ja | ja, auch als Desktop-App |
+| Kochbuch | nein | ja | ja | ja |
+| Lohnrechner | nein | offen | ja | ja |
+| Haushalt | nein | offen | ja | ja |
+| Lernlabor | nein | offen | ja | ja |
+| Study Hub | nein | offen | ja | ja |
+
+### Taktwerk-Spiele
+
+Ziel: wenige, dafür gute Spiele. Simon spielt jedes an und entscheidet: behalten, verbessern oder entfernen.
+Entfernte Spiele bleiben in der Git-Geschichte und lassen sich zurückholen.
+
+| Spiel | 3D-Fassung | Entscheid |
+| --- | --- | --- |
+| Space Rider | nein | offen |
+| Hummelflug | nein | offen |
+| Grand Prix | nein | offen |
+| Waldjagd | nein | offen |
+| Sudoku | nein | offen |
+| Geschenkejagd | nein | offen |
+| Kürbismann | ja | offen |
+| Dschungelschlange | Idee | offen |
+| Baustellen-Run | ja | offen |
+| Memory | nein | offen |
+
+## 4 Offene Entscheide
+
+1. Welches Blockmodul nach den mündlichen Prüfungen kommt (mev heisst in der Tabelle «Moderne Energieversorgung»).
+2. Termine von msee und Spanisch.
+3. Wo der Stoff zu msee und ele liegt.
+4. RADS-Trainer und Generalprobe als HTML-Dateien ins Repo holen.
