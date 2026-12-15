@@ -10,9 +10,12 @@ import os
 import re
 import sys
 
+sys.dont_write_bytecode = True  # kein __pycache__ im Repo
+
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HIER, '..', '..', 'logo'))
 import logo  # noqa: E402
+import kombi  # noqa: E402
 
 # Zeichen mit CSS-Variablen statt fester Farben, damit sie hell und dunkel passen.
 logo.BG = 'var(--gap)'
@@ -126,7 +129,7 @@ SCHNELL = [('taktwerk', 'Fokus starten', TAKT + '#fokus'), ('lernlabor', 'Schalt
            ('kochbuch', 'Einkaufszettel', KOCH + '#/einkauf'), ('lohnrechner', 'Lohn umrechnen', LOHN),
            ('haushalt', 'Haushaltskasse', HAUS)]
 
-VARIANTEN = [('a', 'A Ruhig'), ('b', 'B Bereiche'), ('c', 'C Startbildschirm')]
+VARIANTEN = [('kombi', 'Kombination'), ('a', 'A Ruhig'), ('b', 'B Bereiche'), ('c', 'C Startbildschirm')]
 
 
 # Bausteine
@@ -159,7 +162,7 @@ def marke(wort, href='#start'):
     return f'<a class="marke" href="{href}">{ic("via")}<span>{wort}</span></a>'
 
 
-def zeile(e):
+def zeile(e, h='h3'):
     """Eine App als Zeile: Zeichen, Name, Text, Nebenlinks, runder Pfeil. Ganze Zeile klickbar."""
     pille = f' <span class="pille">{STATUS[e["status"]]}</span>' if e.get('status') else ''
     if e.get('url'):
@@ -171,7 +174,7 @@ def zeile(e):
     if e.get('neben'):
         neben = '<p class="z-neben">' + ''.join(f'<a href="{u}">{t}</a>' for t, u in e['neben']) + '</p>'
     return (f'<li class="zeile i-{e["app"]}{" offen" if e.get("url") else ""}">{ic(e["app"])}'
-            f'<div class="z-text"><h3 class="z-name">{name}{pille}</h3><p class="z-kurz">{e["text"]}</p>{neben}</div>'
+            f'<div class="z-text"><{h} class="z-name">{name}{pille}</{h}><p class="z-kurz">{e["text"]}</p>{neben}</div>'
             f'{pfeil}</li>')
 
 
@@ -589,6 +592,39 @@ U_CSS = '''
 '''
 
 
+KOMBI_U_CSS = '''
+.v-kombi { border-top: 0; padding: clamp(24px, 3vw, 40px); border-radius: 28px; background: var(--tint); --gap: var(--tint); }
+.v-kombi .pille { background: var(--bg); }
+.v-mehr { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.v-mehr figure { margin: 0; display: grid; gap: 6px; }
+.v-mehr img { width: 100%; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
+.v-mehr figcaption { font-size: 14px; color: var(--muted); }
+.zwischen { margin-top: clamp(56px, 8vw, 96px); padding-bottom: 8px; font-size: clamp(30px, 3.2vw, 42px); }
+@media (max-width: 820px) { .v-mehr { grid-template-columns: 1fr; } }
+'''
+
+
+def kombi_teil():
+    def bild(datei, b, h, alt, text):
+        return (f'<figure><img src="bilder/vorschau/{datei}.webp" width="{b}" height="{h}" loading="lazy" alt="{alt}">'
+                f'<figcaption>{text}</figcaption></figure>')
+    return ('<ul><li class="v v-kombi"><div class="v-text"><span class="pille">Deine Wahl</span><h2>Kombination</h2>'
+            '<p>Am Laptop Entwurf A, hell und ruhig. Am Handy Entwurf C, der Startbildschirm mit Suche und allen Apps. '
+            'Dazu die Bereichssymbole von B und zwei Bewegungen nach Ebury: die Bereiche schieben sich als Karten '
+            'übereinander, und weiter unten bleibt das Bild stehen und wechselt mit jedem Abschnitt.</p>'
+            '<dl><dt>Titelschrift</dt><dd>Bricolage Grotesque</dd><dt>Schreibweise</dt><dd>ViaTempo</dd></dl>'
+            '<a class="knopf" href="kombi.html">Kombination öffnen</a></div>'
+            '<div class="v-bilder">'
+            + bild('kombi-laptop', 1280, 800, 'Kombination am Laptop, hell: grosser Titel mit zwei Handys', 'Laptop, hell')
+            + bild('kombi-handy', 390, 844, 'Kombination am Handy, dunkel: Startbildschirm mit Suche', 'Handy, dunkel')
+            + '</div><div class="v-mehr">'
+            + bild('kombi-stapel', 1280, 800, 'Kartenstapel: die Karte Arbeiten schiebt sich über die Karte Lernen',
+                   'Kartenstapel beim Scrollen')
+            + bild('kombi-bildwechsel', 1280, 800, 'Abschnitt mit stehendem Bild: links die Schritte, rechts das Lernlabor',
+                   'Bild bleibt stehen und wechselt')
+            + '</div></li></ul>')
+
+
 def uebersicht():
     info = {
         'a': ('Ruhig, nah an Ebury: grosser Titel, echte Bildschirmfotos der Apps, Listen mit Trennlinien und runden '
@@ -599,36 +635,32 @@ def uebersicht():
               'filterbar nach Bereich. Am nächsten an einer App.', 'Bricolage Grotesque', 'viatempo'),
     }
     teile = ''
-    for k, n in VARIANTEN:
+    for k, n in VARIANTEN[1:]:
         text, schrift, wort = info[k]
         teile += (f'<li class="v"><div class="v-text"><h2>{n}</h2><p>{text}</p>'
                   f'<dl><dt>Titelschrift</dt><dd>{schrift}</dd><dt>Schreibweise</dt><dd>{wort}</dd></dl>'
                   f'<a class="knopf" href="{k}.html">Entwurf {k.upper()} öffnen</a></div>'
                   f'<div class="v-bilder"><figure><img src="bilder/vorschau/{k}-laptop.webp" width="1280" height="800" loading="lazy" alt="Entwurf {k.upper()} am Laptop, hell"><figcaption>Laptop, hell</figcaption></figure>'
                   f'<figure><img src="bilder/vorschau/{k}-handy.webp" width="390" height="844" loading="lazy" alt="Entwurf {k.upper()} am Handy, dunkel"><figcaption>Handy, dunkel</figcaption></figure></div></li>')
-    satz = 'Werkzeuge für Studium, Arbeit und Alltag.'
-    suche = ('Übersicht über drei Entwürfe der Startseite von ViaTempo mit Vorschaubildern für Laptop und Handy, '
-             'dazu ein Vergleich von zwei Titelschriften und zwei Schreibweisen des Namens.')
-    return kopf_html('ViaTempo Entwürfe', suche, U_CSS) + f'''<body>
+    suche = ('Übersicht über die Entwürfe der Startseite von ViaTempo: Simons Kombination aus Laptop A, Handy C und '
+             'den Symbolen von B, dazu die drei Ausgangsentwürfe mit Vorschaubildern für Laptop und Handy.')
+    return kopf_html('ViaTempo Entwürfe', suche, U_CSS + KOMBI_U_CSS) + f'''<body>
 {sprite()}
 {leiste('index')}
-<header class="wrap kopf">{marke('viatempo', 'index.html')}<p>Aufgabe 9, Schritt 2</p></header>
+<header class="wrap kopf">{marke('ViaTempo', 'index.html')}<p>Aufgabe 9, Schritt 2</p></header>
 <main class="wrap">
 <section class="intro">
-<h1>Drei Entwürfe für die Startseite</h1>
-<p>Gleiche Inhalte, Hauptfarbe Waldgrün, drei Ideen. Klick dich durch, am Handy und am Laptop. Hell oder dunkel folgt deinem Gerät, die Bilder zeigen beides. Links in den Entwürfen öffnen die echten Apps.</p>
+<h1>Entwürfe für die Startseite</h1>
+<p>Oben deine Kombination, darunter die drei Ausgangsentwürfe zum Vergleich. Hell oder dunkel folgt deinem Gerät, die Bilder zeigen beides. Links in den Entwürfen öffnen die echten Apps.</p>
 </section>
+{kombi_teil()}
+<h2 class="zwischen">Die drei Ausgangsentwürfe</h2>
 <ul>{teile}</ul>
 <section class="fragen" aria-labelledby="h-fragen">
-<h2 id="h-fragen">Zwei Fragen nebenbei</h2>
-<p>Unabhängig von der Variante: Welche Titelschrift und welche Schreibweise gefallen dir besser?</p>
+<h2 id="h-fragen">Entschieden</h2>
 <div class="paar">
-<figure><span class="probe" style="font-family:'Bricolage Grotesque'">{satz}</span><figcaption>Bricolage Grotesque, normale Stärke (heute im Einsatz)</figcaption></figure>
-<figure><span class="probe" style="font-family:'Instrument Sans'">{satz}</span><figcaption>Instrument Sans, normale Stärke (frei, ähnlich wie bei Ebury)</figcaption></figure>
-</div>
-<div class="paar">
-<figure><span class="wort" style="font-family:'Bricolage Grotesque';font-weight:500">{ic('via')}viatempo</span><figcaption>Klein, wie bei Ebury</figcaption></figure>
-<figure><span class="wort" style="font-family:'Bricolage Grotesque';font-weight:500">{ic('via')}ViaTempo</span><figcaption>Mit zwei Grossbuchstaben</figcaption></figure>
+<figure><span class="wort" style="font-family:'Bricolage Grotesque';font-weight:500">{ic('via')}ViaTempo</span><figcaption>Schreibweise mit zwei Grossbuchstaben</figcaption></figure>
+<figure><span class="probe" style="font-family:'Bricolage Grotesque'">Werkzeuge für Studium, Arbeit und Alltag.</span><figcaption>Titelschrift Bricolage Grotesque, normale Stärke, wie in A und C</figcaption></figure>
 </div>
 </section>
 </main>
@@ -639,7 +671,7 @@ def uebersicht():
 
 
 def main():
-    for name, fn in [('a.html', variante_a), ('b.html', variante_b), ('c.html', variante_c), ('index.html', uebersicht)]:
+    for name, fn in [('kombi.html', lambda: kombi.seite(sys.modules[__name__])), ('a.html', variante_a), ('b.html', variante_b), ('c.html', variante_c), ('index.html', uebersicht)]:
         with open(os.path.join(HIER, name), 'w', encoding='utf-8') as d:
             d.write(fn())
 

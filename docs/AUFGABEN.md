@@ -142,12 +142,12 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
       nach der Designrichtung; Simon wählt oder kombiniert. Hauptfarbe Waldgrün (Wahl von Simon, 15.12.2026). Das Grün
       des Haushalts ist fast gleich, darum bekommt der Haushalt in Schritt 3 eine neue Farbe (frei sind etwa Beere
       oder Oliv); Study Hub (Petrol) liegt nah an Grün, dort ebenfalls prüfen. Logo (Entwurf vom 15.12.2026):
-      Hauptlogo C, ein offenes Buch in drei Tönen im offenen Sechseck, darüber eine Spirale für Weg und Zeit;
-      Reserve A, zwei Blätter als V mit Ranke. Jede App bekommt ein eigenes Zeichen nach derselben Regel: Sechseck in
-      ihrer dunklen Farbe, Symbol in zwei Tönen, darüber die Spirale im hellen Ton (Taktwerk Metronom, Lernlabor
-      Kolben, Study Hub Doktorhut, Kochbuch Topf mit Dampf, Haushalt Haus, Lohnrechner Banknoten, Bewerben
-      Papierflieger; passen laut Simon vorerst). SVG und Generator in `docs/logo/` (`python3 docs/logo/logo.py`,
-      Übersicht `uebersicht.html`); Schreibweise der Wortmarke noch offen (Entwurf «viatempo» klein). Später kann ein
+      Hauptlogo C, ein offenes Buch in drei Tönen im offenen Sechseck, darüber eine Spirale für Weg und Zeit; Reserve
+      A, zwei Blätter als V mit Ranke. Jede App bekommt ein eigenes Zeichen nach derselben Regel: Sechseck in ihrer
+      dunklen Farbe, Symbol in zwei Tönen, darüber die Spirale im hellen Ton (Taktwerk Metronom, Lernlabor Kolben,
+      Study Hub Doktorhut, Kochbuch Topf mit Dampf, Haushalt Haus, Lohnrechner Banknoten, Bewerben Papierflieger;
+      passen laut Simon vorerst). SVG und Generator in `docs/logo/` (`python3 docs/logo/logo.py`, Übersicht
+      `uebersicht.html`); Wortmarke «ViaTempo» mit zwei Grossbuchstaben (Wahl von Simon, 15.12.2026). Später kann ein
       Designer alles ausarbeiten. Inspiration von Simon: geometrisches Zeichen aus wenigen Flächen, symmetrisch, Tiefe
       durch drei Töne einer Farbe (offenes Buch mit Blättern und Raute in Blau, vermutlich eine Stockgrafik, darum nur
       als Richtung). Illustrationen: kräftige Kontur, flächige Farbe, Spiralmuster (Inspiration von Simon:
@@ -157,12 +157,17 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
       media.ebury.com; danach wieder entfernen.
       Stand 15.12.2026: drei Entwürfe in `docs/entwuerfe/startseite/`: A «Ruhig» (nah an Ebury, Bildschirmfotos der
       Apps, Listen, dunkler Abschluss), B «Bereiche» (vier Kacheln auf Waldgrün, am Handy Sprungleiste unten), C
-      «Startbildschirm» (Suche, Schnellstart, alle Apps als Zeichen mit Filter). Dazu die Übersicht `index.html` mit
-      den zwei Fragen Titelschrift (Bricolage Grotesque oder Instrument Sans, beide frei) und Schreibweise («viatempo»
-      oder «ViaTempo»). Erzeugen mit `python3 docs/entwuerfe/startseite/bau.py`, Vorschaubilder mit `node
-      docs/entwuerfe/startseite/vorschau.cjs`; die Bildschirmfotos der Apps (hell und dunkel) liegen in `bilder/`. Zum
-      Durchklicken als Artefakt: https://claude.ai/artifact/6a2muJFkFE6w1Uuiu5R8sc. Offen: Wahl von Simon (Variante
-      oder Mischung, Titelschrift, Schreibweise).
+      «Startbildschirm» (Suche, Schnellstart, alle Apps als Zeichen mit Filter). Wahl von Simon (15.12.2026): am Laptop
+      A (hell), am Handy C (dunkel), dazu die Bereichssymbole von B und die Schreibweise «ViaTempo»; Titelschrift
+      Bricolage Grotesque wie in A und C (von Simon noch zu bestätigen). Dazu zwei Bewegungen nach Ebury: die vier
+      Bereiche als Kartenstapel (jede Karte bleibt beim Scrollen oben hängen, die nächste schiebt sich darüber, die
+      verdeckte wird kleiner und blasser; rechts pro Bereich ein bewegtes Bild aus `figuren.py`: Buch blättert, Pendel
+      schwingt, Flieger fliegt, Topf dampft) und ein Abschnitt, in dem das Bild rechts stehen bleibt und mit jedem
+      Schritt wechselt (Bildschirmfotos der Apps mit Glaskarten). Umgesetzt als Entwurf «Kombination» (`kombi.py`,
+      `kombi.html`); A, B und C bleiben zum Vergleich. Erzeugen mit `python3 docs/entwuerfe/startseite/bau.py`,
+      Vorschaubilder mit `node docs/entwuerfe/startseite/vorschau.cjs`; die Bildschirmfotos der Apps (hell und dunkel)
+      liegen in `bilder/`. Zum Durchklicken als Artefakt: https://claude.ai/artifact/6a2muJFkFE6w1Uuiu5R8sc. Offen: OK
+      von Simon zur Kombination, dann Schritt 3.
    3. Designsystem und Startseite: Tokens in `gemeinsam/` (Abstände in 8er-Schritten, Schriftskala mit klaren
       Sprüngen, eine Akzentfarbe, Farben der Apps und Kategorien nur als Erkennungszeichen, Bewegung mit
       `prefers-reduced-motion`, Ziele mindestens 44 px, ein Icon-Set), Stilseite mit allen Bausteinen, Kontrast- und
