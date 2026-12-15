@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import MarkdownIt from 'markdown-it';
@@ -307,6 +308,69 @@ const quiz = finde('quiz').map(d => {
   return { id: `k${d.kapitel}-${d.name.replace(/^k\d+_|\.md$/g, '')}`, kapitel: d.kapitel, titel, minuten, fragen };
 });
 
+// ---------- Trainer und Generalprobe aus <modul>/web/ (wenn es sie gibt) ----------
+
+// Klartext mit $...$ und $$...$$ wie KaTeX auto-render: Text escapen, Formeln setzen
+const escH = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function klartext(s, gross) {
+  const t = gross ? String(s ?? '').replace(/\\frac/g, '\\dfrac') : String(s ?? '');
+  let aus = '', i = 0;
+  for (const m of t.matchAll(/\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g)) {
+    aus += escH(t.slice(i, m.index)) + (m[1] !== undefined ? formel(m[1], true) : formel(m[2], false));
+    i = m.index + m[0].length;
+  }
+  return aus + escH(t.slice(i));
+}
+
+const web = path.resolve(quelle, '..', '..', modulKuerzel, 'web');
+
+// Generalprobe: Aufgaben aus aufgaben.py als weiteres Quiz mit Punkten pro Aufgabe
+const gpOrdner = path.join(web, 'generalprobe');
+if (fs.existsSync(path.join(gpOrdner, 'aufgaben.py'))) {
+  const py = 'import json, sys\nsys.path.insert(0, sys.argv[1])\nimport aufgaben as a\n'
+    + 'print(json.dumps({"fragen": a.FRAGEN, "minuten": a.MINUTEN, "abschnitte": getattr(a, "ABSCHNITTE", {}),'
+    + ' "bloecke": getattr(a, "BLOECKE", [])}, ensure_ascii=False))';
+  const gp = JSON.parse(execFileSync('python3', ['-I', '-c', py, gpOrdner], { encoding: 'utf8' }));
+  const L = 'ABCD';
+  const tx = s => klartext(s, true);
+  const fragen = gp.fragen.map((q, i) => {
+    const kprim = q.typ === 'kprim';
+    const ok = kprim ? q.aussagen?.length === 4 : q.optionen?.length === 4 && q.optionen.filter(o => o.ok).length === 1;
+    if (!ok) warn(`Generalprobe ${q.id}: Optionen oder Aussagen unvollständig`);
+    const liste = kprim ? q.aussagen : q.optionen;
+    return {
+      nr: i + 1, typ: kprim ? 'kprim' : 'einfach', teil: `Kapitel ${q.kap}, ${q.thema}`, kap: q.kap, pkt: q.pkt, min: q.min, art: q.art,
+      stamm: [q.figtext, q.frage].filter(Boolean).map(s => `<p>${tx(s)}</p>`).join(''),
+      optionen: kprim ? [] : q.optionen.map((o, j) => [L[j], tx(o.text)]),
+      aussagen: kprim ? q.aussagen.map(a => tx(a.text)) : [],
+      loesung: kprim ? q.aussagen.map(a => (a.r ? 'R' : 'F')) : L[q.optionen.findIndex(o => o.ok)],
+      tipp: tx(q.hinweis),
+      erklaerung: `<ul class="warum">${liste.map((o, j) => `<li><b>${kprim ? `${j + 1}. ${o.r ? 'Richtig' : 'Falsch'}` : L[j]}</b> ${tx(o.warum)}</li>`).join('')}</ul>`
+        + `<p class="weg-titel">Rechenweg</p><ol class="weg">${q.rechenweg.map(r => `<li>${tx(r)}</li>`).join('')}</ol>`
+        + (gp.abschnitte[q.abschnitt] ? `<p class="nachlesen">Nachlesen: ${kapitel.some(k => k.nr === q.kap)
+          ? `<a href="#kapitel-${q.kap}">${escH(gp.abschnitte[q.abschnitt])}</a>` : escH(gp.abschnitte[q.abschnitt])}</p>` : ''),
+      merke: kprim ? '' : tx(q.optionen.find(o => o.ok).warum),
+      kurz: tx(`${q.thema}: ${q.frage}`),
+    };
+  });
+  quiz.push({ id: 'generalprobe', kapitel: 0, titel: 'Generalprobe', minuten: gp.minuten, gewichtet: true, bloecke: gp.bloecke, fragen });
+}
+
+// Trainer: Themen und Erklärkarten aus karten.js, die Aufgaben erzeugt gen.js erst im Browser
+const trOrdner = path.join(web, 'trainer');
+let trainer = null;
+if (fs.existsSync(path.join(trOrdner, 'gen.js')) && fs.existsSync(path.join(trOrdner, 'karten.js'))) {
+  const T = require(path.join(trOrdner, 'karten.js'));
+  const G = require(path.join(trOrdner, 'gen.js'));
+  for (const th of T.THEMEN) for (const g of [...th.s1, ...th.s2, ...th.s3]) if (!G.GEN[g]) warn(`Trainer: Generator ${g} fehlt (${th.id})`);
+  trainer = {
+    themen: T.THEMEN.map(th => ({ id: th.id, kap: th.kap, name: klartext(th.name), text: th.name.replace(/[$\\{}_]/g, ''), skript: th.skript, s1: th.s1, s2: th.s2, s3: th.s3 })),
+    karten: Object.fromEntries(Object.entries(T.KARTEN).map(([id, k]) => [id, {
+      phys: klartext(k.phys), rezept: k.rezept.map(r => klartext(r)), bsp: klartext(k.bsp), falle: klartext(k.falle),
+    }])),
+  };
+}
+
 // ---------- Eigene Fallen ----------
 
 const fallenDatei = finde('fallen')[0];
@@ -353,6 +417,13 @@ const gemeinsam = path.join(hier, '..', '..', '..', 'gemeinsam', 'schriften');
 const schriften = fs.existsSync(gemeinsam) ? gemeinsam : path.join(hier, 'seite', 'schriften');
 for (const f of fs.readdirSync(schriften).filter(f => f.endsWith('.woff2'))) fs.copyFileSync(path.join(schriften, f), path.join(ziel, 'schriften', f));
 for (const f of ['app.css', 'app.js']) fs.copyFileSync(path.join(hier, 'seite', f), path.join(ziel, f));
+if (trainer) {
+  // Der Trainer rechnet im Browser: Generatoren und KaTeX (gleiche Version wie das CSS) liegen neben der Seite
+  fs.mkdirSync(path.join(ziel, 'trainer'), { recursive: true });
+  fs.copyFileSync(path.join(trOrdner, 'gen.js'), path.join(ziel, 'trainer', 'gen.js'));
+  fs.mkdirSync(path.join(ziel, 'katex'), { recursive: true });
+  fs.copyFileSync(path.join(hier, 'node_modules', 'katex', 'dist', 'katex.min.js'), path.join(ziel, 'katex', 'katex.min.js'));
+}
 // Zeichen der ET-App (vorerst das des Study Hub) mit Farben aus CSS, damit es hell und dunkel passt
 const zeichenDatei = path.join(hier, '..', '..', '..', 'gemeinsam', 'logo', 'app-studyhub.svg');
 const zeichen = fs.existsSync(zeichenDatei) ? fs.readFileSync(zeichenDatei, 'utf8').replace(/^<svg[^>]*>|<\/svg>\s*$/g, '')
@@ -362,6 +433,7 @@ const ersatz = {
   TITEL: `${modulKuerzel.toUpperCase()} lernen`, MARKE: modulKuerzel.toUpperCase(),
   KATEX: require('katex/package.json').version,
   BESCHREIBUNG: `Lernseite zum Modul ${name}: Karten zum Abrufen im Kartenstapel, ein Quiz im Prüfungsstil mit Einfachauswahl und Kprim, `
+    + (trainer ? 'ein Trainer mit Aufgaben in drei Stufen und immer neuen Zahlen, eine Generalprobe unter Zeit, ' : '')
     + 'Fallen, Schnelltests und Kapitel zum Nachlesen. Türkisblaues Band oben, Formeln wie in LaTeX gesetzt. Ähnlich einer Lernkarten-App mit Prüfungsmodus.',
 };
 fs.writeFileSync(path.join(ziel, 'index.html'), fs.readFileSync(path.join(hier, 'seite', 'index.html'), 'utf8')
@@ -374,7 +446,7 @@ const daten = {
     titel: startTitel.replace(new RegExp(`^${modulKuerzel}\\s+`, 'i'), ''), datum,
     zeilen: pruefZeilen.filter(r => r[0] !== 'Wann').map(r => [r[0], r[1]]), wann,
   },
-  kapitel, karten, quiz, eigeneFallen,
+  kapitel, karten, quiz, eigeneFallen, trainer,
 };
 let json = JSON.stringify(daten);
 const bilder = await svgs(diagramme);
@@ -383,5 +455,6 @@ json = json.replace(/<div class=\\"diagramm scroll\\" data-d=\\"(\d+)\\"><\/div>
 fs.writeFileSync(path.join(ziel, 'daten.json'), json);
 
 console.log(`Kapitel ${kapitel.length}, Karten ${karten.length}, Quiz ${quiz.map(q => `${q.id} (${q.fragen.length})`).join(', ')}, ` +
+  `Trainer ${trainer ? `${trainer.themen.length} Themen` : 'nein'}, ` +
   `Diagramme ${diagramme.length}, eigene Fallen ${eigeneFallen.length}, daten.json ${(json.length / 1024).toFixed(0)} KB`);
 for (const w of warnungen) console.log('Warnung: ' + w);

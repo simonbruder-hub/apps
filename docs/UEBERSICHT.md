@@ -33,7 +33,7 @@ Blockmodul von zwei Wochen.
 
 | Modul | Formelsammlung (LaTeX) | Formelbuch (Study Hub) | Notizen, Karten, Quiz | Trainer | Lernlabor |
 | --- | --- | --- | --- | --- | --- |
-| rads | fertig: Kompakt, Teile 1 bis 4, Gesamt, Handnotiz | nein | Kapitel 2 und 3 fertig, Kapitel 1 Gerüst; Karten und Quiz zu Kapitel 2; Lernseite als Entwurf | fertig: 3 Stufen, dazu eine Generalprobe | nein |
+| rads | fertig: Kompakt, Teile 1 bis 4, Gesamt, Handnotiz | nein | Kapitel 2 und 3 fertig, Kapitel 1 Gerüst; Karten und Quiz zu Kapitel 2; Lernseite als Entwurf | fertig: 3 Stufen, dazu eine Generalprobe; Quelle im Vault (`rads/web/`), in der Lernseite eingebaut | nein |
 | rtGL | teilweise: Reserve in RADS Teil 1 (PID, Einstellregeln, Zweipunktregler) | nein | nein | geplant | nein |
 | aet1, aet2: Gleichstrom, Wechselstrom, Schaltvorgänge | nein | 22 Knoten | nein | nein | 16 Aufgaben in 3 Stufen |
 | wus: Wärmetransport | nein | 2 Knoten | nein | nein | nein |
@@ -52,8 +52,9 @@ Blockmodul von zwei Wochen.
 - **Modulcodes im Formelbuch** sind noch Beispiele (ETG1, ETG2, LEL), sie werden durch die Kürzel oben ersetzt.
 
 Wo es liegt: Formelsammlung und Notizen im privaten Repo `fhnw-formelsammlungen_overleaf` (Overleaf und Obsidian),
-Formelbuch, Ablage und Spanisch im Repo `study-hub`, das Lernlabor in `lernlabor/`. Der RADS-Trainer und die
-Generalprobe sind Artifacts auf claude.ai und noch in keinem Repo.
+Formelbuch, Ablage und Spanisch im Repo `study-hub`, das Lernlabor in `lernlabor/`. Die Quellen des RADS-Trainers und
+der Generalprobe liegen im Vault unter `rads/web/`, die Lernseite «RADS lernen» baut sie ein. Für msee gibt es Trainer
+und Generalprobe erst als Artifacts im anderen Konto.
 
 ### Sprachen
 
@@ -193,4 +194,5 @@ Entfernte Spiele bleiben in der Git-Geschichte und lassen sich zurückholen.
 2. Termin von Spanisch (msee Teil 1 Batterie: 17.12.2026).
 3. Wo der Stoff zu ele liegt. msee liegt im Vault auf dem Branch `claude/friendly-euler-s4s22q`: nach der Prüfung
    in main mergen.
-4. RADS-Trainer und Generalprobe als HTML-Dateien ins Repo holen.
+4. msee: Trainer und Generalprobe als Quelle in den Vault legen (`msee/web/`, wie bei rads), dann baut die
+   Lernseite sie ein.

@@ -1,5 +1,6 @@
-// Lernseite eines Moduls (Entwurf, Aufgabe 9 Schritt 4): Start, Karten, Quiz, Fallen und Kapitel aus daten.json.
-// Fortschritt (Fächer der Karten, Ergebnisse, Fehler, laufendes Quiz) bleibt nur in diesem Browser.
+// Lernseite eines Moduls (Entwurf, Aufgabe 9 Schritt 4): Start, Trainer, Karten, Quiz, Fallen und Kapitel aus daten.json.
+// Fortschritt (Fächer der Karten, Trainer, Ergebnisse, Fehler, laufendes Quiz) bleibt nur in diesem Browser.
+// Den Trainer gibt es, wenn der Vault <modul>/web/trainer hat: gen.js erzeugt die Aufgaben erst hier im Browser.
 {
 const haupt = document.getElementById('haupt');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -14,8 +15,12 @@ let ergebnisse = {};  // Quiz-ID: [{ d, p, max, modus }]
 let lauf = null;      // Karten-Durchgang
 let qlauf = null;     // laufendes oder fertiges Quiz
 let qmodus = 'pruefung';
+let qwahl = null;     // gewähltes Quiz
 let anker = null;
 let uhr = null;
+let tp = null;        // Trainer, bleibt gespeichert: Stufe, Themenwahl, Fortschritt, offene Fehler, gesehene Erklärungen
+let tz = null;        // Trainer, nur diese Sitzung: Ansicht, Aufgabe, Warteschlange, Zähler von heute
+let tuhr = null;
 
 const S = {
   schluessel: k => `lernen-${D ? D.modul.kuerzel : 'modul'}-${k}`,
@@ -145,46 +150,61 @@ function start() {
   const p = D.pruefung;
   const n = D.karten.length;
   const k = kartenStand();
-  const q = D.quiz[0];
-  const volle = q ? (ergebnisse[q.id] || []).filter(r => r.max === q.fragen.length) : [];
+  const tr = D.trainer;
+  const gp = quizVon('generalprobe');
+  const q = gp || D.quiz[0];
+  const volle = q ? volleLaeufe(q) : [];
   const best = volle.length ? Math.max(...volle.map(r => r.p)) : null;
+  const max = q ? maxPunkte(q.fragen) : 0;
   const letzte = volle.at(-1);
+  const tf = tr ? Object.keys(tp.fehler).length : 0;
+  const sitzt = tr ? tr.themen.filter(t => fortVon(t.id, tp.stufe).serie >= 3).length : 0;
+  const geuebt = tr ? tr.themen.filter(t => fortVon(t.id, tp.stufe).n).length : 0;
+  const zeile = (href, icon, name, neben, extra = '') => `<li><a class="zeile" href="${href}"${extra}><span class="rund">${ic(icon)}</span><span class="text"><span class="name">${esc(name)}</span><span class="neben">${esc(neben)}</span></span><span class="pfeil">${ic('chevron-right')}</span></a></li>`;
   // Im Kopf nur kurze Angaben, alles Weitere in der Liste «Die Prüfung»
   const kurz = p.zeilen.filter(z => ['Dauer', 'Form', 'Hilfsmittel'].includes(z[0])).map(z => z[1]);
   const fakten = [p.wann.replace(/\s*\(.*\)/, ''), ...(kurz.every(z => z.length <= 32) ? kurz : [])].filter(Boolean);
   const zeilen = [p.wann && ['Wann', p.wann], ...p.zeilen].filter(Boolean);
   const fallen = D.kapitel.reduce((s, x) => s + zahlLi(x.fallen), 0);
   const tests = D.kapitel.reduce((s, x) => s + zahlLi(x.schnelltests), 0);
-  const quizText = qlauf && !qlauf.ende && quizVon(qlauf.id)
-    ? `Läuft: Frage ${qlauf.pos + 1} von ${qlauf.reihe.length}. Weitermachen.`
+  const laeuft = qlauf && !qlauf.ende && quizVon(qlauf.id);
+  const quizText = laeuft
+    ? `Läuft: ${laeuft.titel}, Frage ${qlauf.pos + 1} von ${qlauf.reihe.length}. Weitermachen.`
     : letzte ? `Zuletzt ${fmt(letzte.p)} am ${datumKurz(letzte.d)}, ${volle.length} ${volle.length === 1 ? 'Durchgang' : 'Durchgänge'}.` : q ? `Noch kein Durchgang. ${q.fragen.length} Fragen in ${q.minuten} Minuten.` : '';
+  const alleFehler = fehler.length + tf;
+  const werte = [
+    tr && `<a class="wert" href="#trainer"><span class="zahl">${sitzt}<small>von ${tr.themen.length}</small></span><b>Themen sitzen</b>
+      <div class="balken" aria-hidden="true"><i class="b-sicher" style="width:${100 * sitzt / tr.themen.length}%"></i></div>
+      <p>Stufe ${tp.stufe} ${STUFEN[tp.stufe]} · ${geuebt} geübt</p></a>`,
+    n && `<a class="wert" href="#karten"><span class="zahl">${k.sicher}<small>von ${n}</small></span><b>Karten sicher</b>
+      <div class="balken" aria-hidden="true"><i class="b-sicher" style="width:${100 * k.sicher / n}%"></i><i class="b-unsicher" style="width:${100 * k.unsicher / n}%"></i><i class="b-nochmal" style="width:${100 * k.nochmal / n}%"></i></div>
+      <p>${k.neu} neu · ${k.unsicher} unsicher · ${k.nochmal} nochmal</p></a>`,
+    q && `<a class="wert" href="#quiz" data-qwahl="${esc(q.id)}"><span class="zahl">${best === null ? `${max}<small>Punkte</small>` : `${fmt(best)}<small>von ${max}</small>`}</span><b>${esc(q.titel)}: ${best === null ? 'noch offen' : 'Bestwert'}</b>
+      <div class="balken" aria-hidden="true"><i class="b-richtig" style="width:${best === null ? 0 : 100 * best / max}%"></i></div><p>${esc(quizText)}</p></a>`,
+    `<a class="wert" href="#fallen"><span class="zahl">${alleFehler}</span><b>Offene Fehler</b>
+      <p>${alleFehler ? `${tf ? `${tf} im Trainer, ${fehler.length} aus Quiz und Karten. ` : ''}Am Prüfungstag zuerst diese, dann die Fallen.` : 'Sie sammeln sich hier aus Trainer, Quiz und Karten.'}</p></a>`,
+  ].filter(Boolean);
   haupt.innerHTML = `
 <section class="held"><div class="wrap">
   <div>
     <p class="modul">${esc(D.modul.kuerzel.toUpperCase())}${D.modul.name ? ` · ${esc(D.modul.name)}` : ''}</p>
     <h1>${esc(p.titel || D.modul.name)}</h1>
     <p class="info"><span>${esc(fakten.join(' · '))}</span></p>
-    <div class="knopfreihe"><a class="knopf" href="#karten">${ic('layers')} Karten lernen</a>${q ? `<a class="knopf zweit" href="#quiz">${ic('list-checks')} Quiz unter Zeit</a>` : ''}</div>
+    <div class="knopfreihe">${tr ? `<a class="knopf" href="#trainer">${ic('dumbbell')} Trainer</a>` : `<a class="knopf" href="#karten">${ic('layers')} Karten lernen</a>`}${gp
+      ? `<a class="knopf zweit" href="#quiz" data-qwahl="generalprobe">${ic('timer')} Generalprobe</a>` : q ? `<a class="knopf zweit" href="#quiz">${ic('list-checks')} Quiz unter Zeit</a>` : ''}</div>
   </div>
   ${bild()}
 </div></section>
 <section class="abschnitt"><div class="wrap">
   <h2>Dein Stand</h2>
-  <div class="werte">
-    <a class="wert" href="#karten"><span class="zahl">${k.sicher}<small>von ${n}</small></span><b>Karten sicher</b>
-      <div class="balken" aria-hidden="true"><i class="b-sicher" style="width:${100 * k.sicher / (n || 1)}%"></i><i class="b-unsicher" style="width:${100 * k.unsicher / (n || 1)}%"></i><i class="b-nochmal" style="width:${100 * k.nochmal / (n || 1)}%"></i></div>
-      <p>${k.neu} neu · ${k.unsicher} unsicher · ${k.nochmal} nochmal</p></a>
-    ${q ? `<a class="wert" href="#quiz"><span class="zahl">${best === null ? `${q.fragen.length}<small>Fragen</small>` : `${fmt(best)}<small>von ${q.fragen.length}</small>`}</span><b>${best === null ? 'Quiz noch offen' : 'Bestes Quiz'}</b>
-      <div class="balken" aria-hidden="true"><i class="b-richtig" style="width:${best === null ? 0 : 100 * best / q.fragen.length}%"></i></div><p>${esc(quizText)}</p></a>` : ''}
-    <a class="wert" href="#fallen"><span class="zahl">${fehler.length}</span><b>Offene Fehler</b>
-      <p>${fehler.length ? 'Am Prüfungstag zuerst diese lesen, dann die Fallen.' : 'Sie sammeln sich hier aus dem Quiz und den Karten.'}</p></a>
-  </div>
+  <div class="werte${werte.length === 4 ? ' vier' : ''}">${werte.join('')}</div>
 </div></section>
 <section class="abschnitt"><div class="wrap zwei">
   <div><h2>Lernen</h2><ul class="liste">
-    <li><a class="zeile" href="#karten"><span class="rund">${ic('layers')}</span><span class="text"><span class="name">Karten</span><span class="neben">${n} Karten · ${k.neu + k.nochmal + k.unsicher} zu üben</span></span><span class="pfeil">${ic('chevron-right')}</span></a></li>
-    ${D.quiz.map(x => `<li><a class="zeile" href="#quiz"><span class="rund">${ic('list-checks')}</span><span class="text"><span class="name">${esc(x.titel)}</span><span class="neben">${x.fragen.length} Fragen · ${x.minuten} Minuten · Einfachauswahl und Kprim</span></span><span class="pfeil">${ic('chevron-right')}</span></a></li>`).join('')}
-    <li><a class="zeile" href="#fallen"><span class="rund">${ic('triangle-alert')}</span><span class="text"><span class="name">Fallen und Schnelltests</span><span class="neben">${fallen} Fallen · ${tests} Schnelltests · ${fehler.length} eigene Fehler</span></span><span class="pfeil">${ic('chevron-right')}</span></a></li>
+    ${tr ? zeile('#trainer', 'dumbbell', 'Trainer', `${tr.themen.length} Themen in 3 Stufen · neue Zahlen bei jeder Aufgabe`) : ''}
+    ${n ? zeile('#karten', 'layers', 'Karten', `${n} Karten · ${k.neu + k.nochmal + k.unsicher} zu üben`) : ''}
+    ${D.quiz.map(x => zeile('#quiz', x.gewichtet ? 'timer' : 'list-checks', x.titel, `${x.fragen.length} Fragen · ${x.minuten} Minuten · ${x.gewichtet ? `${maxPunkte(x.fragen)} Punkte` : 'Einfachauswahl und Kprim'}`, ` data-qwahl="${esc(x.id)}"`)).join('')}
+    ${zeile('#fallen', 'triangle-alert', 'Fallen und Schnelltests', `${fallen} Fallen · ${tests} Schnelltests · ${alleFehler} eigene Fehler`)}
   </ul></div>
   <div><h2>Kapitel</h2><ul class="liste">
     ${D.kapitel.map(x => `<li><a class="zeile" href="#kapitel-${x.nr}"><span class="rund nr">${x.nr}</span><span class="text"><span class="name">${esc(x.titel)}</span><span class="neben">${esc([x.stand, `${x.abschnitte.length} Abschnitte`].filter(Boolean).join(' · '))}</span></span><span class="pfeil">${ic('chevron-right')}</span></a></li>`).join('')}
@@ -293,12 +313,17 @@ function wischen(el) {
 
 // ---------- Quiz ----------
 
-function punkte(f, a) {
+// Anteil einer Frage: 1, 0.5 (Kprim mit drei richtigen) oder 0. Punkte: Anteil mal Punkte der Frage (sonst 1).
+function anteil(f, a) {
   if (f.typ === 'einfach') return a === f.loesung ? 1 : 0;
   if (!a) return 0;
   const r = f.loesung.filter((x, i) => a[i] === x).length;
   return r === 4 ? 1 : r === 3 ? 0.5 : 0;
 }
+const punkte = (f, a) => anteil(f, a) * (f.pkt || 1);
+const maxPunkte = fr => fr.reduce((s, f) => s + (f.pkt || 1), 0);
+const volleLaeufe = q => (ergebnisse[q.id] || []).filter(r => r.max === maxPunkte(q.fragen));
+const pktText = n => `${fmt(n)} ${n === 1 ? 'Punkt' : 'Punkte'}`;
 const stufe = p => p === 1 ? 'ok' : p === 0.5 ? 'halb' : 'nein';
 const vollstaendig = (f, a) => f.typ === 'einfach' ? !!a : !!a && a.every(Boolean);
 const speichereLauf = () => S.schreiben('quizlauf', qlauf);
@@ -327,23 +352,40 @@ function zeigeQuiz() {
   }
   if (qlauf && !qlauf.ende) return frage();
   if (qlauf && qlauf.ende) return auswertung();
-  const q = D.quiz[0];
+  const q = quizVon(qwahl) || D.quiz[0];
   const nk = q.fragen.filter(f => f.typ === 'kprim').length;
+  const max = maxPunkte(q.fragen);
+  const pk = q.fragen.map(f => f.pkt || 1);
+  const plan = q.fragen.reduce((s, f) => s + (f.min || 0), 0);
   const bisher = (ergebnisse[q.id] || []).slice(-5).reverse();
+  const mehrere = D.quiz.length > 1;
+  const regeln = [
+    'Einfachauswahl: genau eine Antwort stimmt.',
+    q.gewichtet ? 'Kprim: vier Aussagen, je richtig (R) oder falsch (F). Volle Punkte bei vier richtigen, halbe bei drei.'
+      : 'Kprim: vier Aussagen, je richtig (R) oder falsch (F). 1 Punkt bei vier richtigen, 0.5 bei drei.',
+    q.gewichtet && `${max} Punkte, je nach Aufgabe ${Math.min(...pk)} bis ${Math.max(...pk)}. ${q.fragen.length - nk} Einfachauswahl, ${nk} Kprim.`,
+    plan && `Geplant sind etwa ${Math.round(plan)} Minuten, der Rest ist Reserve zum Kontrollieren.`,
+    q.fragen.some(f => f.tipp) && 'Im Modus Üben gibt es zu jeder Aufgabe einen Tipp.',
+    'Falsche Fragen landen bei den Fallen.',
+  ].filter(Boolean);
   haupt.innerHTML = `<div class="wrap"><div class="trainer q-start">
-<header class="seitenkopf"><h1>${esc(q.titel)}</h1><p>${q.fragen.length} Fragen · ${q.minuten} Minuten · ${q.fragen.length - nk} Einfachauswahl, ${nk} Kprim</p></header>
+<header class="seitenkopf"><h1>${mehrere ? 'Quiz' : esc(q.titel)}</h1><p>${mehrere ? 'Wähle das Quiz und den Modus.' : `${q.fragen.length} Fragen · ${q.minuten} Minuten · ${q.fragen.length - nk} Einfachauswahl, ${nk} Kprim`}</p></header>
+${mehrere ? `<div class="modi" role="group" aria-label="Quiz">${D.quiz.map(x => `<button class="modus" data-qwahl="${esc(x.id)}" aria-pressed="${x.id === q.id}"><b>${esc(x.titel)}</b><span>${x.fragen.length} Fragen · ${x.minuten} Minuten${x.gewichtet ? ` · ${maxPunkte(x.fragen)} Punkte` : ''}</span></button>`).join('')}</div>
+<h2 class="klein">Modus</h2>` : ''}
 <div class="modi" role="group" aria-label="Modus">
   <button class="modus" data-modus="pruefung" aria-pressed="${qmodus === 'pruefung'}"><b>Prüfung</b><span>Die Zeit läuft, Lösungen erst am Ende. Wie an der Prüfung.</span></button>
   <button class="modus" data-modus="ueben" aria-pressed="${qmodus === 'ueben'}"><b>Üben</b><span>Ohne Zeit. Nach jeder Frage die Lösung mit Erklärung.</span></button>
 </div>
-<ul class="regeln"><li>Einfachauswahl: genau eine Antwort stimmt.</li><li>Kprim: vier Aussagen, je richtig (R) oder falsch (F). 1 Punkt bei vier richtigen, 0.5 bei drei.</li><li>Falsche Fragen landen bei den Fallen.</li></ul>
-<div class="knopfreihe"><button class="knopf akzent" data-los="${esc(q.id)}">Quiz starten ${ic('arrow-right')}</button></div>
-${bisher.length ? `<section><h2 style="font-size:24px;margin:16px 0 8px">Bisher</h2><ul class="liste">${bisher.map(r => `<li class="zeile" style="min-height:56px"><span class="text"><span>${datumKurz(r.d)} · ${r.modus === 'ueben' ? 'Üben' : 'Prüfung'}</span></span><b class="zahl">${fmt(r.p)} von ${r.max}</b></li>`).join('')}</ul></section>` : ''}
+<ul class="regeln">${regeln.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+<div class="knopfreihe"><button class="knopf akzent" data-los="${esc(q.id)}">${esc(q.titel)} starten ${ic('arrow-right')}</button></div>
+${bisher.length ? `<section><h2 class="klein">Bisher</h2><ul class="liste">${bisher.map(r => `<li class="zeile" style="min-height:56px"><span class="text"><span>${datumKurz(r.d)} · ${r.modus === 'ueben' ? 'Üben' : 'Prüfung'}${r.max < max ? ' · Auswahl' : ''}</span></span><b class="zahl">${fmt(r.p)} von ${r.max}</b></li>`).join('')}</ul></section>` : ''}
 </div></div>`;
 }
 
 function starteQuiz(id, modus, auswahl) {
   const q = quizVon(id);
+  qwahl = id;
+  S.schreiben('qwahl', qwahl);
   const reihe = auswahl || q.fragen.map((f, i) => i);
   qlauf = { id, modus, reihe, pos: 0, antworten: {}, geprueft: {}, start: Date.now(), ende: null, neu: true };
   speichereLauf();
@@ -368,9 +410,9 @@ function aussagenHtml(f, a, offen) {
 }
 
 function erklaerungHtml(f, a) {
-  const p = punkte(f, a);
+  const p = anteil(f, a);
   const urteil = p === 1 ? 'Richtig' : p === 0.5 ? 'Halb: drei von vier' : a ? 'Falsch' : 'Nicht beantwortet';
-  return `<div class="erklaerung"><p class="urteil ${stufe(p)}">${urteil} · Lösung ${esc(f.typ === 'kprim' ? f.loesung.join(' ') : f.loesung)}</p><div>${f.erklaerung}</div></div>`;
+  return `<div class="erklaerung"><p class="urteil ${stufe(p)}">${urteil} · Lösung ${esc(f.typ === 'kprim' ? f.loesung.join(' ') : f.loesung)}${f.pkt ? ` · ${fmt(punkte(f, a))} von ${pktText(f.pkt)}` : ''}</p><div>${f.erklaerung}</div></div>`;
 }
 
 function frage() {
@@ -382,7 +424,7 @@ function frage() {
   const ohne = qlauf.reihe.filter(i => !vollstaendig(q.fragen[i], qlauf.antworten[q.fragen[i].nr])).length;
   const seg = qlauf.reihe.map((i, p) => {
     const g = q.fragen[i];
-    const kl = p === qlauf.pos ? 'jetzt' : qlauf.modus === 'ueben' && qlauf.geprueft[g.nr] ? stufe(punkte(g, qlauf.antworten[g.nr])) : vollstaendig(g, qlauf.antworten[g.nr]) ? 'fertig' : '';
+    const kl = p === qlauf.pos ? 'jetzt' : qlauf.modus === 'ueben' && qlauf.geprueft[g.nr] ? stufe(anteil(g, qlauf.antworten[g.nr])) : vollstaendig(g, qlauf.antworten[g.nr]) ? 'fertig' : '';
     return `<button class="${kl}" data-springe="${p}" aria-label="Frage ${p + 1}"><i></i></button>`;
   }).join('');
   let haupttaste;
@@ -393,14 +435,17 @@ function frage() {
 <div class="q-kopf"><b>Frage ${qlauf.pos + 1} <span class="leise">von ${qlauf.reihe.length}</span></b>${qlauf.modus === 'pruefung'
     ? `<span class="uhr">${ic('timer')}<span class="zahl" id="uhrzeit">${restText()}</span></span>` : '<span class="pille">Üben</span>'}</div>
 <div class="segmente">${seg}</div>
+${qwahl && qwahl !== qlauf.id && quizVon(qwahl) ? `<p class="hinweis">Hier läuft noch «${esc(q.titel)}». Gib es ab oder brich es unten ab, dann kannst du «${esc(quizVon(qwahl).titel)}» starten.</p>` : ''}
 <div class="frage${qlauf.neu && bewegung ? ' rein' : ''}">
-  <p class="teil">F${f.nr} · ${esc(f.teil)}${f.typ === 'kprim' ? ' · Kprim' : ''}</p>
+  <p class="teil">F${f.nr} · ${esc(f.teil)}${f.typ === 'kprim' ? ' · Kprim' : ''}${f.pkt ? ` · ${pktText(f.pkt)}` : ''}</p>
   <div class="stamm">${f.stamm}</div>
   ${f.typ === 'kprim' ? aussagenHtml(f, a, offen) : optionenHtml(f, a, offen)}
+  ${qlauf.modus === 'ueben' && !offen && f.tipp ? `<details class="co co-tip tipp-box"><summary>Tipp</summary><div class="co-inhalt"><p>${f.tipp}</p></div></details>` : ''}
   ${offen ? erklaerungHtml(f, a) : ''}
 </div>
 ${qlauf.bestaetigen && ohne ? `<div class="erklaerung"><p class="urteil halb">${ohne} ${ohne === 1 ? 'Frage' : 'Fragen'} ohne Antwort.</p><div class="knopfreihe"><button class="knopf" data-q="jetzt-abgeben">Trotzdem abgeben</button><button class="knopf zweit" data-q="erste-offene">Zur ersten offenen</button></div></div>` : ''}
 <div class="q-unten"><button class="knopf zweit" data-q="zurueck"${qlauf.pos === 0 ? ' disabled' : ''}>${ic('arrow-left')} Zurück</button>${haupttaste}</div>
+<p class="abbruch"><button class="textknopf" data-q="abbrechen">${qlauf.abbruch ? 'Wirklich abbrechen? Die Antworten gehen verloren.' : 'Quiz abbrechen'}</button></p>
 </div></div>`;
   qlauf.neu = false;
   startUhr();
@@ -410,6 +455,7 @@ function gehe(pos) {
   qlauf.pos = Math.max(0, Math.min(qlauf.reihe.length - 1, pos));
   qlauf.neu = true;
   qlauf.bestaetigen = false;
+  qlauf.abbruch = false;
   speichereLauf();
   frage();
   document.querySelector('.q-kopf')?.scrollIntoView({ block: 'nearest' });
@@ -422,11 +468,11 @@ function abgeben(zeitAus) {
   qlauf.zeitAus = !!zeitAus;
   const fr = qlauf.reihe.map(i => q.fragen[i]);
   const p = fr.reduce((s, f) => s + punkte(f, qlauf.antworten[f.nr]), 0);
-  (ergebnisse[q.id] ||= []).push({ d: Date.now(), p, max: fr.length, modus: qlauf.modus });
+  (ergebnisse[q.id] ||= []).push({ d: Date.now(), p, max: maxPunkte(fr), modus: qlauf.modus });
   S.schreiben('ergebnisse', ergebnisse);
   for (const f of fr) {
     const a = qlauf.antworten[f.nr];
-    if (punkte(f, a) < 1) merkeFehler({ art: 'quiz', quiz: q.id, nr: f.nr, a });
+    if (anteil(f, a) < 1) merkeFehler({ art: 'quiz', quiz: q.id, nr: f.nr, a });
     else vergissFehler(`quiz:${q.id}:${f.nr}`);
   }
   speichereLauf();
@@ -434,19 +480,40 @@ function abgeben(zeitAus) {
   scrollTo(0, 0);
 }
 
+// Punkte nach Kapitel und nach Art (Rechnung, Verständnis), wenn das Quiz Punkte pro Aufgabe hat
+function aufteilung(q, fr, pts) {
+  const zeile = (name, idx) => {
+    const p = idx.reduce((s, i) => s + pts[i] * (fr[i].pkt || 1), 0), m = idx.reduce((s, i) => s + (fr[i].pkt || 1), 0);
+    return m ? `<div class="a-zeile"><span>${esc(name)}</span><span class="balken" aria-hidden="true"><i class="b-richtig" style="width:${100 * p / m}%"></i></span><span class="zahl">${fmt(p)} von ${m}</span></div>` : '';
+  };
+  const wo = test => fr.map((f, i) => test(f) ? i : -1).filter(i => i >= 0);
+  const kaps = [...new Set(fr.map(f => f.kap).filter(Boolean))].sort((a, b) => a - b);
+  const arten = [...new Set(fr.map(f => f.art).filter(Boolean))];
+  const teile = [
+    kaps.length > 1 && `<div><h2 class="klein">Nach Kapitel</h2>${kaps.map(k => zeile(q.bloecke?.[k - 1] || `Kapitel ${k}`, wo(f => f.kap === k))).join('')}</div>`,
+    arten.length > 1 && `<div><h2 class="klein">Nach Art</h2>${arten.map(a => zeile(a, wo(f => f.art === a))).join('')}</div>`,
+  ].filter(Boolean);
+  return teile.length ? `<div class="zwei aufteilung">${teile.join('')}</div>` : '';
+}
+
 function auswertung(zaehlen) {
   const q = quizVon(qlauf.id);
   const fr = qlauf.reihe.map(i => q.fragen[i]);
-  const pts = fr.map(f => punkte(f, qlauf.antworten[f.nr]));
-  const p = pts.reduce((s, x) => s + x, 0);
+  const pts = fr.map(f => anteil(f, qlauf.antworten[f.nr]));
+  const p = fr.reduce((s, f, i) => s + pts[i] * (f.pkt || 1), 0);
+  const max = maxPunkte(fr);
+  const voll = fr.length === q.fragen.length;
+  const note = Math.min(6, Math.max(1, Math.round((1 + 5 * p / max) * 10) / 10));
   const n = { ok: pts.filter(x => x === 1).length, halb: pts.filter(x => x === 0.5).length, nein: pts.filter(x => x === 0).length };
   const min = Math.max(1, Math.round((qlauf.ende - qlauf.start) / 60000));
   haupt.innerHTML = `<div class="wrap"><div class="trainer">
-<header class="seitenkopf"><h1>Auswertung</h1><p>${esc(q.titel)} · ${qlauf.modus === 'ueben' ? 'Üben' : 'Prüfung'} · ${qlauf.zeitAus ? 'Zeit abgelaufen' : `${min} Minuten`}</p></header>
-<div class="ergebnis"><div class="gross zahl"><span id="punkte">${fmt(p)}</span><small> von ${fr.length}</small></div>
-<p class="urteil">${n.ok} richtig · ${n.halb} halb · ${n.nein} falsch</p></div>
+<header class="seitenkopf"><h1>Auswertung</h1><p>${esc(q.titel)} · ${qlauf.modus === 'ueben' ? 'Üben' : 'Prüfung'} · ${qlauf.zeitAus ? 'Zeit abgelaufen' : `${min} ${min === 1 ? 'Minute' : 'Minuten'}`}</p></header>
+<div class="ergebnis"><div class="gross zahl"><span id="punkte">${fmt(p)}</span><small> von ${max}</small></div>
+<p class="urteil">${n.ok} richtig · ${n.halb} halb · ${n.nein} falsch</p>
+${q.gewichtet && voll ? `<p class="leise">Note etwa ${note.toFixed(1)}, angenommen ist eine lineare Skala mit 4.0 bei 60 Prozent der Punkte.</p>` : ''}</div>
 <div class="segmente">${fr.map((f, i) => `<button class="${stufe(pts[i])}" data-zu="${f.nr}" aria-label="F${f.nr}"><i></i></button>`).join('')}</div>
 <div class="knopfreihe">${n.ok < fr.length ? '<button class="knopf akzent" data-q="falsche">Falsche nochmals üben</button>' : ''}<button class="knopf zweit" data-q="neu">Neuer Durchgang</button><a class="knopf zweit" href="#fallen">Zu den Fallen</a></div>
+${q.gewichtet ? aufteilung(q, fr, pts) : ''}
 <h2 style="font-size:28px;margin:40px 0 12px">Alle Fragen</h2>
 <ul class="auswertung">${fr.map((f, i) => `<li id="f-${f.nr}"><details${pts[i] < 1 ? ' open' : ''}><summary><span class="marke-p ${stufe(pts[i])}">${f.nr}</span><span class="kurz">${f.kurz}</span>${ic('chevron-right')}</summary>
   <div class="inhalt"><div class="stamm">${f.stamm}</div>${f.typ === 'kprim' ? aussagenHtml(f, qlauf.antworten[f.nr], true) : optionenHtml(f, qlauf.antworten[f.nr], true)}${erklaerungHtml(f, qlauf.antworten[f.nr])}</div></details></li>`).join('')}</ul>
@@ -482,10 +549,14 @@ function zeigeFallen() {
   const eigene = fehler.map(fehlerHtml).filter(Boolean);
   const mitFallen = D.kapitel.filter(k => k.fallen);
   const mitTests = D.kapitel.filter(k => k.schnelltests);
+  const tf = D.trainer ? Object.values(tp.fehler) : [];
+  const tfThemen = [...new Set(tf.map(e => e.thema))].map(themaVon).filter(Boolean);
   haupt.innerHTML = `<div class="wrap">
 <header class="seitenkopf"><h1>Fallen</h1><p>Am Prüfungstag nur noch diese Seite: zuerst deine Fehler, dann die Fallen und Schnelltests aus den Kapiteln.</p></header>
-<section class="abschnitt" style="padding-top:16px"><h2>Deine Fehler <span class="leise zahl">${eigene.length}</span></h2>
-${eigene.length ? `<ul class="fehler">${eigene.join('')}</ul>` : leer('Noch keine Fehler', 'Sie landen hier, wenn du im Quiz danebenliegst oder eine Karte mit «Nochmal» bewertest.', D.quiz.length ? '<a class="knopf" href="#quiz">Quiz starten</a>' : '')}
+<section class="abschnitt" style="padding-top:16px"><h2>Deine Fehler <span class="leise zahl">${eigene.length + tf.length}</span></h2>
+${tf.length ? `<div class="co co-danger trainer-fehler"><p class="co-titel">Im Trainer offen: ${tf.length} ${tf.length === 1 ? 'Aufgabentyp' : 'Aufgabentypen'}</p><p>${tfThemen.map(t => t.name).join(', ')}</p>
+<div class="knopfreihe"><a class="knopf" href="#trainer" data-tfehlerstart>${ic('rotate-ccw')} Fehler wiederholen</a></div></div>` : ''}
+${eigene.length ? `<ul class="fehler">${eigene.join('')}</ul>` : tf.length ? '' : leer('Noch keine Fehler', 'Sie landen hier, wenn du im Trainer oder im Quiz danebenliegst oder eine Karte mit «Nochmal» bewertest.', D.trainer ? '<a class="knopf" href="#trainer">Trainer öffnen</a>' : D.quiz.length ? '<a class="knopf" href="#quiz">Quiz starten</a>' : '')}
 ${D.eigeneFallen.length ? `<div class="scroll"><table><thead><tr><th>Datum</th><th>Quelle</th><th>Was ich gemacht habe</th><th>Richtig ist</th></tr></thead><tbody>${D.eigeneFallen.map(r => `<tr><td>${esc(r.datum)}</td><td>${r.quelle}</td><td>${r.falsch}</td><td>${r.richtig}</td></tr>`).join('')}</tbody></table></div>` : ''}
 </section>
 <section class="abschnitt"><div class="zwei">
@@ -493,6 +564,335 @@ ${D.eigeneFallen.length ? `<div class="scroll"><table><thead><tr><th>Datum</th><
   <div><h2>Schnelltests</h2>${mitTests.map(k => `<h3 style="font-size:20px;margin:20px 0 8px">Kapitel ${k.nr}: ${esc(k.titel)}</h3><div class="fallen tests">${k.schnelltests}</div>`).join('') || '<p class="leise">Noch keine.</p>'}</div>
 </div></section>
 </div>`;
+}
+
+// ---------- Trainer ----------
+// Ablauf wie im Vault (rads/web/trainer/vorlage.html): drei Stufen, eine falsche Aufgabe kommt nach zwei anderen
+// mit neuen Zahlen wieder, offene Fehler pro Aufgabentyp, drei saubere Lösungen in Folge: das Thema sitzt.
+
+const STUFEN = { 1: 'Verstehen', 2: 'Üben', 3: 'Prüfung' };
+const STUFE_TXT = { 1: 'Kleine Schritte, oft Richtig oder Falsch.', 2: 'Einzelne Aufgaben wie an der Prüfung.', 3: 'Ketten aus mehreren Teilen an einem System.' };
+const VERD = { sauber: 'Richtig, ohne Hilfe.', tipp: 'Richtig, mit Tipp.', zweiter: 'Im zweiten Versuch richtig.', falsch: 'Noch nicht sicher.' };
+const RANG = { sauber: 0, tipp: 1, zweiter: 2, falsch: 3 };
+const TEIL = 'abcdef';
+const T_TASTEN = ['tfehlerstart', 'tzurueck', 'tkarten', 'tlos', 'tfehler', 'tnaechste', 'tstufe', 'tthema', 'twahl', 'treset', 'tweiter', 'ttipp', 'tloes', 'trf', 'topt'];
+const trainerLeer = () => ({ stufe: 1, wahl: [], fort: {}, fehler: {}, gesehen: {} });
+const sitzungLeer = () => ({ ansicht: 'start', modus: 'normal', queue: [], heute: { sauber: 0, tipp: 0, falsch: 0 }, letzte: null, gen: null, thema: null,
+  stufe: 1, item: null, teile: [], zst: [], teil: 0, t0: 0, t1: 0, karteOffen: false, ersatz: false, loeschen: false, starte: false, neu: false });
+const speichereTrainer = () => S.schreiben('trainer', tp);
+const themaVon = id => D.trainer?.themen.find(t => t.id === id);
+const fortVon = (th, st) => ((tp.fort[th] || {})[st]) || { n: 0, ok: 0, serie: 0 };
+const waehle = a => a[Math.floor(Math.random() * a.length)];
+const heuteText = () => `Heute: ${tz.heute.sauber} ohne Hilfe, ${tz.heute.tipp} mit Tipp, ${tz.heute.falsch} zum Wiederholen.`;
+const kapName = nr => { const k = D.kapitel.find(x => x.nr === nr); return `Kapitel ${nr}${k ? `: ${k.titel}` : ''}`; };
+const sanft = () => (bewegung ? 'smooth' : 'auto');
+
+// gen.js und KaTeX erst laden, wenn der Trainer gebraucht wird
+const skripte = {};
+const ladeSkript = src => skripte[src] ||= new Promise((ok, nein) => {
+  const s = document.createElement('script');
+  s.src = src;
+  s.onload = ok;
+  s.onerror = () => { delete skripte[src]; nein(new Error(`${src} fehlt`)); };
+  document.head.append(s);
+});
+const ladeTrainer = () => Promise.all([ladeSkript('katex/katex.min.js'), ladeSkript('trainer/gen.js')]);
+const ladeFehler = e => { haupt.innerHTML = `<div class="wrap laden">Der Trainer liess sich nicht laden (${esc(e.message)}).</div>`; };
+
+// Formeln in den Aufgaben ($...$ und $$...$$) wie beim Bauen: lange Formeln an «,\ » geteilt, damit sie umbrechen
+function teilen(tex) {
+  const teile = [];
+  let tiefe = 0, umg = 0, anfang = 0;
+  for (let i = 0; i < tex.length; i++) {
+    const c = tex[i];
+    if (c === '\\' && tex.startsWith('\\begin', i)) umg++;
+    if (c === '\\' && tex.startsWith('\\end', i)) umg--;
+    if (c === '\\') { i++; continue; }
+    if (c === '{') tiefe++;
+    if (c === '}') tiefe--;
+    if (c === ',' && tiefe === 0 && umg === 0 && /^,\s*\\(?: |quad|;)/.test(tex.slice(i))) {
+      teile.push(tex.slice(anfang, i));
+      anfang = i + 1 + tex.slice(i + 1).match(/^\s*\\(?: |quad|;)/)[0].length;
+    }
+  }
+  teile.push(tex.slice(anfang));
+  return teile.map(t => t.trim()).filter(Boolean);
+}
+function formelJetzt(tex, block) {
+  if (!block) {
+    const teile = teilen(tex);
+    if (teile.length > 1) return teile.map(t => formelJetzt(t, false)).join(', ');
+  }
+  const h = katex.renderToString(tex, { displayMode: block, throwOnError: false, strict: 'ignore' });
+  return block ? `<span class="fb">${h}</span>` : `<span class="fi">${h}</span>`;
+}
+const txSpeicher = new Map();
+function tx(s) {
+  const t = String(s ?? '');
+  if (txSpeicher.has(t)) return txSpeicher.get(t);
+  let aus = '', i = 0;
+  for (const m of t.matchAll(/\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g)) {
+    aus += esc(t.slice(i, m.index)) + (m[1] !== undefined ? formelJetzt(m[1], true) : formelJetzt(m[2], false));
+    i = m.index + m[0].length;
+  }
+  aus += esc(t.slice(i));
+  txSpeicher.set(t, aus);
+  return aus;
+}
+
+function karteInhalt(id) {
+  const k = D.trainer.karten[id];
+  return k ? `<p>${k.phys}</p><h3>Rezept</h3><ol>${k.rezept.map(r => `<li>${r}</li>`).join('')}</ol><h3>Beispiel</h3><p>${k.bsp}</p><h3>Falle</h3><p>${k.falle}</p>` : '';
+}
+
+function themaKnopf(t) {
+  const g = fortVon(t.id, tp.stufe), an = tp.wahl.includes(t.id), serie = Math.min(g.serie, 3);
+  const zusatz = g.serie >= 3 ? '<em>sitzt</em>' : g.n ? `<small class="zahl">${g.ok}/${g.n}</small>` : '';
+  const ohne = tp.stufe === 3 && !t.s3.length ? '<small>ohne Kette</small>' : '';
+  return `<button class="thema" data-tthema="${esc(t.id)}" aria-pressed="${an}" aria-label="${esc(t.text)}, ${serie} von 3 in Folge${g.serie >= 3 ? ', sitzt' : ''}">`
+    + `<span class="tn">${t.name}</span><span class="serie" aria-hidden="true">${[0, 1, 2].map(i => `<i${i < serie ? ' class="v"' : ''}></i>`).join('')}</span>${zusatz}${ohne}</button>`;
+}
+
+function trainerStart() {
+  const T = D.trainer;
+  const kaps = [...new Set(T.themen.map(t => t.kap))];
+  const nf = Object.keys(tp.fehler).length;
+  const gp = quizVon('generalprobe');
+  const w = tp.wahl.length;
+  const heute = tz.heute.sauber + tz.heute.tipp + tz.heute.falsch;
+  haupt.innerHTML = `<div class="wrap"><div class="trainer t-start">
+<header class="seitenkopf"><h1>Trainer</h1><p>Jede Aufgabe kommt mit neuen Zahlen. Liegst du daneben, siehst du deinen Denkfehler und einen Tipp, dann hast du einen zweiten Versuch.</p></header>
+${nf ? `<div class="co co-danger"><p class="co-titel">${nf} ${nf === 1 ? 'Aufgabentyp' : 'Aufgabentypen'} noch offen</p><p>Aus früheren Durchgängen. Jeder kommt mit neuen Zahlen wieder, bis du ihn ohne Hilfe löst.</p>
+<div class="knopfreihe"><button class="knopf" data-tfehler>${ic('rotate-ccw')} Fehler wiederholen</button></div></div>` : ''}
+<h2 class="klein">Stufe</h2>
+<div class="modi drei" role="group" aria-label="Stufe">${[1, 2, 3].map(s => `<button class="modus" data-tstufe="${s}" aria-pressed="${tp.stufe === s}"><b>${s} ${STUFEN[s]}</b><span>${STUFE_TXT[s]}</span></button>`).join('')}</div>
+<div class="themen-kopf"><h2 class="klein">Themen</h2><div class="knopfreihe"><button class="knopf zweit klein" data-twahl="alle">Alle</button><button class="knopf zweit klein" data-twahl="keine">Keine</button></div></div>
+${kaps.map(k => `<h3 class="kap-titel">${esc(kapName(k))}</h3><div class="themen">${T.themen.filter(t => t.kap === k).map(themaKnopf).join('')}</div>`).join('')}
+<p class="leise t-legende">Die Punkte zeigen, wie oft du ein Thema in dieser Stufe zuletzt ohne Hilfe gelöst hast. Drei in Folge: sitzt.${heute ? ` ${heuteText()}` : ''}</p>
+<div class="knopfreihe"><button class="knopf zweit" data-tkarten>${ic('book-open')} Erklärkarten lesen</button></div>
+<div class="q-unten rechts"><button class="knopf akzent" data-tlos${w ? '' : ' disabled'}>${w ? `Los mit ${w} ${w === 1 ? 'Thema' : 'Themen'}` : 'Zuerst Themen wählen'} ${ic('arrow-right')}</button></div>
+${gp ? `<section class="t-probe"><h2 class="klein">Probe</h2><p>Wenn die Themen in Stufe 2 und 3 sitzen: Generalprobe mit ${gp.fragen.length} Aufgaben in ${gp.minuten} Minuten.</p>
+<div class="knopfreihe"><a class="knopf zweit" href="#quiz" data-qwahl="generalprobe">${ic('timer')} Zur Generalprobe</a></div></section>` : ''}
+<p class="abbruch"><button class="textknopf" data-treset>${tz.loeschen ? 'Wirklich den ganzen Fortschritt im Trainer löschen?' : 'Fortschritt im Trainer löschen'}</button></p>
+</div></div>`;
+}
+
+function trainerKarten() {
+  const T = D.trainer;
+  const liste = tp.wahl.length ? T.themen.filter(t => tp.wahl.includes(t.id)) : T.themen;
+  const n = liste.length;
+  haupt.innerHTML = `<div class="wrap"><div class="trainer">
+<div class="q-kopf"><button class="knopf zweit klein" data-tzurueck>${ic('arrow-left')} Themen</button><span class="leise">${n === T.themen.length ? 'Alle Themen' : n === 1 ? '1 gewähltes Thema' : `${n} gewählte Themen`}</span></div>
+<header class="seitenkopf"><h1>Erklärkarten</h1><p>Pro Thema: worum es geht, das Rezept, ein Beispiel und die typische Falle.</p></header>
+${liste.map(t => `<section class="erkl-karte"><h2>${t.name} <small>Skript ${esc(t.skript)}</small></h2>${karteInhalt(t.id)}</section>`).join('')}
+</div></div>`;
+}
+
+function teilHtml(p, i, kette) {
+  const z = tz.zst[i];
+  let o = `<section class="tteil" id="tteil-${i}">`;
+  if (kette) o += `<p class="teil">Teil ${TEIL[i]}</p>`;
+  if (!kette && p.fig) o += `<p class="fig">${tx(p.fig)}</p>`;
+  o += `<div class="stamm"><p>${tx(p.frage)}</p></div>`;
+  if (p.typ === 'rf') {
+    o += `<div class="optionen">${[[true, 'Richtig'], [false, 'Falsch']].map(([v, name]) => {
+      const kl = z.fertig ? (v === p.r ? ' richtig' : z.rf === v ? ' falsch' : '') : '';
+      return `<button class="option${kl}" data-trf="${v ? 1 : 0}"${z.fertig ? ' disabled' : ''}><span class="bu">${name[0]}</span><span class="ot">${name}</span></button>`;
+    }).join('')}</div>`;
+    if (z.fertig) o += `<div class="erklaerung"><p class="urteil ${z.ergebnis === 'sauber' ? 'ok' : 'nein'}">${z.ergebnis === 'sauber' ? 'Richtig.' : 'Falsch.'} Die Aussage ist ${p.r ? 'richtig' : 'falsch'}.</p><p>${tx(p.warum)}</p></div>`;
+    return o + '</section>';
+  }
+  o += `<div class="optionen">${p.optionen.map((op, j) => {
+    let kl = '', warum = '';
+    if (z.fertig) { kl = op.ok ? ' richtig' : j === z.w1 || j === z.w2 ? ' falsch' : ''; warum = `<span class="warum">${tx(op.warum)}</span>`; }
+    else if (j === z.w1) { kl = ' falsch'; warum = `<span class="warum"><b>Dein Denkfehler:</b> ${tx(op.warum)}</span>`; }
+    return `<button class="option${kl}" data-topt="${j}"${z.fertig || j === z.w1 ? ' disabled' : ''}><span class="bu">${'ABCD'[j]}</span><span class="ot">${tx(op.text)}${warum}</span></button>`;
+  }).join('')}</div>`;
+  if (!z.fertig) {
+    if (z.w1 !== null) o += '<p class="hinweis">Noch nicht. Lies den Denkfehler und den Tipp, dann zweiter Versuch.</p>';
+    if (z.tipp >= 1) o += `<div class="co co-tip"><p class="co-titel">Tipp 1</p><p>${tx(p.hinweis)}</p></div>`;
+    if (z.tipp >= 2) o += `<div class="co co-tip"><p class="co-titel">Tipp 2</p><p>${tx(p.zw)}</p></div>`;
+    o += `<div class="knopfreihe t-hilfe">${z.tipp < 2 ? `<button class="knopf zweit" data-ttipp>${ic('lightbulb')} ${z.tipp === 0 ? 'Tipp 1' : 'Tipp 2'}</button>` : ''}<button class="knopf zweit" data-tloes>${ic('eye')} Lösung zeigen</button></div>`;
+  } else {
+    const gut = z.ergebnis === 'sauber' || z.ergebnis === 'tipp';
+    o += `<div class="erklaerung"><p class="urteil ${gut ? 'ok' : 'nein'}">${VERD[z.ergebnis]}</p>${gut ? '' : '<p class="leise">Der Aufgabentyp kommt mit neuen Zahlen wieder.</p>'}`
+      + `<p class="weg-titel">Rechenweg</p><ol class="weg">${(p.rechenweg || []).map(r => `<li>${tx(r)}</li>`).join('')}</ol></div>`;
+  }
+  return o + '</section>';
+}
+
+const uhrText = () => { const s = Math.floor(((tz.t1 || Date.now()) - tz.t0) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+function startTUhr() {
+  stopTUhr();
+  const tick = () => {
+    const el = document.getElementById('tuhr');
+    if (!el || tz.ansicht !== 'aufgabe' || !tz.item) return stopTUhr();
+    el.textContent = uhrText();
+    el.parentElement.classList.toggle('knapp', ((tz.t1 || Date.now()) - tz.t0) / 1000 > tz.item.min * 60);
+  };
+  tick();
+  if (!tz.t1) tuhr = setInterval(tick, 1000);
+}
+function stopTUhr() { clearInterval(tuhr); tuhr = null; }
+
+function trainerAufgabe() {
+  const q = tz.item, t = themaVon(tz.thema), kette = q.typ === 'kette';
+  const taste = tz.zst.every(z => z.fertig) ? `<button class="knopf akzent" data-tnaechste>Nächste Aufgabe ${ic('arrow-right')}</button>`
+    : tz.zst[tz.teil].fertig ? `<button class="knopf akzent" data-tweiter>Weiter zu Teil ${TEIL[tz.teil + 1]} ${ic('arrow-right')}</button>` : '';
+  haupt.innerHTML = `<div class="wrap"><div class="trainer">
+<div class="q-kopf"><button class="knopf zweit klein" data-tzurueck>${ic('arrow-left')} Themen</button><span class="uhr">${ic('timer')}<span class="zahl" id="tuhr">${uhrText()}</span></span></div>
+<p class="t-meta"><b>${t ? t.name : ''}</b>${t ? `<span>Skript ${esc(t.skript)}</span>` : ''}<span>Stufe ${tz.stufe} ${STUFEN[tz.stufe]}</span>${q.min ? `<span>etwa ${fmt(q.min)} Min.</span>` : ''}${q.pkt ? `<span>${pktText(q.pkt)}</span>` : ''}</p>
+${tz.modus === 'fehler' ? '<p class="hinweis">Fehler wiederholen: derselbe Aufgabentyp mit neuen Zahlen.</p>' : ''}
+${tz.ersatz ? '<p class="hinweis">Für dieses Thema gibt es keine Kette, darum kommt eine Aufgabe aus Stufe 2.</p>' : ''}
+<details class="co erklaert" id="erklaert"${tz.karteOffen ? ' open' : ''}><summary>Kurz erklärt: ${t ? t.name : ''}</summary><div class="co-inhalt">${karteInhalt(tz.thema)}</div></details>
+<div class="frage${tz.neu && bewegung ? ' rein' : ''}">
+${kette ? `<h2 class="kt">${tx(q.titel)}</h2><p class="fig">${tx(q.fig)}</p>` : ''}
+${tz.teile.map((p, i) => (i <= tz.teil ? teilHtml(p, i, kette) : '')).join('')}
+</div>
+${taste ? `<div class="q-unten rechts">${taste}</div>` : ''}
+<p class="leise heute">${heuteText()}</p>
+</div></div>`;
+  tz.neu = false;
+  startTUhr();
+}
+
+function zeigeTrainer() {
+  if (!D.trainer) return start();
+  stopTUhr();
+  if (tz.starte) { tz.starte = false; tz.modus = 'fehler'; return neueAufgabe(); }
+  if (tz.ansicht === 'aufgabe' && tz.item) {
+    if (window.katex) return trainerAufgabe();
+    haupt.innerHTML = '<div class="wrap laden">Der Trainer wird geladen</div>';
+    ladeTrainer().then(() => { if (location.hash === '#trainer') zeigeTrainer(); }, ladeFehler);
+    return;
+  }
+  ladeTrainer().catch(() => { /* beim ersten Klick auf Los noch einmal */ });
+  if (tz.ansicht === 'karten') trainerKarten(); else trainerStart();
+}
+
+function neueAufgabe() {
+  if (!window.DRILL || !window.katex) {
+    haupt.innerHTML = '<div class="wrap laden">Der Trainer wird geladen</div>';
+    ladeTrainer().then(() => { if (location.hash === '#trainer') neueAufgabe(); }, ladeFehler);
+    return;
+  }
+  const T = D.trainer;
+  let gen, thema, st = tz.modus === 'fehler' ? null : tp.stufe;
+  tz.ersatz = false;
+  const faellig = tz.queue.findIndex(x => x.in <= 0);
+  if (tz.modus === 'fehler') {
+    const offen = Object.keys(tp.fehler).filter(g => window.DRILL.GEN[g] && themaVon(tp.fehler[g].thema));
+    if (!offen.length) { tz.modus = 'normal'; tz.ansicht = 'start'; trainerStart(); return; }
+    gen = waehle(offen); thema = tp.fehler[gen].thema; st = tp.fehler[gen].stufe;
+  } else if (faellig >= 0) {
+    ({ gen, thema, stufe: st } = tz.queue.splice(faellig, 1)[0]);
+  } else {
+    thema = waehle(tp.wahl.length ? tp.wahl : T.themen.map(t => t.id));
+    const t = themaVon(thema);
+    let liste = t['s' + st];
+    if (!liste.length) { liste = t.s2; tz.ersatz = true; }
+    let kand = liste.filter(g => g !== tz.letzte);
+    if (!kand.length) kand = liste;
+    gen = waehle(kand);
+  }
+  tz.queue.forEach(x => { x.in--; });
+  tz.letzte = gen; tz.gen = gen; tz.thema = thema; tz.stufe = st;
+  txSpeicher.clear();
+  // Brüche gross wie im Vault: \frac wird \dfrac (im JSON-Text mit doppeltem Backslash)
+  tz.item = JSON.parse(JSON.stringify(window.DRILL.erzeuge(gen)).split('\\\\frac').join('\\\\dfrac'));
+  tz.teile = tz.item.typ === 'kette' ? tz.item.teile : [tz.item];
+  tz.zst = tz.teile.map(() => ({ w1: null, w2: null, tipp: 0, rf: null, fertig: false, ergebnis: null }));
+  tz.teil = 0; tz.t0 = Date.now(); tz.t1 = 0; tz.karteOffen = !tp.gesehen[thema]; tz.neu = true;
+  tp.gesehen[thema] = true;
+  speichereTrainer();
+  tz.ansicht = 'aufgabe';
+  trainerAufgabe();
+  scrollTo(0, 0);
+}
+
+function buchen() {
+  const erg = tz.zst.map(z => z.ergebnis).reduce((a, b) => (RANG[b] > RANG[a] ? b : a), 'sauber');
+  const f = tp.fort[tz.thema] ||= {};
+  const g = f[tz.stufe] ||= { n: 0, ok: 0, serie: 0 };
+  g.n++;
+  if (erg === 'sauber') { g.ok++; g.serie++; } else if (erg !== 'tipp') g.serie = 0;
+  tz.heute[erg === 'sauber' ? 'sauber' : erg === 'tipp' ? 'tipp' : 'falsch']++;
+  if (RANG[erg] >= 2) {
+    if (tz.modus !== 'fehler') tz.queue.push({ gen: tz.gen, thema: tz.thema, stufe: tz.stufe, in: 2 });
+    const e = tp.fehler[tz.gen] ||= { thema: tz.thema, stufe: tz.stufe, n: 0 };
+    e.n = Math.min(e.n + 1, 3);
+  } else if (erg === 'sauber' && tp.fehler[tz.gen]) {
+    if (--tp.fehler[tz.gen].n <= 0) delete tp.fehler[tz.gen];
+  }
+  tz.t1 = Date.now();
+  speichereTrainer();
+}
+
+function fertigTeil() {
+  if (tz.zst.every(z => z.fertig)) buchen();
+  trainerAufgabe();
+  const teil = document.getElementById(`tteil-${tz.teil}`);
+  if (tz.zst[tz.teil].fertig) {
+    teil?.querySelector('.erklaerung')?.scrollIntoView({ block: 'nearest', behavior: sanft() });
+    document.querySelector('[data-tnaechste], [data-tweiter]')?.focus({ preventScroll: true });
+  } else {
+    teil?.querySelector('.t-hilfe')?.scrollIntoView({ block: 'nearest', behavior: sanft() });
+    teil?.querySelector('.option:not([disabled])')?.focus({ preventScroll: true });
+  }
+}
+
+function trainerKlick(d) {
+  if (!('treset' in d)) tz.loeschen = false;
+  if ('tfehlerstart' in d) { tz.starte = true; tz.ansicht = 'start'; return; } // Link auf #trainer, danach startet zeigeTrainer
+  if ('tzurueck' in d) { stopTUhr(); tz.ansicht = 'start'; tz.modus = 'normal'; zeigeTrainer(); scrollTo(0, 0); return; }
+  if ('tkarten' in d) { tz.ansicht = 'karten'; zeigeTrainer(); scrollTo(0, 0); return; }
+  if ('tlos' in d) { tz.modus = 'normal'; tz.queue = []; neueAufgabe(); return; }
+  if ('tfehler' in d) { tz.modus = 'fehler'; neueAufgabe(); return; }
+  if ('tnaechste' in d) { neueAufgabe(); return; }
+  if (d.tstufe || d.tthema || d.twahl || 'treset' in d) {
+    let fokus;
+    if (d.tstufe) { tp.stufe = +d.tstufe; fokus = `[data-tstufe="${d.tstufe}"]`; }
+    else if (d.tthema) { const id = d.tthema; tp.wahl = tp.wahl.includes(id) ? tp.wahl.filter(x => x !== id) : [...tp.wahl, id]; fokus = `[data-tthema="${id}"]`; }
+    else if (d.twahl) { tp.wahl = d.twahl === 'alle' ? D.trainer.themen.map(t => t.id) : []; fokus = `[data-twahl="${d.twahl}"]`; }
+    else {
+      if (tz.loeschen) { tp = trainerLeer(); tz.heute = { sauber: 0, tipp: 0, falsch: 0 }; tz.queue = []; tz.loeschen = false; } else tz.loeschen = true;
+      fokus = '[data-treset]';
+    }
+    speichereTrainer();
+    trainerStart();
+    document.querySelector(fokus)?.focus({ preventScroll: true });
+    return;
+  }
+  if (tz.ansicht !== 'aufgabe' || !tz.item) return;
+  const z = tz.zst[tz.teil], p = tz.teile[tz.teil];
+  if ('tweiter' in d) {
+    tz.teil++;
+    trainerAufgabe();
+    const el = document.getElementById(`tteil-${tz.teil}`);
+    el?.scrollIntoView({ block: 'start', behavior: sanft() });
+    el?.querySelector('button:not([disabled])')?.focus({ preventScroll: true });
+    return;
+  }
+  if (z.fertig) return;
+  if ('ttipp' in d) {
+    z.tipp = Math.min(z.tipp + 1, 2);
+    trainerAufgabe();
+    const teil = document.getElementById(`tteil-${tz.teil}`);
+    const tipps = teil?.querySelectorAll('.co-tip');
+    tipps?.[tipps.length - 1]?.scrollIntoView({ block: 'nearest', behavior: sanft() });
+    (teil?.querySelector('[data-ttipp]') || teil?.querySelector('.option:not([disabled])'))?.focus({ preventScroll: true });
+    return;
+  }
+  if ('tloes' in d) { z.fertig = true; z.ergebnis = 'falsch'; fertigTeil(); return; }
+  if ('trf' in d) { z.rf = d.trf === '1'; z.fertig = true; z.ergebnis = z.rf === p.r ? 'sauber' : 'falsch'; fertigTeil(); return; }
+  if ('topt' in d) {
+    const j = +d.topt;
+    if (z.w1 === null) {
+      z.w1 = j;
+      if (p.optionen[j].ok) { z.fertig = true; z.ergebnis = z.tipp ? 'tipp' : 'sauber'; } else z.tipp = Math.max(z.tipp, 1);
+    } else { z.w2 = j; z.fertig = true; z.ergebnis = p.optionen[j].ok ? 'zweiter' : 'falsch'; }
+    fertigTeil();
+  }
 }
 
 // ---------- Kapitel ----------
@@ -513,14 +913,15 @@ ${k.abschnitte.length > 1 ? `<nav class="abschnitte" aria-label="Abschnitte"><di
 
 // ---------- Navigation und Eingaben ----------
 
-const TABS = ['start', 'karten', 'quiz', 'fallen'];
+const TABS = ['start', 'trainer', 'karten', 'quiz', 'fallen'];
 function route() {
   const h = location.hash.slice(1) || 'start';
   const m = h.match(/^kapitel-(\d+)$/);
   stopUhr();
+  stopTUhr();
   try {
     if (m) zeigeKapitel(+m[1]);
-    else ({ karten: zeigeKarten, quiz: zeigeQuiz, fallen: zeigeFallen }[h] || start)();
+    else ({ trainer: zeigeTrainer, karten: zeigeKarten, quiz: zeigeQuiz, fallen: zeigeFallen }[h] || start)();
   } catch (e) {
     console.error(e);
     haupt.innerHTML = `<div class="wrap laden">Diese Ansicht hat einen Fehler: ${esc(e.message)}</div>`;
@@ -544,6 +945,17 @@ document.addEventListener('click', e => {
     return;
   }
   if (t.id === 'karte') { aufdecken(); return; }
+  if (T_TASTEN.some(k => k in d)) {
+    try { trainerKlick(d); } catch (err) { console.error(err); haupt.innerHTML = `<div class="wrap laden">Der Trainer hat einen Fehler: ${esc(err.message)}</div>`; }
+    return;
+  }
+  if (d.qwahl) {
+    // Link oder Knopf mit Quizwahl; ein Link auf #quiz von #quiz aus löst kein hashchange aus
+    qwahl = d.qwahl;
+    S.schreiben('qwahl', qwahl);
+    if (t.tagName === 'BUTTON' || location.hash === '#quiz') { e.preventDefault(); zeigeQuiz(); }
+    return;
+  }
   if (d.filter) { neuerDurchgang(d.filter); zeigeKarten(); return; }
   if ('aufdecken' in d) { aufdecken(); return; }
   if (d.bew) { bewerte(d.bew); return; }
@@ -579,10 +991,16 @@ document.addEventListener('click', e => {
       if (ohne && qlauf.modus === 'pruefung') { qlauf.bestaetigen = true; frage(); } else abgeben(false);
     } else if (d.q === 'jetzt-abgeben') abgeben(false);
     else if (d.q === 'erste-offene') gehe(qlauf.reihe.findIndex(i => !vollstaendig(q.fragen[i], qlauf.antworten[q.fragen[i].nr])));
-    else if (d.q === 'falsche') starteQuiz(qlauf.id, 'ueben', qlauf.reihe.filter(i => punkte(q.fragen[i], qlauf.antworten[q.fragen[i].nr]) < 1));
-    else if (d.q === 'neu') { qlauf = null; speichereLauf(); zeigeQuiz(); scrollTo(0, 0); }
+    else if (d.q === 'falsche') starteQuiz(qlauf.id, 'ueben', qlauf.reihe.filter(i => anteil(q.fragen[i], qlauf.antworten[q.fragen[i].nr]) < 1));
+    else if (d.q === 'neu') { qwahl = qlauf.id; qlauf = null; speichereLauf(); zeigeQuiz(); scrollTo(0, 0); }
+    else if (d.q === 'abbrechen') {
+      if (!qlauf.abbruch) { qlauf.abbruch = true; frage(); document.querySelector('[data-q="abbrechen"]')?.focus({ preventScroll: true }); }
+      else { stopUhr(); qlauf = null; speichereLauf(); zeigeQuiz(); scrollTo(0, 0); }
+    }
   }
 });
+
+document.addEventListener('toggle', e => { if (e.target.id === 'erklaert' && tz) tz.karteOffen = e.target.open; }, true);
 
 document.addEventListener('keydown', e => {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -593,6 +1011,15 @@ document.addEventListener('keydown', e => {
     else if (lauf.offen && ['1', 'ArrowLeft'].includes(e.key)) bewerte('nochmal');
     else if (lauf.offen && e.key === '2') bewerte('unsicher');
     else if (lauf.offen && ['3', 'ArrowRight'].includes(e.key)) bewerte('gewusst');
+  }
+  // Trainer: 1 bis 4 oder A bis D wählen eine Antwort, R und F beantworten Richtig oder Falsch
+  if (h === 'trainer' && tz?.ansicht === 'aufgabe' && tz.item && !e.target.closest?.('input, textarea, select')) {
+    const teil = document.getElementById(`tteil-${tz.teil}`);
+    const k = e.key.toLowerCase();
+    const j = { 1: 0, 2: 1, 3: 2, 4: 3, a: 0, b: 1, c: 2, d: 3 }[k];
+    const ziel = j !== undefined ? teil?.querySelector(`[data-topt="${j}"]:not([disabled])`)
+      : k === 'r' ? teil?.querySelector('[data-trf="1"]:not([disabled])') : k === 'f' ? teil?.querySelector('[data-trf="0"]:not([disabled])') : null;
+    if (ziel) { e.preventDefault(); ziel.click(); }
   }
 });
 
@@ -606,6 +1033,13 @@ function laden(warm) {
     lauf = warm.lauf ?? null;
     if (qlauf && !quizVon(qlauf.id)) qlauf = null;
     if (lauf && lauf.reihe.some(id => !karte(id))) lauf = null;
+    qwahl = S.lesen('qwahl', null);
+    if (!quizVon(qwahl)) qwahl = D.quiz[0]?.id ?? null;
+    tp = Object.assign(trainerLeer(), S.lesen('trainer', null) || {});
+    if (D.trainer) tp.wahl = tp.wahl.filter(id => themaVon(id));
+    tz = warm.tz ?? sitzungLeer();
+    if (!D.trainer || (tz.item && !themaVon(tz.thema))) tz = sitzungLeer();
+    for (const a of document.querySelectorAll('[data-tab="trainer"]')) a.hidden = !D.trainer;
     const c = document.getElementById('countdown');
     if (c) { c.textContent = countdown(); c.hidden = !c.textContent; }
     addEventListener('hashchange', route);
@@ -631,7 +1065,7 @@ function laden(warm) {
   });
 }
 
-window.claude?.hot?.snapshot?.(() => ({ qlauf, lauf }));
+window.claude?.hot?.snapshot?.(() => ({ qlauf, lauf, tz }));
 if (window.claude?.hot?.ready) window.claude.hot.ready(d => laden(d || {}));
 else laden(window.claude?.hot?.data ?? {});
 }
