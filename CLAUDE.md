@@ -30,8 +30,9 @@ Die Haushalt-App ist nur auf der Startseite verlinkt, sie liegt im eigenen Repo 
 - Erst gezielte Fragen zu Unklarem, dann ein kurzer Plan, dann umsetzen. Eigener Branch und PR, CI grün machen,
   mergen erst nach Simons OK (erst dann baut GitHub Pages neu).
 - Tokens sparen: nur lesen, was die Aufgabe braucht; lokal nur die betroffenen Tests, die volle Prüfung macht die CI.
-- Am Ende: in `docs/AUFGABEN.md` die erledigte Aufgabe auf eine Zeile mit PR kürzen, bei Taktwerk
-  `taktwerk/docs/STATUS.md` nachführen; diese Datei, wenn sich Befehle oder Stolpersteine ändern.
+- Am Ende: in `docs/AUFGABEN.md` die erledigte Aufgabe auf eine Zeile mit PR kürzen, `docs/UEBERSICHT.md` (Stand
+  aller Apps und Fächer) und bei Taktwerk `taktwerk/docs/STATUS.md` nachführen; diese Datei, wenn sich Befehle oder
+  Stolpersteine ändern.
 - Private Inhalte (Rezepte, Daten aus Taktwerk) kommen nicht auf die öffentliche Website.
 
 ## Befehle (im Ordner der App)
