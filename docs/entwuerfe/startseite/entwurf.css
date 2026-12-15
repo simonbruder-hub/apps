@@ -1,0 +1,88 @@
+/* ViaTempo, Entwürfe der Startseite (Aufgabe 9, Schritt 2): gemeinsame Grundlage aller drei Varianten.
+   Farben mit light-dark(): hell und dunkel folgen dem Gerät oder data-theme auf <html>. */
+
+@font-face { font-family: "Bricolage Grotesque"; src: url("schriften/bricolage-grotesque.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url("schriften/instrument-sans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("schriften/atkinson-hyperlegible-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("schriften/atkinson-hyperlegible-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#FBFAF7, #0F1411);
+  --zone: light-dark(#F2F0EA, #161D18);
+  --ink: light-dark(#1C201D, #E9ECE7);
+  --ink2: light-dark(#3E443F, #C9CFC9);
+  --muted: light-dark(#5B625C, #9BA49C);
+  --line: light-dark(#E2DFD7, #253029);
+  --line2: light-dark(#858A84, #6E7A71);
+  --wald: light-dark(#2E7550, #7CC795);
+  --tint: light-dark(#E5EFE7, #17251C);
+  --btn: light-dark(#1C201D, #E9ECE7);
+  --btn-ink: light-dark(#FBFAF7, #0F1411);
+  --gap: var(--bg);
+  --titel: "Bricolage Grotesque", system-ui, sans-serif;
+  --text: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --max: 1200px;
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 var(--text); overflow-x: clip; }
+img { max-width: 100%; height: auto; display: block; }
+.nur-dunkel { display: none; }
+[data-theme=dark] .nur-hell { display: none; }
+[data-theme=dark] .nur-dunkel { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) .nur-hell { display: none; }
+  :root:not([data-theme=light]) .nur-dunkel { display: block; }
+}
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--titel); font-weight: 400; line-height: 1.06; margin: 0; letter-spacing: -0.015em; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+ul { list-style: none; margin: 0; padding: 0; }
+:focus-visible { outline: 3px solid var(--wald); outline-offset: 3px; border-radius: 8px; }
+:root { --pad: max(20px, 4vw); }
+.wrap { max-width: var(--max); margin-inline: auto; padding-inline: var(--pad); }
+.unsichtbar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Leiste der Entwürfe: gehört nicht zum Design */
+.entwurf { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; padding: 6px 16px;
+  font: 14px/1.3 var(--text); color: var(--muted); background: var(--zone); border-bottom: 1px dashed var(--line2); }
+.entwurf a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 999px; text-decoration: none; color: var(--ink2); }
+.entwurf a[aria-current] { background: var(--ink); color: var(--bg); }
+
+/* Knöpfe: Hauptknopf dunkel, Zweitknopf mit Rand */
+.knopf { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 24px;
+  border-radius: 999px; background: var(--btn); color: var(--btn-ink); font-weight: 700; text-decoration: none;
+  transition: transform .18s cubic-bezier(.3, 1.6, .5, 1), background-color .15s; }
+.knopf:active { transform: scale(.97); }
+.knopf.zweit { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line2); }
+.knopf.zweit:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
+
+/* Runder Pfeilknopf am Ende einer Zeile */
+.pfeil { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--line2); color: var(--ink); transition: background-color .15s, color .15s, transform .18s; }
+.pfeil svg { width: 18px; height: 18px; }
+a:hover .pfeil { background: var(--btn); color: var(--btn-ink); box-shadow: none; }
+a:active .pfeil { transform: scale(.94); }
+
+/* Etikett als Pille mit farbigem Punkt */
+.pille { display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px; border-radius: 999px; background: var(--zone);
+  font-size: 14px; line-height: 1.4; color: var(--ink2); white-space: nowrap; }
+.pille::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--punkt, var(--wald)); }
+
+/* Zeichen der Familie: Farben je App, dunkel mit hellem Rahmen */
+.ic { flex: none; width: 48px; height: 48px; }
+.i-via { --d: light-dark(#173F2C, #7CC795); --m: #2E7550; --l: light-dark(#7CC795, #BEE3CA); --punkt: var(--wald); }
+.i-taktwerk { --d: light-dark(#7A1E14, #F08A78); --m: #C63A29; --l: light-dark(#F08A78, #F8C5BC); --punkt: light-dark(#C63A29, #F08A78); }
+.i-lernlabor { --d: light-dark(#13306F, #7FA6F2); --m: #2456C9; --l: light-dark(#7FA6F2, #BFD3F9); --punkt: light-dark(#2456C9, #7FA6F2); }
+.i-studyhub { --d: light-dark(#0B3F3A, #5FD0C0); --m: #0F6B62; --l: light-dark(#5FD0C0, #AFE8E0); --punkt: light-dark(#0F6B62, #5FD0C0); }
+.i-kochbuch { --d: light-dark(#6E3410, #F0A060); --m: #B9581B; --l: light-dark(#F0A060, #F8D0B0); --punkt: light-dark(#B9581B, #F0A060); }
+.i-haushalt { --d: light-dark(#0F3D2D, #5FBF93); --m: #1C6A4F; --l: light-dark(#5FBF93, #AFDFC9); --punkt: light-dark(#1C6A4F, #5FBF93); }
+.i-lohnrechner { --d: light-dark(#3A2378, #B39CF2); --m: #6A46C9; --l: light-dark(#B39CF2, #D9CEF9); --punkt: light-dark(#6A46C9, #B39CF2); }
+.i-bewerben { --d: light-dark(#5C4510, #E9C35B); --m: #A57A12; --l: light-dark(#E9C35B, #F4E1AD); --punkt: light-dark(#A57A12, #E9C35B); }
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
