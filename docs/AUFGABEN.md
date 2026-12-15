@@ -139,8 +139,14 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
    Schritt entscheidet Simon.
    1. Zielbild und Struktur (erledigt, PR `simonbruder-hub/apps#19`; Name ViaTempo, Schreibweise im Logo in Schritt 2).
    2. Entwürfe: 2 bis 3 klickbare Varianten der Startseite mit echten Inhalten, Handy und Laptop, hell und dunkel,
-      nach der Designrichtung; Simon wählt oder kombiniert. Die Cloud-Umgebung «Applications» erlaubt für den
-      Vergleich ebury.com, www.ebury.com, cdn.prod.website-files.com und media.ebury.com; danach wieder entfernen.
+      nach der Designrichtung; Simon wählt oder kombiniert. Farbe: Waldgrün oder Purpur statt Blau (Wunsch von
+      Simon), jede Variante in beiden Farben zeigen; Haushalt (grün) und Lohnrechner (violett) bleiben davon klar
+      unterscheidbar. Logo: Zeichen und Wortmarke ViaTempo, 3 Ideen als SVG. Inspiration von Simon: geometrisches
+      Zeichen aus wenigen Flächen, symmetrisch, Tiefe durch drei Töne einer Farbe (offenes Buch mit Blättern und
+      Raute in Blau, vermutlich eine Stockgrafik, darum nur als Richtung). Das Zeichen steht für alle vier Bereiche,
+      nicht nur fürs Lernen, und bleibt als Favicon mit 16 px lesbar. Die Cloud-Umgebung «Applications» erlaubt
+      für den Vergleich ebury.com, www.ebury.com, cdn.prod.website-files.com und media.ebury.com; danach wieder
+      entfernen.
    3. Designsystem und Startseite: Tokens in `gemeinsam/` (Abstände in 8er-Schritten, Schriftskala mit klaren
       Sprüngen, eine Akzentfarbe, Farben der Apps und Kategorien nur als Erkennungszeichen, Bewegung mit
       `prefers-reduced-motion`, Ziele mindestens 44 px, ein Icon-Set), Stilseite mit allen Bausteinen, Kontrast- und
