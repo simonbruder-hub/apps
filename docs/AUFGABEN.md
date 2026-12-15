@@ -155,6 +155,14 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
       Zustände, Fehlerseite, Erfolgsmomente), Ton in Ton in der Markenfarbe; die Oberfläche bleibt ruhig. Die
       Cloud-Umgebung «Applications» erlaubt für den Vergleich ebury.com, www.ebury.com, cdn.prod.website-files.com und
       media.ebury.com; danach wieder entfernen.
+      Stand 15.12.2026: drei Entwürfe in `docs/entwuerfe/startseite/`: A «Ruhig» (nah an Ebury, Bildschirmfotos der
+      Apps, Listen, dunkler Abschluss), B «Bereiche» (vier Kacheln auf Waldgrün, am Handy Sprungleiste unten), C
+      «Startbildschirm» (Suche, Schnellstart, alle Apps als Zeichen mit Filter). Dazu die Übersicht `index.html` mit
+      den zwei Fragen Titelschrift (Bricolage Grotesque oder Instrument Sans, beide frei) und Schreibweise («viatempo»
+      oder «ViaTempo»). Erzeugen mit `python3 docs/entwuerfe/startseite/bau.py`, Vorschaubilder mit `node
+      docs/entwuerfe/startseite/vorschau.cjs`; die Bildschirmfotos der Apps (hell und dunkel) liegen in `bilder/`. Zum
+      Durchklicken als Artefakt: https://claude.ai/artifact/6a2muJFkFE6w1Uuiu5R8sc. Offen: Wahl von Simon (Variante
+      oder Mischung, Titelschrift, Schreibweise).
    3. Designsystem und Startseite: Tokens in `gemeinsam/` (Abstände in 8er-Schritten, Schriftskala mit klaren
       Sprüngen, eine Akzentfarbe, Farben der Apps und Kategorien nur als Erkennungszeichen, Bewegung mit
       `prefers-reduced-motion`, Ziele mindestens 44 px, ein Icon-Set), Stilseite mit allen Bausteinen, Kontrast- und
