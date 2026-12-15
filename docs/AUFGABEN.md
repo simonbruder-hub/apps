@@ -144,7 +144,11 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
       unterscheidbar. Logo: Zeichen und Wortmarke ViaTempo, 3 Ideen als SVG. Inspiration von Simon: geometrisches
       Zeichen aus wenigen Flächen, symmetrisch, Tiefe durch drei Töne einer Farbe (offenes Buch mit Blättern und
       Raute in Blau, vermutlich eine Stockgrafik, darum nur als Richtung). Das Zeichen steht für alle vier Bereiche,
-      nicht nur fürs Lernen, und bleibt als Favicon mit 16 px lesbar. Die Cloud-Umgebung «Applications» erlaubt
+      nicht nur fürs Lernen, und bleibt als Favicon mit 16 px lesbar. Illustrationen: kräftige Kontur, flächige
+      Farbe, Spiralmuster (Inspiration von Simon: Teufelsfrucht aus One Piece; fremdes Werk, darum nur Stil und
+      Spirale, keine Frucht). Die Spirale steht für Weg und Zeit, passt zu ViaTempo und ist die vierte Logo-Idee.
+      Sparsam einsetzen (leere Zustände, Fehlerseite, Erfolgsmomente), Ton in Ton in der Markenfarbe; die Oberfläche
+      bleibt ruhig. Die Cloud-Umgebung «Applications» erlaubt
       für den Vergleich ebury.com, www.ebury.com, cdn.prod.website-files.com und media.ebury.com; danach wieder
       entfernen.
    3. Designsystem und Startseite: Tokens in `gemeinsam/` (Abstände in 8er-Schritten, Schriftskala mit klaren
