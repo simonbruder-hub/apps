@@ -38,7 +38,7 @@ Blockmodul von zwei Wochen.
 | aet1, aet2: Gleichstrom, Wechselstrom, Schaltvorgänge | nein | 22 Knoten | nein | nein | 16 Aufgaben in 3 Stufen |
 | wus: Wärmetransport | nein | 2 Knoten | nein | nein | nein |
 | elmag | nein | nein | nein | nein | Platzhalter |
-| msee | nein | nein | Teil 1 Batterie: Kapitel, Karten, Quiz 1 (im Vault, Branch noch nicht in main) | nein | nein |
+| msee | nein | nein | Teil 1 Batterie: Kapitel, Karten, Quiz 1 (im Vault, Branch noch nicht in main); Lernseite als Entwurf | Trainer und Generalprobe (im anderen Konto) | nein |
 | mev, ele | nein | nein | nein | nein | nein |
 
 - **msee** liegt im Vault unter `notizen/msee/` (Teil 1 Batterie, noch auf einem Branch). **ele** erarbeitet Simon
@@ -190,7 +190,7 @@ Entfernte Spiele bleiben in der Git-Geschichte und lassen sich zurückholen.
 ## 4 Offene Entscheide
 
 1. Welches Blockmodul nach den mündlichen Prüfungen kommt (mev heisst in der Tabelle «Moderne Energieversorgung»).
-2. Termine von msee und Spanisch.
+2. Termin von Spanisch (msee Teil 1 Batterie: 17.12.2026).
 3. Wo der Stoff zu ele liegt. msee liegt im Vault auf dem Branch `claude/friendly-euler-s4s22q`: nach der Prüfung
    in main mergen.
 4. RADS-Trainer und Generalprobe als HTML-Dateien ins Repo holen.

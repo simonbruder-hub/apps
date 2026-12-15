@@ -66,7 +66,60 @@ function vergissFehler(key) {
 // ---------- Startseite des Moduls ----------
 
 function bild() {
-  if (D.modul.kuerzel !== 'rads') return '';
+  const f = { rads: bildRads, msee: bildMsee }[D.modul.kuerzel];
+  return f ? f() : '';
+}
+
+// Klemmenspannung im RC-Modell bei einem Strompuls. Verhältnisse wie im Beispiel der Notizen:
+// R_i 20 mOhm, R_1 30 mOhm, tau 30 s, Puls 5 tau lang. Gezeichnet mit SMIL, damit Linie, Punkt und
+// Beschriftung im selben Takt laufen.
+function bildMsee() {
+  const ruhig = !bewegung;
+  const x0 = 40, t1 = 65, t2 = 190, x1 = 340, tau = 25, ocv = 50, ri = 40, r1 = 60, ib = 225, ih = 195;
+  const r = v => Math.round(v * 10) / 10;
+  const ende = r1 * (1 - Math.exp(-(t2 - t1) / tau));
+  const u = [[x0, ocv], [t1, ocv], [t1, ocv + ri]];
+  for (let x = t1 + 2.5; x <= t2 + 0.01; x += 2.5) u.push([x, ocv + ri + r1 * (1 - Math.exp(-(x - t1) / tau))]);
+  u.push([t2, ocv + ende]);
+  for (let x = t2 + 2.5; x <= x1 + 0.01; x += 2.5) u.push([x, ocv + ende * Math.exp(-(x - t2) / tau)]);
+  const i = [[x0, ib], [t1, ib], [t1, ih], [t2, ih], [t2, ib], [x1, ib]];
+  const d = pk => 'M' + pk.map(([x, y]) => `${r(x)} ${r(y)}`).join('L');
+  // Anteil der Weglänge bis zum ersten Punkt mit x >= xs (und y nach dem Sprung)
+  const anteil = (pk, bis) => {
+    let s = 0, b = null;
+    for (let k = 1; k < pk.length; k++) {
+      s += Math.hypot(pk[k][0] - pk[k - 1][0], pk[k][1] - pk[k - 1][1]);
+      if (b === null && bis(pk[k], k)) b = s;
+    }
+    return (b ?? s) / s;
+  };
+  const A = 0.06, E = 0.7, T = 9;
+  const zeit = a => r((A + (E - A) * a) * 1000) / 1000;
+  const zeichnen = ruhig ? '' : `<animate attributeName="stroke-dashoffset" values="1.02;1.02;0;0" keyTimes="0;${A};${E};1" dur="${T}s" repeatCount="indefinite"/>`;
+  const punkt = (pk, klasse) => ruhig ? '' : `<circle class="punkt ${klasse}" r="4.5" opacity="0"><animateMotion path="${d(pk)}" keyPoints="0;0;1;1" keyTimes="0;${A};${E};1" calcMode="linear" dur="${T}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;${A};${E};${r((E + 0.05) * 100) / 100};1" dur="${T}s" repeatCount="indefinite"/></circle>`;
+  const zeige = (a, inhalt) => ruhig ? `<g>${inhalt}</g>` : `<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;${zeit(a)};${Math.min(zeit(a) + 0.04, 0.89)};0.9;1" dur="${T}s" repeatCount="indefinite"/>${inhalt}</g>`;
+  const tief = (b, s) => `${b}<tspan class="tief" dy="4">${s}</tspan>`;
+  const yTau = ocv + ri + r1 * (1 - Math.exp(-1));
+  const gitter = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(k => `<line class="gitter" x1="${t1 + k * tau - tau}" y1="30" x2="${t1 + k * tau - tau}" y2="${ib}"/>`).join('');
+  return `<figure class="ebene puls"><svg viewBox="0 0 360 260" role="img" aria-label="Klemmenspannung einer Zelle im RC-Modell: Beim Strompuls fällt sofort I mal R i ab, der Rest folgt mit der Zeitkonstante tau.">
+${gitter}
+<line class="achse" x1="${x0}" y1="24" x2="${x0}" y2="${ib + 4}"/><line class="achse" x1="${x0 - 4}" y1="${ib}" x2="348" y2="${ib}"/>
+<line class="hilfe" x1="${x0}" y1="${ocv}" x2="${x1}" y2="${ocv}"/><line class="hilfe" x1="${t1}" y1="${ocv + ri + r1}" x2="${t2}" y2="${ocv + ri + r1}"/>
+<text x="${x1}" y="${ocv - 8}" text-anchor="end">OCV</text>
+<text x="14" y="${ocv + 56}">${tief('u', 'K')}</text><text x="22" y="${ih + 18}">i</text><text x="346" y="${ib + 20}" text-anchor="end">t</text>
+<g class="zeichnung">
+<path class="kurve i" d="${d(i)}" pathLength="1" stroke-dasharray="1 2" stroke-dashoffset="${ruhig ? 0 : 1.02}">${zeichnen}</path>
+<path class="kurve u" d="${d(u)}" pathLength="1" stroke-dasharray="1 2" stroke-dashoffset="${ruhig ? 0 : 1.02}">${zeichnen}</path>
+</g>
+${zeige(anteil(i, p => p[1] === ih), `<text x="${t1 + 6}" y="${ih - 8}">I</text>`)}
+${zeige(anteil(u, (p, k) => k === 2), `<text x="${t1 + 7}" y="${ocv + 26}">${tief('I·R', 'i')}</text>`)}
+${zeige(anteil(u, p => p[0] >= t1 + tau && p[1] > ocv + ri), `<line class="hilfe" x1="${t1 + tau}" y1="${r(yTau)}" x2="${t1 + tau}" y2="${ocv + ri + r1 + 12}"/><circle class="marke" cx="${t1 + tau}" cy="${r(yTau)}" r="3.5"/><text x="${t1 + tau + 6}" y="${ocv + ri + r1 + 24}">τ = R<tspan class="tief" dy="4">1</tspan><tspan dy="-4">C</tspan><tspan class="tief" dy="4">1</tspan></text>`)}
+${zeige(anteil(u, p => p[0] >= t2 + 2 * tau), `<text x="${t2 + 14}" y="${ocv + 66}">Relaxation</text>`)}
+${punkt(i, 'i')}${punkt(u, 'u')}
+</svg><figcaption>RC-Modell: Sofort fällt I·R<sub>i</sub> ab, der Rest folgt mit τ = R<sub>1</sub>C<sub>1</sub>. Nach dem Puls erholt sich die Spannung mit derselben Zeitkonstante.</figcaption></figure>`;
+}
+
+function bildRads() {
   const O = [250, 130], s = 44;
   const P = (re, im) => [O[0] + re * s, O[1] - im * s];
   const alt = [P(0.6, 0), P(-0.4, 1.7), P(-0.4, -1.7)];
@@ -96,8 +149,10 @@ function start() {
   const volle = q ? (ergebnisse[q.id] || []).filter(r => r.max === q.fragen.length) : [];
   const best = volle.length ? Math.max(...volle.map(r => r.p)) : null;
   const letzte = volle.at(-1);
-  const fakten = [p.wann.replace(/\s*\(.*\)/, ''), ...p.zeilen.filter(z => ['Dauer', 'Form', 'Hilfsmittel'].includes(z[0])).map(z => z[1])].filter(Boolean);
-  const stoff = (p.zeilen.find(z => z[0] === 'Stoff') || [])[1];
+  // Im Kopf nur kurze Angaben, alles Weitere in der Liste «Die Prüfung»
+  const kurz = p.zeilen.filter(z => ['Dauer', 'Form', 'Hilfsmittel'].includes(z[0])).map(z => z[1]);
+  const fakten = [p.wann.replace(/\s*\(.*\)/, ''), ...(kurz.every(z => z.length <= 32) ? kurz : [])].filter(Boolean);
+  const zeilen = [p.wann && ['Wann', p.wann], ...p.zeilen].filter(Boolean);
   const fallen = D.kapitel.reduce((s, x) => s + zahlLi(x.fallen), 0);
   const tests = D.kapitel.reduce((s, x) => s + zahlLi(x.schnelltests), 0);
   const quizText = qlauf && !qlauf.ende && quizVon(qlauf.id)
@@ -133,7 +188,7 @@ function start() {
   </ul></div>
   <div><h2>Kapitel</h2><ul class="liste">
     ${D.kapitel.map(x => `<li><a class="zeile" href="#kapitel-${x.nr}"><span class="rund nr">${x.nr}</span><span class="text"><span class="name">${esc(x.titel)}</span><span class="neben">${esc([x.stand, `${x.abschnitte.length} Abschnitte`].filter(Boolean).join(' · '))}</span></span><span class="pfeil">${ic('chevron-right')}</span></a></li>`).join('')}
-  </ul>${stoff ? `<p class="leise" style="margin-top:12px">Stoff: ${esc(stoff)}</p>` : ''}</div>
+  </ul>${zeilen.length ? `<h2 class="danach">Die Prüfung</h2><dl class="fakten">${zeilen.map(z => `<div><dt>${esc(z[0])}</dt><dd>${esc(z[1])}</dd></div>`).join('')}</dl>` : ''}</div>
 </div></section>`;
 }
 

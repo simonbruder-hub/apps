@@ -127,6 +127,15 @@ main { min-height: 70vh; padding-bottom: 96px; }
 @keyframes farbe { 0%, 22% { stroke: #FFB4A3; } 52%, 90% { stroke: #8EE3F7; } 100% { stroke: #FFB4A3; } }
 .ebene .ziel { fill: none; stroke: #8EE3F7; stroke-width: 1.5; opacity: .6; }
 .ebene figcaption { font-size: 15px; opacity: .8; margin-top: 8px; }
+.puls .kurve { fill: none; stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: butt; }
+.puls .kurve.u { stroke: #8EE3F7; }
+.puls .kurve.i { stroke: #FFB4A3; }
+.puls .hilfe { stroke: rgba(234, 246, 249, .4); stroke-width: 1; stroke-dasharray: 3 4; }
+.puls .marke { fill: #8EE3F7; }
+.puls .punkt { fill: #FFFFFF; }
+.puls .punkt.u { filter: drop-shadow(0 0 5px #8EE3F7); }
+.puls .punkt.i { filter: drop-shadow(0 0 5px #FFB4A3); }
+.puls .tief { font-size: 10px; }
 
 .abschnitt { padding: clamp(32px, 5vw, 64px) 0 0; }
 .abschnitt h2 { font-size: clamp(28px, 3.4vw, 40px); margin-bottom: 20px; }
@@ -157,6 +166,11 @@ a.wert:hover { background: var(--tint); }
 .zeile .name { font-size: 20px; }
 .zeile .neben { color: var(--muted); font-size: 16px; }
 .zeile .pfeil { color: var(--muted); transition: transform 150ms var(--sanft); }
+.abschnitt h2.danach { margin-top: 48px; }
+.fakten { margin: 0; border-top: 1px solid var(--line); }
+.fakten div { display: grid; grid-template-columns: 112px 1fr; gap: 16px; padding: 14px 8px; border-bottom: 1px solid var(--line); }
+.fakten dt { color: var(--muted); }
+.fakten dd { margin: 0; }
 .zeile:hover .pfeil { transform: translateX(3px); color: var(--ink); }
 .zwei { display: grid; gap: 8px 48px; }
 @media (min-width: 900px) { .zwei { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }

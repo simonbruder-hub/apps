@@ -181,15 +181,16 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
       Startseite»).
    3. Designsystem und Startseite (erledigt, PR `simonbruder-hub/apps#21`; Entscheide oben unter «Designsystem»).
    4. Fundament für die Lern-Apps, zwei Chats. Zuerst 2 bis 3 klickbare Entwürfe für das Aussehen (Modulwahl, Karten,
-      Quiz) mit echten Inhalten aus RADS und Spanisch; Simon wählt. Erster Entwurf (15.12.2026): RADS als Lernseite mit
-      Karten, Quiz, Fallen und Kapiteln, gebaut aus dem Vault von `docs/entwuerfe/lernen/bau.mjs` (Vorschau als Artifact
-      «RADS lernen», der Inhalt bleibt im Vault). Dann: Modulkatalog (Obergruppen, Module mit Kürzel und Name), ein
-      Format für Karten, Quiz und Aufgaben (Text und Formeln in Markdown, später daraus auch PDF über LaTeX), Zugang pro
-      Inhalt vorbereitet, ein gemeinsamer Kern für beide Apps mit eigenem Aussehen pro App. Erste Inhalte: RADS (Karten,
-      Quiz und Fallenliste aus dem Obsidian-Vault im Repo `fhnw-formelsammlungen_overleaf`, per Skript übernommen; Simon
-      bestimmt, was öffentlich wird), MSEE und ELE, sobald ihr Stoff im Vault liegt. Im Study Hub den stündlichen Abruf
-      der Stundenpläne abstellen. Simon: Study Hub auf privat stellen, Student Developer Pack beantragen. Nach den
-      Prüfungen: Taktwerk-Updates umziehen, `apps` privat, Study Hub als Ordner nach `apps`, Adresse der Lern-Apps
+      Quiz) mit echten Inhalten aus RADS und Spanisch; Simon wählt. Erster Entwurf (15.12.2026): RADS und MSEE als
+      Lernseiten mit Karten, Quiz, Fallen, Kapiteln und einem bewegten Bild pro Modul, gebaut aus dem Vault von
+      `docs/entwuerfe/lernen/bau.mjs` (Vorschau als Artifacts «RADS lernen» und «MSEE lernen», der Inhalt bleibt im
+      Vault). Dann: Modulkatalog (Obergruppen, Module mit Kürzel und Name), ein Format für Karten, Quiz und Aufgaben
+      (Text und Formeln in Markdown, später daraus auch PDF über LaTeX), Zugang pro Inhalt vorbereitet, ein gemeinsamer
+      Kern für beide Apps mit eigenem Aussehen pro App. Erste Inhalte: RADS (Karten, Quiz und Fallenliste aus dem
+      Obsidian-Vault im Repo `fhnw-formelsammlungen_overleaf`, per Skript übernommen; Simon bestimmt, was öffentlich
+      wird), MSEE und ELE, sobald ihr Stoff im Vault liegt. Im Study Hub den stündlichen Abruf der Stundenpläne
+      abstellen. Simon: Study Hub auf privat stellen, Student Developer Pack beantragen. Nach den Prüfungen:
+      Taktwerk-Updates umziehen, `apps` privat, Study Hub als Ordner nach `apps`, Adresse der Lern-Apps
       (GitHub-Organisation oder eigene Domain), Supabase für die Ablage.
    5. Sprachen-App: zuerst Spanisch A1 aus dem Study Hub (fertig: Zusammenfassungen, Übungen, Quiz, Prüfungstrainer),
       dabei die Vorlage auf das neue Design umstellen; dann A2 und höher, später Englisch.
