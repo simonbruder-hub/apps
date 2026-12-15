@@ -4,7 +4,8 @@
 
 schreibt die SVG-Dateien und uebersicht.html in diesen Ordner.
 
-Hauptlogo C (offenes Buch) in Purpur und Waldgrün, Reserve A (Ranke), dazu ein Zeichen pro App.
+Hauptlogo C (offenes Buch) in Waldgrün (Wahl von Simon), Reserve A (Ranke), dazu ein Zeichen pro App.
+Der Haushalt bekommt in Schritt 3 eine neue Farbe, sein Grün ist fast gleich wie Waldgrün.
 Regel der Familie: offenes Sechseck in der dunklen Farbe, Symbol in zwei Tönen (mittel und dunkel),
 darüber die Spirale im hellen Ton (Weg und Zeit). Jede App behält ihre Farbe.
 Entwurf: ein Designer kann es später ausarbeiten. Koordinaten im Feld 120 mal 120.
@@ -140,8 +141,7 @@ def flieger(c):  # Bewerben: Papierflieger
     return rahmen(c) + luecke(k) + oben(c)
 
 
-HAUPT = [('waldgruen', 'Waldgrün', dict(d='#173F2C', m='#2E7550', l='#7CC795')),
-         ('purpur', 'Purpur', dict(d='#43113A', m='#8A2468', l='#D57FB4'))]
+HAUPT = [('waldgruen', 'Waldgrün', dict(d='#173F2C', m='#2E7550', l='#7CC795'))]
 APPS = [('taktwerk', 'Taktwerk', 'Metronom', metronom, dict(d='#7A1E14', m='#C63A29', l='#F08A78')),
         ('lernlabor', 'Lernlabor', 'Kolben', kolben, dict(d='#13306F', m='#2456C9', l='#7FA6F2')),
         ('study-hub', 'Study Hub', 'Doktorhut', hut, dict(d='#0B3F3A', m='#0F6B62', l='#5FD0C0')),
@@ -203,7 +203,7 @@ i {{ font-style: normal; font-size: 14px; color: #5d5759; }} .reihe i {{ margin-
 </style><header><h1>ViaTempo: Logo-Entwürfe</h1><p>Regel der Familie: offenes Sechseck in der dunklen Farbe, ein Symbol in zwei Tönen, darüber die Spirale im hellen Ton. Jede App behält ihre Farbe.</p></header>
 <section><h2>Hauptlogo C</h2><p class="t">Unter 48 px ohne die kleinen Spiralen auf den Seiten.</p><div class="zwei">{haupt}</div></section>
 <section><h2>Apps</h2><p class="t">Darunter je 32 und 16 px.</p><div class="apps">{apps}</div></section>
-<section><h2>Zusammen</h2><p class="t">Hauptlogo neben allen Apps: welche Hauptfarbe hebt sich ab?</p>{zusammen}</section>
+<section><h2>Zusammen</h2><p class="t">Hauptlogo neben allen Apps. Der Haushalt bekommt in Schritt 3 eine neue Farbe.</p>{zusammen}</section>
 <section><h2>Reserve A</h2><div class="zwei">{reserve}</div></section></html>'''
     with open(os.path.join(HIER, 'uebersicht.html'), 'w', encoding='utf-8') as d:
         d.write(html + '\n')

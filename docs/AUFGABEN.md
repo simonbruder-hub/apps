@@ -139,22 +139,22 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
    Schritt entscheidet Simon.
    1. Zielbild und Struktur (erledigt, PR `simonbruder-hub/apps#19`; Name ViaTempo, Schreibweise im Logo in Schritt 2).
    2. Entwürfe: 2 bis 3 klickbare Varianten der Startseite mit echten Inhalten, Handy und Laptop, hell und dunkel,
-      nach der Designrichtung; Simon wählt oder kombiniert. Farbe: Waldgrün oder Purpur statt Blau (Wunsch von Simon),
-      jede Variante in beiden Farben zeigen; Haushalt (grün) und Lohnrechner (violett) bleiben davon klar
-      unterscheidbar. Die Logo-Übersicht zeigt: Waldgrün fällt mit dem Haushalt zusammen, Purpur hebt sich ab
-      (Empfehlung); Study Hub (Petrol) und Haushalt liegen nah beieinander. Logo (Entwurf vom 15.12.2026): Hauptlogo
-      C, ein offenes Buch in drei Tönen im offenen Sechseck, darüber eine Spirale für Weg und Zeit; Reserve A, zwei
-      Blätter als V mit Ranke. Jede App bekommt ein eigenes Zeichen nach derselben Regel: Sechseck in ihrer dunklen
-      Farbe, Symbol in zwei Tönen, darüber die Spirale im hellen Ton (Taktwerk Metronom, Lernlabor Kolben, Study Hub
-      Doktorhut, Kochbuch Topf mit Dampf, Haushalt Haus, Lohnrechner Banknoten, Bewerben Papierflieger). SVG und
-      Generator in `docs/logo/` (`python3 docs/logo/logo.py`, Übersicht `uebersicht.html`); Schreibweise der Wortmarke
-      noch offen (Entwurf «viatempo» klein). Später kann ein Designer alles ausarbeiten. Inspiration von Simon:
-      geometrisches Zeichen aus wenigen Flächen, symmetrisch, Tiefe durch drei Töne einer Farbe (offenes Buch mit
-      Blättern und Raute in Blau, vermutlich eine Stockgrafik, darum nur als Richtung). Illustrationen: kräftige
-      Kontur, flächige Farbe, Spiralmuster (Inspiration von Simon: Teufelsfrucht aus One Piece; fremdes Werk, darum
-      nur Stil und Spirale, keine Frucht). Sparsam einsetzen (leere Zustände, Fehlerseite, Erfolgsmomente), Ton in Ton
-      in der Markenfarbe; die Oberfläche bleibt ruhig. Die Cloud-Umgebung «Applications» erlaubt für den Vergleich
-      ebury.com, www.ebury.com, cdn.prod.website-files.com und media.ebury.com; danach wieder entfernen.
+      nach der Designrichtung; Simon wählt oder kombiniert. Hauptfarbe Waldgrün (Wahl von Simon, 15.12.2026). Das Grün
+      des Haushalts ist fast gleich, darum bekommt der Haushalt in Schritt 3 eine neue Farbe (frei sind etwa Beere
+      oder Oliv); Study Hub (Petrol) liegt nah an Grün, dort ebenfalls prüfen. Logo (Entwurf vom 15.12.2026):
+      Hauptlogo C, ein offenes Buch in drei Tönen im offenen Sechseck, darüber eine Spirale für Weg und Zeit;
+      Reserve A, zwei Blätter als V mit Ranke. Jede App bekommt ein eigenes Zeichen nach derselben Regel: Sechseck in
+      ihrer dunklen Farbe, Symbol in zwei Tönen, darüber die Spirale im hellen Ton (Taktwerk Metronom, Lernlabor
+      Kolben, Study Hub Doktorhut, Kochbuch Topf mit Dampf, Haushalt Haus, Lohnrechner Banknoten, Bewerben
+      Papierflieger; passen laut Simon vorerst). SVG und Generator in `docs/logo/` (`python3 docs/logo/logo.py`,
+      Übersicht `uebersicht.html`); Schreibweise der Wortmarke noch offen (Entwurf «viatempo» klein). Später kann ein
+      Designer alles ausarbeiten. Inspiration von Simon: geometrisches Zeichen aus wenigen Flächen, symmetrisch, Tiefe
+      durch drei Töne einer Farbe (offenes Buch mit Blättern und Raute in Blau, vermutlich eine Stockgrafik, darum nur
+      als Richtung). Illustrationen: kräftige Kontur, flächige Farbe, Spiralmuster (Inspiration von Simon:
+      Teufelsfrucht aus One Piece; fremdes Werk, darum nur Stil und Spirale, keine Frucht). Sparsam einsetzen (leere
+      Zustände, Fehlerseite, Erfolgsmomente), Ton in Ton in der Markenfarbe; die Oberfläche bleibt ruhig. Die
+      Cloud-Umgebung «Applications» erlaubt für den Vergleich ebury.com, www.ebury.com, cdn.prod.website-files.com und
+      media.ebury.com; danach wieder entfernen.
    3. Designsystem und Startseite: Tokens in `gemeinsam/` (Abstände in 8er-Schritten, Schriftskala mit klaren
       Sprüngen, eine Akzentfarbe, Farben der Apps und Kategorien nur als Erkennungszeichen, Bewegung mit
       `prefers-reduced-motion`, Ziele mindestens 44 px, ein Icon-Set), Stilseite mit allen Bausteinen, Kontrast- und
