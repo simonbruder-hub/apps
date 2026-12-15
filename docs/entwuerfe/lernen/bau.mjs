@@ -1,0 +1,387 @@
+// Lernseite eines Moduls (Entwurf, Aufgabe 9 Schritt 4): liest den Obsidian-Ordner eines Moduls und schreibt
+// daten.json für die Seite in seite/. Formeln rendert KaTeX schon hier, Mermaid-Diagramme werden zu SVG.
+// Aufruf: node bau.mjs <Modulordner im Vault> <Zielordner>
+// Der Inhalt bleibt im Vault: der Zielordner gehört nicht ins Repository.
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import MarkdownIt from 'markdown-it';
+import katex from 'katex';
+
+const hier = path.dirname(fileURLToPath(import.meta.url));
+const require = createRequire(import.meta.url);
+const [quelle, ziel] = process.argv.slice(2);
+if (!quelle || !ziel) {
+  console.error('Aufruf: node bau.mjs <Modulordner> <Zielordner>');
+  process.exit(1);
+}
+// Modulnamen aus der Modultabelle EIT (ab HS25); der Katalog aller Module folgt in Schritt 4
+const MODULE = {
+  rads: 'Reglerauslegung für dynamische Systeme', rtgl: 'Regelungstechnik Grundlagen',
+  msee: 'Moderne Speichertechnologien für elektrische Energie', mev: 'Moderne Energieversorgung',
+  ele: 'Effiziente Leistungselektronik',
+};
+const warnungen = [];
+const warn = text => warnungen.push(text);
+
+// ---------- Markdown mit Formeln, Callouts und Links ----------
+
+const md = new MarkdownIt({ html: false, linkify: false, typographer: false });
+const diagramme = [];
+let routen = {};
+
+const slug = s => s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue')
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const hash = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 8);
+
+md.core.ruler.push('anker', state => {
+  for (let i = 0; i < state.tokens.length; i++) {
+    const t = state.tokens[i];
+    if (t.type === 'heading_open') t.attrSet('id', 'a-' + slug(state.env.roh(state.tokens[i + 1].content)));
+  }
+});
+md.renderer.rules.table_open = () => '<div class="scroll"><table>';
+md.renderer.rules.table_close = () => '</table></div>';
+const fenceAlt = md.renderer.rules.fence;
+md.renderer.rules.fence = (tokens, idx, opt, env, self) => {
+  const t = tokens[idx];
+  if (t.info.trim() === 'mermaid') {
+    diagramme.push(t.content);
+    return `<div class="diagramm scroll" data-d="${diagramme.length - 1}"></div>`;
+  }
+  return `<div class="scroll">${fenceAlt(tokens, idx, opt, env, self)}</div>`;
+};
+md.renderer.rules.link_open = (tokens, idx, opt, env, self) => {
+  const t = tokens[idx];
+  const href = t.attrGet('href') || '';
+  if (/^https?:/.test(href)) {
+    t.attrSet('target', '_blank');
+    t.attrSet('rel', 'noopener');
+    return self.renderToken(tokens, idx, opt);
+  }
+  const [datei, anker] = decodeURIComponent(href).split('#');
+  const route = datei ? routen[path.basename(datei)] : env.route;
+  if (!route) {
+    // Links auf Skripte, Python und quellen/ gibt es in der Seite nicht: nur der Text bleibt
+    for (let j = idx; j < tokens.length; j++) if (tokens[j].type === 'link_close') { tokens[j].tag = 'span'; break; }
+    return '<span class="ohne-link">';
+  }
+  return `<a href="#${route}"${anker ? ` data-anker="a-${slug(anker)}"` : ''}>`;
+};
+md.renderer.rules.link_close = (tokens, idx) => tokens[idx].tag === 'span' ? '</span>' : '</a>';
+
+// Lange Formeln an Kommas der obersten Ebene teilen, damit sie auf dem Handy umbrechen
+function teilen(tex) {
+  const teile = [];
+  let tiefe = 0, umg = 0, start = 0;
+  for (let i = 0; i < tex.length; i++) {
+    const c = tex[i];
+    if (c === '\\' && tex.startsWith('\\begin', i)) umg++;
+    if (c === '\\' && tex.startsWith('\\end', i)) umg--;
+    if (c === '\\') { i++; continue; }
+    if (c === '{') tiefe++;
+    if (c === '}') tiefe--;
+    if (c === ',' && tiefe === 0 && umg === 0 && /^,\s*\\(?: |quad|;)/.test(tex.slice(i))) {
+      teile.push(tex.slice(start, i));
+      start = i + 1 + tex.slice(i + 1).match(/^\s*\\(?: |quad|;)/)[0].length;
+    }
+  }
+  teile.push(tex.slice(start));
+  return teile.map(t => t.trim()).filter(Boolean);
+}
+
+function formel(tex, block) {
+  if (!block) {
+    const teile = teilen(tex);
+    if (teile.length > 1) return teile.map(t => formel(t, false)).join(', ');
+  }
+  try {
+    katex.renderToString(tex, { displayMode: block, throwOnError: true, strict: 'ignore' });
+  } catch (e) {
+    warn(`KaTeX: ${e.message.split('\n')[0]} in ${tex.slice(0, 60)}`);
+  }
+  const h = katex.renderToString(tex, { displayMode: block, throwOnError: false, strict: 'ignore' });
+  return block ? `<span class="fb">${h}</span>` : `<span class="fi">${h}</span>`;
+}
+
+// Code und Formeln vor markdown-it schützen, danach wieder einsetzen
+function rendern(text, env, inline) {
+  const codes = [];
+  const formeln = [];
+  let s = text.replace(/```[\s\S]*?```|`[^`\n]+`/g, m => { codes.push(m); return `CODEX${codes.length - 1}Z`; });
+  s = s.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => { formeln.push([tex, true]); return `MATHX${formeln.length - 1}Z`; });
+  s = s.replace(/\$([^$\n]+?)\$/g, (_, tex) => { formeln.push([tex, false]); return `MATHX${formeln.length - 1}Z`; });
+  s = s.replace(/CODEX(\d+)Z/g, (_, i) => codes[i]);
+  const e = { ...env, roh: x => x.replace(/MATHX(\d+)Z/g, (_, i) => formeln[i][0]) };
+  const h = inline ? md.renderInline(s, e) : md.render(s, e);
+  return h.replace(/<p>MATHX(\d+)Z<\/p>/g, (m, i) => formeln[i][1] ? formel(formeln[i][0], true) : m)
+    .replace(/MATHX(\d+)Z/g, (_, i) => formel(...formeln[i]));
+}
+const html = (text, env = {}) => rendern(text, env, false);
+const inline = (text, env = {}) => rendern(text, env, true);
+
+const TITEL = { tip: 'Tipp', danger: 'Achtung', check: 'Prüfen', info: 'Info', question: 'Frage', note: 'Notiz' };
+
+// Teilt Markdown in gewöhnliche Abschnitte und Obsidian-Callouts (> [!typ]- Titel)
+function bloecke(text) {
+  const zeilen = text.split('\n');
+  const teile = [];
+  let puffer = [];
+  for (let i = 0; i < zeilen.length; i++) {
+    const m = zeilen[i].match(/^>\s*\[!(\w+)\]([-+]?)\s*(.*)$/);
+    if (!m) { puffer.push(zeilen[i]); continue; }
+    if (puffer.length) teile.push({ art: 'md', text: puffer.join('\n') });
+    puffer = [];
+    const koerper = [];
+    while (i + 1 < zeilen.length && /^>/.test(zeilen[i + 1])) koerper.push(zeilen[++i].replace(/^>\s?/, ''));
+    teile.push({ art: 'callout', typ: m[1].toLowerCase(), falt: m[2], titel: m[3], text: koerper.join('\n') });
+  }
+  if (puffer.length) teile.push({ art: 'md', text: puffer.join('\n') });
+  return teile;
+}
+
+function seite(text, env) {
+  return bloecke(text).map(b => {
+    if (b.art === 'md') return html(b.text, env);
+    const titel = inline(b.titel || TITEL[b.typ] || b.typ, env);
+    const inhalt = html(b.text, env);
+    if (b.falt) return `<details class="co co-${b.typ}"><summary>${titel}</summary><div class="co-inhalt">${inhalt}</div></details>`;
+    return `<aside class="co co-${b.typ}"><p class="co-titel">${titel}</p>${inhalt}</aside>`;
+  }).join('\n');
+}
+
+// ---------- Dateien lesen ----------
+
+function vorspann(text) {
+  const m = text.match(/^---\n([\s\S]*?)\n---\n?/);
+  const daten = {};
+  if (m) for (const z of m[1].split('\n')) {
+    const k = z.match(/^(\w+):\s*(.*)$/);
+    if (k) daten[k[1]] = k[2].trim();
+  }
+  return { daten, rest: m ? text.slice(m[0].length) : text };
+}
+
+function dateien(ordner) {
+  const aus = [];
+  for (const e of fs.readdirSync(ordner, { withFileTypes: true })) {
+    const p = path.join(ordner, e.name);
+    if (e.isDirectory() && e.name !== 'quellen' && !e.name.startsWith('.')) aus.push(...dateien(p));
+    else if (e.isFile() && e.name.endsWith('.md')) aus.push(p);
+  }
+  return aus.sort();
+}
+
+// Navigationszeilen aus Obsidian ([A](a.md) · [B](b.md)) und den Titel entfernen
+const ohneKopf = text => text.replace(/^# .*\n/m, '')
+  .split('\n').filter(z => !/^\s*(\[[^\]]+\]\([^)]+\)\s*(·\s*)?)+$/.test(z)).join('\n');
+
+function abschnitt(text, titel) {
+  const m = text.match(new RegExp(`^## ${titel}[^\\n]*\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, 'm'));
+  return m ? m[1].trim() : '';
+}
+
+function tabelle(text) {
+  return text.split('\n').filter(z => /^\|/.test(z) && !/^\|\s*-/.test(z))
+    .map(z => z.replace(/^\||\|$/g, '').split('|').map(c => c.trim()));
+}
+
+const alle = dateien(quelle).map(p => {
+  const roh = fs.readFileSync(p, 'utf8');
+  const { daten, rest } = vorspann(roh);
+  const name = path.basename(p);
+  let art = daten.typ || '';
+  if (name === '00_start.md') art = 'start';
+  else if (name === 'fallenliste.md') art = 'fallen';
+  else if (!art && /^k\d+_/.test(name)) art = 'kapitel';
+  const kapitel = +(daten.kapitel || (name.match(/^k(\d+)_/) || [])[1] || 0);
+  return { p, name, art, kapitel, daten, text: rest };
+});
+const finde = art => alle.filter(d => d.art === art);
+
+const quizRoute = d => `quiz`;
+routen = Object.fromEntries(alle.map(d => [d.name, {
+  start: 'start', fallen: 'fallen', karten: 'karten', quiz: quizRoute(d), loesung: quizRoute(d),
+  kapitel: `kapitel-${d.kapitel}`,
+}[d.art]]));
+
+// ---------- Start: Modul und Prüfung ----------
+
+const start = finde('start')[0];
+const startTitel = (start?.text.match(/^# (.+)$/m) || [])[1] || '';
+const modulKuerzel = start?.daten.modul || path.basename(quelle);
+const pruefZeilen = tabelle(abschnitt(start?.text || '', 'Prüfung')).filter(r => r[0]);
+const wann = (pruefZeilen.find(r => r[0] === 'Wann') || [])[1] || '';
+const datum = (wann.match(/(\d{2})\.(\d{2})\.(\d{4})/) || []).slice(1).reverse().join('-');
+const kapitelStand = Object.fromEntries(tabelle(abschnitt(start?.text || '', 'Kapitel')).slice(1)
+  .map(r => [(r[0].match(/^(\d+)/) || [])[1], r[2]]));
+
+// ---------- Kapitel ----------
+
+const kapitel = finde('kapitel').map(d => {
+  const env = { route: `kapitel-${d.kapitel}` };
+  const titel = ((d.text.match(/^# (.+)$/m) || [])[1] || '').replace(/^Kapitel \d+:\s*/, '');
+  const rumpf = ohneKopf(d.text);
+  const abschnitte = [...rumpf.matchAll(/^## (.+)$/gm)].map(m => ({ id: 'a-' + slug(m[1]), titel: m[1].trim() }));
+  // Besteht ein Abschnitt nur aus einem Callout, zählt nur dessen Inhalt
+  const teil = t => {
+    const a = abschnitt(rumpf, t);
+    const b = bloecke(a).filter(x => x.art === 'callout' || x.text.trim());
+    return b.length === 1 && b[0].art === 'callout' ? html(b[0].text, env) : a ? seite(a, env) : '';
+  };
+  return {
+    nr: d.kapitel, titel, stand: kapitelStand[d.kapitel] || '',
+    abschnitte, html: seite(rumpf, env),
+    merkkern: teil('Merkkern'), fallen: teil('Fallen'), schnelltests: teil('Schnelltests'),
+  };
+}).sort((a, b) => a.nr - b.nr);
+
+// ---------- Karten ----------
+
+const karten = finde('karten').flatMap(d => {
+  const env = { route: 'karten' };
+  const liste = [];
+  let gruppe = '';
+  for (const b of bloecke(ohneKopf(d.text))) {
+    if (b.art === 'md') {
+      const hs = [...b.text.matchAll(/^##\s+(.+)$/gm)];
+      if (hs.length) gruppe = hs.at(-1)[1].trim();
+      continue;
+    }
+    if (b.typ !== 'question') continue;
+    liste.push({
+      id: `k${d.kapitel}-${hash(b.titel)}`, kapitel: d.kapitel, gruppe,
+      frage: inline(b.titel, env), antwort: html(b.text, env),
+    });
+  }
+  return liste;
+});
+
+// ---------- Quiz und Lösungen ----------
+
+const quiz = finde('quiz').map(d => {
+  const env = { route: 'quiz' };
+  const loesDatei = alle.find(x => x.art === 'loesung' && x.name === d.name.replace(/\.md$/, '_loesungen.md'));
+  const loesText = loesDatei ? loesDatei.text : '';
+  const schluessel = {};
+  for (const r of tabelle(abschnitt(loesText, 'Schlüssel')).slice(1)) {
+    for (let i = 0; i + 1 < r.length; i += 2) if (/^\d+$/.test(r[i])) schluessel[r[i]] = r[i + 1];
+  }
+  const erklaerung = {};
+  for (const m of loesText.matchAll(/^## F(\d+)\s*\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)) erklaerung[m[1]] = m[2].trim();
+  const titel = ((d.text.match(/^# (.+)$/m) || [])[1] || '').replace(/:\s*\d+ Fragen$/, '');
+  const minuten = +((d.text.match(/(\d+)\s*Minuten/) || [])[1] || 0);
+  const fragen = [];
+  for (const t of d.text.split(/^## /m).slice(1)) {
+    const [kopf, ...rest] = t.split('\n');
+    if (!/^Teil/.test(kopf)) continue;
+    for (const f of rest.join('\n').split(/^### /m).slice(1)) {
+      const [fk, ...fr] = f.split('\n');
+      const m = fk.match(/^F(\d+)\s*(\(Kprim\))?/);
+      if (!m) continue;
+      const nr = m[1];
+      const kprim = !!m[2];
+      const koerper = fr.join('\n');
+      const optionen = [...koerper.matchAll(/^- \*\*([A-E])\*\*\s+(.+)$/gm)].map(o => [o[1], inline(o[2], env)]);
+      const aussagen = kprim ? [...koerper.matchAll(/^\d\.\s+(.+)$/gm)].map(o => inline(o[1], env)) : [];
+      const stamm = koerper.split('\n')
+        .filter(z => !/^- \*\*[A-E]\*\*/.test(z) && !(kprim && /^\d\.\s/.test(z))).join('\n').trim();
+      const sch = (schluessel[nr] || '').trim();
+      const loesung = kprim ? sch.split(/\s+/) : sch;
+      const erk = erklaerung[nr] || '';
+      const fett = (erk.match(/^\*\*([^*]+?)\.?\*\*/) || [])[1] || '';
+      if (!sch) warn(`Quiz ${d.name}: F${nr} fehlt im Schlüssel`);
+      if (fett && fett.replace(/\s+/g, ' ') !== sch.replace(/\s+/g, ' ')) warn(`Quiz ${d.name}: F${nr} Schlüssel ${sch}, Erklärung ${fett}`);
+      if (kprim && (aussagen.length !== 4 || loesung.length !== 4)) warn(`Quiz ${d.name}: F${nr} Kprim braucht 4 Aussagen`);
+      if (!kprim && optionen.length < 2) warn(`Quiz ${d.name}: F${nr} ohne Optionen`);
+      fragen.push({
+        nr: +nr, typ: kprim ? 'kprim' : 'einfach', teil: kopf.trim(), stamm: html(stamm, env), optionen, aussagen, loesung,
+        erklaerung: erk ? html(erk.replace(/^\*\*[^*]+\*\*\s*/, ''), env) : '',
+        merke: inline((erk.match(/^Merke:\s*(.+)$/m) || [])[1] || '', env),
+        kurz: inline(stamm.split('\n').find(z => z.trim() && !z.startsWith('```')) || '', env),
+      });
+    }
+  }
+  return { id: `k${d.kapitel}-${d.name.replace(/^k\d+_|\.md$/g, '')}`, kapitel: d.kapitel, titel, minuten, fragen };
+});
+
+// ---------- Eigene Fallen ----------
+
+const fallenDatei = finde('fallen')[0];
+const eigeneFallen = fallenDatei ? tabelle(fallenDatei.text).slice(1).filter(r => r[2])
+  .map(r => ({ datum: r[0], quelle: inline(r[1]), falsch: inline(r[2]), richtig: inline(r[3]), kapitel: r[4] })) : [];
+
+// ---------- Diagramme als SVG ----------
+
+async function svgs(codes) {
+  if (!codes.length) return [];
+  const { chromium } = require('playwright');
+  const vorlage = path.join(ziel, '_diagramme.html');
+  fs.writeFileSync(vorlage, `<!DOCTYPE html><meta charset="utf-8"><style>
+@font-face{font-family:"Atkinson Hyperlegible";src:url("schriften/atkinson-hyperlegible-400.woff2")}
+body{font-family:"Atkinson Hyperlegible"}</style><body>Aa</body>`);
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  await page.goto('file://' + path.resolve(vorlage));
+  await page.addScriptTag({ path: path.join(hier, 'node_modules/mermaid/dist/mermaid.min.js') });
+  const aus = await page.evaluate(async liste => {
+    await document.fonts.ready;
+    mermaid.initialize({
+      startOnLoad: false, theme: 'base', securityLevel: 'strict',
+      fontFamily: '"Atkinson Hyperlegible", system-ui, sans-serif',
+      flowchart: { useMaxWidth: false, htmlLabels: true, curve: 'basis', padding: 12 },
+      themeVariables: {
+        fontSize: '17px', primaryColor: '#FFFFFF', primaryBorderColor: '#0E6F8A', primaryTextColor: '#1C201D',
+        lineColor: '#3E443F', edgeLabelBackground: '#FFFFFF',
+      },
+    });
+    const r = [];
+    for (let i = 0; i < liste.length; i++) r.push((await mermaid.render('dg' + i, liste[i])).svg);
+    return r;
+  }, codes);
+  await browser.close();
+  fs.rmSync(vorlage);
+  return aus;
+}
+
+// ---------- Schreiben ----------
+
+fs.mkdirSync(path.join(ziel, 'schriften'), { recursive: true });
+const gemeinsam = path.join(hier, '..', '..', '..', 'gemeinsam', 'schriften');
+const schriften = fs.existsSync(gemeinsam) ? gemeinsam : path.join(hier, 'seite', 'schriften');
+for (const f of fs.readdirSync(schriften).filter(f => f.endsWith('.woff2'))) fs.copyFileSync(path.join(schriften, f), path.join(ziel, 'schriften', f));
+for (const f of ['app.css', 'app.js']) fs.copyFileSync(path.join(hier, 'seite', f), path.join(ziel, f));
+// Zeichen der ET-App (vorerst das des Study Hub) mit Farben aus CSS, damit es hell und dunkel passt
+const zeichenDatei = path.join(hier, '..', '..', '..', 'gemeinsam', 'logo', 'app-studyhub.svg');
+const zeichen = fs.existsSync(zeichenDatei) ? fs.readFileSync(zeichenDatei, 'utf8').replace(/^<svg[^>]*>|<\/svg>\s*$/g, '')
+  .replace(/#0A3A4C/g, 'var(--d)').replace(/#0E6F8A/g, 'var(--m)').replace(/#68C6E0/g, 'var(--l)').replace(/#FBFAF7/g, 'var(--gap)') : '';
+const name = MODULE[modulKuerzel] || modulKuerzel;
+const ersatz = {
+  TITEL: `${modulKuerzel.toUpperCase()} lernen`, MARKE: modulKuerzel.toUpperCase(),
+  KATEX: require('katex/package.json').version,
+  BESCHREIBUNG: `Lernseite zum Modul ${name}: Karten zum Abrufen im Kartenstapel, ein Quiz im Prüfungsstil mit Einfachauswahl und Kprim, `
+    + 'Fallen, Schnelltests und Kapitel zum Nachlesen. Türkisblaues Band oben, Formeln wie in LaTeX gesetzt. Ähnlich einer Lernkarten-App mit Prüfungsmodus.',
+};
+fs.writeFileSync(path.join(ziel, 'index.html'), fs.readFileSync(path.join(hier, 'seite', 'index.html'), 'utf8')
+  .replace(/\{\{(\w+)\}\}/g, (_, k) => ersatz[k].replace(/"/g, '&quot;')).replace('<!--ZEICHEN-->', zeichen));
+
+const daten = {
+  stand: alle.map(d => d.daten.stand || '').sort().at(-1),
+  modul: { kuerzel: modulKuerzel, name: MODULE[modulKuerzel] || '' },
+  pruefung: {
+    titel: startTitel.replace(new RegExp(`^${modulKuerzel}\\s+`, 'i'), ''), datum,
+    zeilen: pruefZeilen.filter(r => r[0] !== 'Wann').map(r => [r[0], r[1]]), wann,
+  },
+  kapitel, karten, quiz, eigeneFallen,
+};
+let json = JSON.stringify(daten);
+const bilder = await svgs(diagramme);
+json = json.replace(/<div class=\\"diagramm scroll\\" data-d=\\"(\d+)\\"><\/div>/g,
+  (_, i) => JSON.stringify(`<div class="diagramm scroll">${bilder[i]}</div>`).slice(1, -1));
+fs.writeFileSync(path.join(ziel, 'daten.json'), json);
+
+console.log(`Kapitel ${kapitel.length}, Karten ${karten.length}, Quiz ${quiz.map(q => `${q.id} (${q.fragen.length})`).join(', ')}, ` +
+  `Diagramme ${diagramme.length}, eigene Fallen ${eigeneFallen.length}, daten.json ${(json.length / 1024).toFixed(0)} KB`);
+for (const w of warnungen) console.log('Warnung: ' + w);

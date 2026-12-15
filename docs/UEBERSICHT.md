@@ -33,15 +33,16 @@ Blockmodul von zwei Wochen.
 
 | Modul | Formelsammlung (LaTeX) | Formelbuch (Study Hub) | Notizen, Karten, Quiz | Trainer | Lernlabor |
 | --- | --- | --- | --- | --- | --- |
-| rads | fertig: Kompakt, Teile 1 bis 4, Gesamt, Handnotiz | nein | Kapitel 2 und 3 fertig, Kapitel 1 Gerüst; Karten und Quiz zu Kapitel 2 | fertig: 3 Stufen, dazu eine Generalprobe | nein |
+| rads | fertig: Kompakt, Teile 1 bis 4, Gesamt, Handnotiz | nein | Kapitel 2 und 3 fertig, Kapitel 1 Gerüst; Karten und Quiz zu Kapitel 2; Lernseite als Entwurf | fertig: 3 Stufen, dazu eine Generalprobe | nein |
 | rtGL | teilweise: Reserve in RADS Teil 1 (PID, Einstellregeln, Zweipunktregler) | nein | nein | geplant | nein |
 | aet1, aet2: Gleichstrom, Wechselstrom, Schaltvorgänge | nein | 22 Knoten | nein | nein | 16 Aufgaben in 3 Stufen |
 | wus: Wärmetransport | nein | 2 Knoten | nein | nein | nein |
 | elmag | nein | nein | nein | nein | Platzhalter |
-| msee, mev, ele | nein | nein | nein | nein | nein |
+| msee | nein | nein | Teil 1 Batterie: Kapitel, Karten, Quiz 1 (im Vault, Branch noch nicht in main) | nein | nein |
+| mev, ele | nein | nein | nein | nein | nein |
 
-- **msee und ele** erarbeitet Simon gerade, ihr Stoff liegt noch in keinem Repo. Am einfachsten kommt er in den
-  Obsidian-Vault unter `notizen/msee/` und `notizen/ele/`, wie bei rads.
+- **msee** liegt im Vault unter `notizen/msee/` (Teil 1 Batterie, noch auf einem Branch). **ele** erarbeitet Simon
+  gerade, sein Stoff liegt noch in keinem Repo; am einfachsten kommt er nach `notizen/ele/`, wie bei rads.
 - **RADS** hat dazu MATLAB- und Simulink-Vorlagen, ein Python-Skript zum Prüfen von Zustandsraum-Rechnungen und eine
   Fallenliste.
 - **Prüfungen als eigene LaTeX-Fassung** gibt es noch für kein Fach (geplant in der ET-App). Eine Probeprüfung steht
@@ -190,5 +191,6 @@ Entfernte Spiele bleiben in der Git-Geschichte und lassen sich zurückholen.
 
 1. Welches Blockmodul nach den mündlichen Prüfungen kommt (mev heisst in der Tabelle «Moderne Energieversorgung»).
 2. Termine von msee und Spanisch.
-3. Wo der Stoff zu msee und ele liegt.
+3. Wo der Stoff zu ele liegt. msee liegt im Vault auf dem Branch `claude/friendly-euler-s4s22q`: nach der Prüfung
+   in main mergen.
 4. RADS-Trainer und Generalprobe als HTML-Dateien ins Repo holen.
