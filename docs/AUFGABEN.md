@@ -60,6 +60,26 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
   Repo `simonbruder-hub/study-hub` (Briefing, Entscheide und Aufgaben dort). Das Lernlabor zieht dorthin um.
 - Bachelorarbeit: eigenes Repo und eigene Chats. Später App und Website dazu, jetzt nichts veröffentlichen,
   aber darauf auslegen.
+- Website als Plattform (15.12.2026, Aufgabe 9): Die Startseite wird die eine Seite für alle Angebote, in vier
+  Kategorien: **Lernen** (Study Hub mit Formelbuch, Semesterplaner, Spanisch-Trainer und später der Ablage; Lernlabor;
+  Taktwerk), **Arbeiten** (Taktwerk, Lohnrechner), **Bewerben** (neu: Bewerbungs-Tracker, Lebenslauf-Vorlagen für
+  Overleaf, Lohnrechner für die Lohnvorstellung) und **Alltag und Freizeit** (Haushalt, Kochbuch, Pausenspiele aus
+  Taktwerk). Zuerst für Simon und sein Umfeld, später für Freunde; anbieten erst, wenn alles gut ist. Eigener Name
+  statt «apps», vorerst keine eigene Domain. Die Repos bleiben getrennt (Publikum, Datenschutz, kleiner Kontext pro
+  Chat), die Startseite verlinkt die anderen über `apps.json`. Alle Apps unter `simonbruder-hub.github.io` teilen sich
+  Speicher und Anmeldungen (für den Browser eine Herkunft): Der Study Hub zieht darum in eine kostenlose
+  GitHub-Organisation, spätestens bevor die Ablage Uploads anderer annimmt. Das Lernlabor bleibt auf der Startseite,
+  Simon arbeitet bald weiter daran. «Kasse unterwegs» nur noch als Nebenlink beim Haushalt. Lebenslauf-Vorlagen nur
+  mit erfundener Person, Elianas Designs nur mit ihrem OK; `Bewerbung_SimonBruder` bleibt privat und kommt nie auf die
+  Website.
+- Designrichtung (15.12.2026, Vorbild von Simon: ebury.com/de-ch). Übernehmen: wenige Farben (warmes Fast-Schwarz,
+  Weiss, eine ruhige Stimmungsfarbe als sanfter Verlauf), grosse Titel in normaler statt fetter Stärke, Hauptknöpfe
+  dunkel statt farbig, Etiketten als Pille mit farbigem Punkt (dort erscheint die Farbe der Kategorie oder App),
+  Listen mit Trennlinien und runden Pfeilknöpfen statt Karten, echte Bildschirmfotos der Apps, dunkler Abschluss mit
+  grossem Namen im Hintergrund des Fusses. Nicht übernehmen: Fliesstext 14 px (bei uns mindestens 16 px), sehr lange
+  Seite (dort 11800 px), Werbesprache und «Sie» (bei uns «du», kurz und direkt), Kundenlogos und Kennzahlen. Die Titel
+  setzt Ebury in KMR Apparat (kostenpflichtig); in Schritt 2 Bricolage Grotesque in normaler Stärke mit einer freien
+  Alternative vergleichen.
 
 ## Aufgaben
 
@@ -88,9 +108,9 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
      einzige Quelle.
 4. **Website als App-Sammlung** (dieses Repo). Erledigt: Karte «Haushalt» (PR `simonbruder-hub/apps#11`), Lohnrechner
    (PR `simonbruder-hub/apps#12`, `#14`), einheitliches Design und Struktur für neue Apps (PR `simonbruder-hub/apps#15`,
-   siehe Entscheide). Offen: gemeinsame Konten (Aufgabe 7), danach entscheiden, ob die Haushalt-App hierher kommt
-   (bis dahin verlinkt; ihre Schriften und Farben dann an `gemeinsam/basis.css` angleichen). Den Knopf «Kasse
-   unterwegs» auf der Karte entfernen, sobald die neue App eine Einkaufsliste hat (dort M6).
+   siehe Entscheide). Die Haushalt-App bleibt im eigenen Repo und verlinkt (Entscheid vom 15.12.2026), Schriften und
+   Farben gleicht Aufgabe 9 an. «Kasse unterwegs» verschwindet, sobald die neue App eine Einkaufsliste hat (dort M6).
+   Weiter geht es in Aufgabe 9.
 5. **Kochbuch-App** (erledigt: PR `simonbruder-hub/apps#8`, App `kochbuch/`, siehe STATUS.md und
    `kochbuch/README.md`). Offen: auf dem Handy
    prüfen (ZIP aus der Kochbuch-CI laden, an Kasse unterwegs senden), Grundvorrat-Liste in `src/logic/einkauf.ts`
@@ -115,6 +135,29 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
    Taktwerk Konto und Abgleich (PR `simonbruder-hub/apps#18`); die optionalen Funde stehen in den PRs. Offen: Taktwerk
    Timer und Stechuhr, Oberfläche, Excel, Pausenspiele, Desktop-App; Lohnrechner; Haushalt (dort meldet «Abmelden»
    noch alle Geräte ab, eine Zeile in `v2/src/lib/sync.ts`). Ein Teil pro Chat.
+9. **Website als Plattform** (Entscheide und Designrichtung oben, 15.12.2026). Ein Chat pro Schritt, vor jedem
+   Schritt entscheidet Simon.
+   1. Zielbild und Struktur (erledigt bis auf den Namen; Vorschläge: Rucksack, Rüstzeug, Stromkreis, Phase, Fundus).
+   2. Entwürfe: 2 bis 3 klickbare Varianten der Startseite mit echten Inhalten, Handy und Laptop, hell und dunkel,
+      nach der Designrichtung; Simon wählt oder kombiniert. Die Cloud-Umgebung «Applications» erlaubt für den
+      Vergleich ebury.com, www.ebury.com, cdn.prod.website-files.com und media.ebury.com; danach wieder entfernen.
+   3. Designsystem und Startseite: Tokens in `gemeinsam/` (Abstände in 8er-Schritten, Schriftskala mit klaren
+      Sprüngen, eine Akzentfarbe, Farben der Apps und Kategorien nur als Erkennungszeichen, Bewegung mit
+      `prefers-reduced-motion`, Ziele mindestens 44 px, ein Icon-Set), Stilseite mit allen Bausteinen, Kontrast- und
+      axe-Test in der CI. `apps.json` mit Kategorie, Status und Kurztext, auch für Apps aus anderen Repos; die
+      Startseite wird daraus erzeugt. Kategorien als Sprungleiste, auf dem Handy unten.
+   4. Angebote anschliessen: Study Hub (GitHub-Organisation, Pages einschalten), Bewerben (Tracker, Vorlagen),
+      Infoseite pro App.
+   5. Apps angleichen, ein Chat pro App: Lohnrechner, Kochbuch, Taktwerk (Standardstil), Haushalt, Study Hub,
+      Lernlabor. Massstab ist eine Prüfliste aus Simons Regeln: Kontrast 4.5:1 für Text und 3:1 für Ränder und Fokus,
+      Ziele 44 px, Abstände aus der Skala, eine Hauptaktion pro Ansicht, `tabular-nums`, leere Zustände mit erstem
+      Schritt, kurze direkte Texte.
+   6. Bereit zum Anbieten: Datenschutz, Impressum, Lizenz (heute in keinem Repo), Test mit 5 Personen, Domain und
+      Markenprüfung (Swissreg).
+
+   Funde vom 15.12.2026: Startseite veraltet (Lernlabor vorne, Study Hub fehlt), 5 Akzentfarben mit 5 farbigen
+   Hauptknöpfen, auf dem Handy 5300 px lang, Navigation bricht um. In `gemeinsam/basis.css`: Rand der Eingabefelder
+   1.7:1 hell und 1.9:1 dunkel (nötig 3:1), Chips und Symbolknöpfe 34 bis 36 px.
 
 ## Später
 
