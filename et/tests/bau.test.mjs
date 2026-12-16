@@ -47,6 +47,14 @@ test('Seiten sind für Suchmaschinen gesperrt und laden nichts von fremden Serve
   }
 });
 
+test('«Alle Apps» führt von jeder Seite zu ViaTempo, der Pfeil der Lernseite zur Modulwahl', () => {
+  assert.match(lies(voll.aus, 'index.html'), /<a class="alle-apps" href="\.\.\/\.\.\/" title="Alle Apps">/);
+  const modul = lies(voll.aus, 'demo/index.html');
+  assert.match(modul, /<a class="zurueck" href="\.\.\/" aria-label="Alle Module"/);
+  assert.match(modul, /<a class="alle-apps" href="\.\.\/\.\.\/\.\.\/" title="Alle Apps">/);
+  assert.match(modul, /<symbol id="i-grid"/);
+});
+
 test('Inhalte aus den Notizen: Karten, Quiz mit Schlüssel, Kapitel, Fallen, Generalprobe, Trainer', () => {
   assert.equal(daten.modul.kuerzel, 'demo');
   assert.equal(daten.pruefung.datum, '2100-01-01');

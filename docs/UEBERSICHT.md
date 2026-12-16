@@ -38,11 +38,11 @@ danach mündlich mev, rads und ele; dann ein Blockmodul von zwei Wochen.
 | aet1, aet2: Gleichstrom, Wechselstrom, Schaltvorgänge | nein | 22 Knoten | nein | nein | 16 Aufgaben in 3 Stufen |
 | wus: Wärmetransport | nein | 2 Knoten | nein | nein | nein |
 | elmag | nein | nein | nein | nein | Platzhalter |
-| msee | nein | nein | Teil 1 Batterie: Kapitel, Karten, Quiz 1; Lernseite in der ET-App nach dem Merge im Vault | fertig: Trainer und Generalprobe; Quelle im Vault (`msee/web/`, im selben PR) | nein |
+| msee | nein | nein | Teil 1 Batterie: Kapitel, Karten, Quiz 1; Lernseite in der ET-App | fertig: Trainer und Generalprobe; Quelle im Vault (`msee/web/`), in der ET-App eingebaut | nein |
 | mev, ele | nein | nein | nein | nein | nein |
 
-- **msee** liegt im Vault im offenen PR `simonbruder-hub/fhnw-formelsammlungen_overleaf#4` (Notizen, Trainer und
-  Generalprobe). Die ET-App baut aus `main`: nach dem Merge erscheint MSEE beim nächsten Bau. **ele** erarbeitet Simon
+- **msee** ist seit dem 16.12.2026 im Vault (PR `simonbruder-hub/fhnw-formelsammlungen_overleaf#4`: Notizen, Trainer
+  und Generalprobe) und steht in der ET-App. **ele** erarbeitet Simon
   gerade, sein Stoff liegt noch in keinem Repo; am einfachsten kommt er nach `notizen/ele/`, wie bei rads. In der
   Modulwahl der ET-App stehen mev und ele schon, mit «bald».
 - **RADS** hat dazu MATLAB- und Simulink-Vorlagen, ein Python-Skript zum Prüfen von Zustandsraum-Rechnungen und eine
@@ -96,7 +96,8 @@ Lernseiten, die Sprachen-App (`sprachen/`) holt den Spanisch-Trainer aus dem Stu
 **Taktwerk** (Lernen, Arbeiten)
 - Stand: Pomodoro und Stechuhr, Abgleich über das Konto, Desktop-App 1.1.0, 10 Pausenspiele.
 - Offen: Projekte, Kalender und Excel-Import (Phasen 2 bis 4), CSV-Export, mehr Browsertests, Updater beim nächsten
-  Release prüfen; Code-Audit für Timer, Oberfläche, Excel, Spiele und Desktop-App.
+  Release prüfen; Code-Audit für Timer, Oberfläche, Excel, Spiele und Desktop-App; «Alle Apps» oben statt nur in den
+  Einstellungen.
 - Ideen: Spiele aufräumen (Abschnitt 3), Android über Tauri, iPhone mit Web Push, Verbindung zur ET-App.
 
 **Kochbuch** (Alltag)
@@ -120,10 +121,10 @@ Lernseiten, die Sprachen-App (`sprachen/`) holt den Spanisch-Trainer aus dem Stu
 
 **ET-App** (Lernen, `et/`)
 - Stand: ab PR `simonbruder-hub/apps#23`. Modulwahl in sechs Obergruppen mit der nächsten Prüfung, pro Modul eine
-  Lernseite aus dem Vault: Trainer, Karten, Quiz auf Zeit oder zum Üben, Generalprobe, Fallen, Kapitel. Heute RADS,
-  MSEE nach dem Merge im Vault, MEV und ELE «bald». Baut jede Nacht neu, für Suchmaschinen gesperrt. Das
-  Prüfungsdatum setzt jede Person selbst (eigene Klasse, verschobene Prüfung).
-- Offen bei Simon: Secret `LERNEN_TOKEN` anlegen, sonst zeigt die Website nur die Modulwahl.
+  Lernseite aus dem Vault: Trainer, Karten, Quiz auf Zeit oder zum Üben, Generalprobe, Fallen, Kapitel. Heute RADS und
+  MSEE, MEV und ELE «bald». Baut jede Nacht neu, für Suchmaschinen gesperrt. Das Prüfungsdatum setzt jede Person
+  selbst (eigene Klasse, verschobene Prüfung). Oben rechts führt «Alle Apps» zurück zu ViaTempo.
+- Token: `LERNEN_TOKEN` läuft am 16.12.2027 ab, dann neu anlegen (sonst zeigt die Website nur die Modulwahl).
 - Offen: installieren und offline, Karten für mündliche Prüfungen, Wiederholen nach Plan, Lernstand über Geräte.
 - Ideen: Abschnitt «Ideen zum Lernen».
 

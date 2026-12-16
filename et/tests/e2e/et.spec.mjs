@@ -53,10 +53,15 @@ for (const schema of ['light', 'dark']) {
   });
 }
 
-test('Von der Modulwahl ins Modul und zurück', async ({ page }) => {
+test('Von der Modulwahl ins Modul und zurück, «Alle Apps» führt zu ViaTempo', async ({ page }) => {
   await page.goto('./');
+  await expect(page.getByRole('link', { name: 'Alle Apps' })).toHaveAttribute('href', '../../');
   await page.locator('a.zeile[href="demo/"]').click();
   await expect(page).toHaveURL(/\/demo\/(#start)?$/);
+  // Oben rechts, am Handy nur das Symbol: von /apps/et/app/<kürzel>/ drei Ebenen hinauf
+  const alleApps = page.getByRole('link', { name: 'Alle Apps' });
+  await expect(alleApps).toBeVisible();
+  await expect(alleApps).toHaveAttribute('href', '../../../');
   await page.getByRole('link', { name: 'Alle Module' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Modul wählen');
 });
