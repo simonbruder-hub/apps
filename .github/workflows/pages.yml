@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # Jede Nacht neu: neue Notizen im Vault (ET-App) und Änderungen am Spanisch-Trainer erscheinen ohne Commit hier
+  # Jede Nacht neu: neue Notizen im Vault (ET-App), Änderungen am Spanisch-Trainer und neue Stundenpläne
+  # (Semesterplaner) erscheinen ohne Commit hier
   schedule:
     - cron: '17 2 * * *'
 
@@ -72,6 +73,11 @@ jobs:
         if: steps.vault.outcome == 'success'
         working-directory: et
         run: npm ci && npx playwright install --with-deps chromium
+      # Die Modulplaner-API erlaubt keine Abrufe von fremden Seiten, darum liegen die Stundenpläne als Dateien neben
+      # dem Semesterplaner. Unveränderte Versionen kommen von der laufenden Seite; fällt die API aus, bleiben deren Daten.
+      - name: Stundenpläne holen (Semesterplaner)
+        continue-on-error: true
+        run: node planer/scripts/daten.mjs --seite https://simonbruder-hub.github.io/apps/planer/app/daten/
       - name: Apps bauen (alle mit website true aus apps.json)
         env:
           VAULT: ${{ steps.vault.outcome == 'success' && format('{0}/_inhalte/vault', github.workspace) || '' }}

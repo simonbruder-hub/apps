@@ -129,7 +129,7 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
   Lesen) und baut jede Nacht neu: neue Notizen erscheinen ohne Commit. Ohne Token zeigt die ET-App nur die Modulwahl.
   Den Study Hub erst auf privat stellen, wenn der Token steht. Der gemeinsame Kern beider Lern-Apps steht in
   `gemeinsam/lern-apps.md`. Sonnengelb liegt nahe beim Ocker von Bewerben: vor Schritt 7 Bewerben umfärben. Das Quiz A1
-  und der Semesterplaner bleiben bis zum Umzug des Study Hub draussen (Planer: 5 Regeln aus fremdem Code, AGPL).
+  bleibt bis zum Umzug des Study Hub draussen; der Semesterplaner ist seit 16.12.2026 eine eigene App (unten).
 - Für alle, nicht nur für Simon (16.12.2026, Kritik von Simon): Andere schreiben an anderen Tagen, Prüfungen werden
   verschoben. Termine aus den Notizen sind darum nur Vorgaben, jede Person kann ihr Prüfungsdatum im Browser ändern
   (ET-App: im Modul unter «Die Prüfung»). Keine festen Daten in Texten; Regel in `gemeinsam/lern-apps.md`.
@@ -137,6 +137,13 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
   ViaTempo, in jeder App gleich (Kochbuch, Lohn, ET-App). In der ET-App liegen die Bereiche darum bis 899 px unten
   (vorher bis 759 px), sonst passt der Kopf nicht. Taktwerk hat den Link erst in den Einstellungen, das Lernlabor noch
   keinen, Sprachen die Leiste «Zurück zu ViaTempo»: in Schritt 8 angleichen.
+- Semesterplaner in ViaTempo (16.12.2026, Wahl von Simon): Der Planer zieht aus dem Study Hub als eigene App nach
+  `planer/` (Vue 3, eigene PWA, Bereich Lernen), statt beim Bau von dort geholt zu werden. Die fünf Regeln für die
+  Klassenkürzel aus dem Code des offiziellen Modulplaners (AGPL) sind durch eigenen Code ersetzt (`planer/src/data/
+  klassen.ts`), darum darf er öffentlich sein. Design Wald ist der Standard, Swiss bleibt wählbar; Zeichen Kalender in
+  Waldgrün (Ausnahme zur Regel aus Schritt 3, Wahl von Simon). Die Stundenpläne holt der nächtliche Bau von ViaTempo
+  (`planer/scripts/daten.mjs`, nie im Repo), der stündliche Lauf im Study Hub entfällt. Speicher unter
+  `semesterplaner.*`, frühere Pläne gibt es keine (die Seite im Study Hub war nie online).
 
 ## Aufgaben
 
@@ -200,8 +207,8 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
    3. Designsystem und Startseite (erledigt, PR `simonbruder-hub/apps#21`; Entscheide oben unter «Designsystem»).
    4. Fundament für die Lern-Apps (erledigt, PR `simonbruder-hub/apps#23` und `simonbruder-hub/study-hub#22`;
       Entscheid oben unter «Lern-Apps gebaut»). Erledigt am 16.12.2026: Secret `LERNEN_TOKEN` (läuft
-      am 16.12.2027 ab) und Study Hub privat. Offen bei Simon: Student Developer Pack beantragen, im Study Hub den
-      stündlichen Abruf der Stundenpläne abstellen (Actions, Workflow «pages», Disable workflow). Nach den Prüfungen: Taktwerk-Updates umziehen, `apps` privat, Study Hub als Ordner nach
+      am 16.12.2027 ab) und Study Hub privat. Semesterplaner als eigene App (PR folgt, Entscheid oben). Offen bei
+      Simon: Student Developer Pack beantragen. Nach den Prüfungen: Taktwerk-Updates umziehen, `apps` privat, Study Hub als Ordner nach
       `apps`, Adresse der Lern-Apps (GitHub-Organisation oder eigene Domain), Supabase für die Ablage.
    5. Sprachen-App: läuft mit dem Spanisch-Trainer A1 (Schritt 4). Weiter: Quiz A1 und Zusammenfassungen im gleichen
       Design, Quellen aus dem Study Hub hierher, die Vorlage auf das neue Design umstellen; feste Daten aus den Texten

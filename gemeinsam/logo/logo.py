@@ -7,6 +7,7 @@ und FARBEN von hier; die gleichen Farben stehen in gemeinsam/tokens.css (ein Tes
 
 Hauptlogo C (offenes Buch) in Waldgrün (Wahl von Simon), Reserve A (Ranke), dazu ein Zeichen pro App.
 Seit Schritt 3 hat der Haushalt Beere und der Study Hub Türkisblau, damit keine App dem Waldgrün gleicht.
+Ausnahme seit 16.12.2026: der Semesterplaner trägt das Waldgrün (Wahl von Simon, wie sein Design «Wald»).
 Regel der Familie: offenes Sechseck in der dunklen Farbe, Symbol in zwei Tönen (mittel und dunkel),
 darüber die Spirale im hellen Ton (Weg und Zeit). Jede App behält ihre Farbe.
 Entwurf: ein Designer kann es später ausarbeiten. Koordinaten im Feld 120 mal 120.
@@ -148,6 +149,19 @@ def blitz(c):  # ET-App: Blitz, oberer Arm im mittleren, unterer im dunklen Ton
     return rahmen(c) + luecke(arm_oben + arm_unten) + oben(c)
 
 
+def kalender(c):  # Semesterplaner: Kalenderblatt, ein Feld im hellen Ton ist ein Modul im Plan
+    kopf = f'<path d="M36,61 V58 Q36,53 41,53 H79 Q84,53 84,58 V61 Z" fill="{c["d"]}"/>'
+    blatt = f'<path d="M36,64 H84 V87 Q84,92 79,92 H41 Q36,92 36,87 Z" fill="{c["m"]}"/>'
+    ringe = ''.join(f'<rect x="{x}" y="48" width="5" height="10" rx="2.5" fill="{c["d"]}" stroke="{BG}" stroke-width="2.4"/>'
+                    for x in (44.5, 70.5))
+    felder = ''
+    for i, x in enumerate((42, 55, 68)):
+        for j, y in enumerate((69, 79)):
+            farbe = c['l'] if (i, j) == (1, 0) else BG
+            felder += f'<rect x="{x}" y="{y}" width="10" height="7" rx="1.5" fill="{farbe}"/>'
+    return rahmen(c) + luecke(kopf + blatt) + ringe + felder + oben(c)
+
+
 def blase(x0, y0, x1, y1, r, zipfel, farbe):
     """Sprechblase mit runden Ecken; zipfel = (a, Spitze, b) mit a < b auf der Unterkante."""
     a, (sx, sy), b = zipfel
@@ -172,7 +186,8 @@ APPS = [('taktwerk', 'Taktwerk', 'Metronom', metronom, dict(d='#7A1E14', m='#C63
         ('lohnrechner', 'Lohnrechner', 'Banknoten', noten, dict(d='#3A2378', m='#6A46C9', l='#B39CF2')),
         ('bewerben', 'Bewerben', 'Papierflieger', flieger, dict(d='#5C4510', m='#A57A12', l='#E9C35B')),
         ('et', 'ET-App', 'Blitz', blitz, dict(d='#0A3A4C', m='#0E6F8A', l='#68C6E0')),
-        ('sprachen', 'Sprachen', 'Sprechblasen', blasen, dict(d='#4D3A00', m='#9A7200', l='#FFCD2E'))]
+        ('sprachen', 'Sprachen', 'Sprechblasen', blasen, dict(d='#4D3A00', m='#9A7200', l='#FFCD2E')),
+        ('planer', 'Semesterplaner', 'Kalender', kalender, dict(d='#173F2C', m='#2E7550', l='#7CC795'))]
 
 # Für die Startseite: Zeichen und Farben nach der id in apps.json, «via» ist das Hauptlogo
 ZEICHEN = {'via': buch, **{k: fn for k, _, _, fn, _ in APPS}}
