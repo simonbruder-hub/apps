@@ -170,9 +170,18 @@ a.wert:hover { background: var(--tint); }
 .zeile .pfeil { color: var(--muted); transition: transform 150ms var(--sanft); }
 .abschnitt h2.danach { margin-top: 48px; }
 .fakten { margin: 0; border-top: 1px solid var(--line); }
-.fakten div { display: grid; grid-template-columns: 112px 1fr; gap: 16px; padding: 14px 8px; border-bottom: 1px solid var(--line); }
+.fakten > div { display: grid; grid-template-columns: 112px 1fr; gap: 16px; padding: 14px 8px; border-bottom: 1px solid var(--line); }
 .fakten dt { color: var(--muted); }
 .fakten dd { margin: 0; }
+/* Eigenes Prüfungsdatum: Zeile «Wann» mit Knopf, darunter das Formular */
+.fakten .termin dd { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.fakten .termin .textknopf { min-height: 44px; padding: 8px 4px; }
+.fakten > .termin.offen { grid-template-columns: 1fr; gap: 8px; }
+.termin-form { display: grid; gap: 12px; width: 100%; }
+.termin-form p { margin: 0; font-size: 15px; }
+.termin-form .textknopf { justify-self: start; }
+.termin-form input[type="date"] { min-height: 48px; max-width: 240px; padding: 8px 12px; border: 0; border-radius: var(--radius-m);
+  background: var(--karte); box-shadow: inset 0 0 0 1.5px var(--line2); color: var(--ink); font: inherit; font-variant-numeric: tabular-nums; }
 .zeile:hover .pfeil { transform: translateX(3px); color: var(--ink); }
 .zwei { display: grid; gap: 8px 48px; }
 @media (min-width: 900px) { .zwei { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }

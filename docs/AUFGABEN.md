@@ -130,6 +130,9 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
   Den Study Hub erst auf privat stellen, wenn der Token steht. Der gemeinsame Kern beider Lern-Apps steht in
   `gemeinsam/lern-apps.md`. Sonnengelb liegt nahe beim Ocker von Bewerben: vor Schritt 7 Bewerben umfärben. Das Quiz A1
   und der Semesterplaner bleiben bis zum Umzug des Study Hub draussen (Planer: 5 Regeln aus fremdem Code, AGPL).
+- Für alle, nicht nur für Simon (16.12.2026, Kritik von Simon): Andere schreiben an anderen Tagen, Prüfungen werden
+  verschoben. Termine aus den Notizen sind darum nur Vorgaben, jede Person kann ihr Prüfungsdatum im Browser ändern
+  (ET-App: im Modul unter «Die Prüfung»). Keine festen Daten in Texten; Regel in `gemeinsam/lern-apps.md`.
 
 ## Aufgaben
 
@@ -197,7 +200,8 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
       Stundenpläne abstellen. Nach den Prüfungen: Taktwerk-Updates umziehen, `apps` privat, Study Hub als Ordner nach
       `apps`, Adresse der Lern-Apps (GitHub-Organisation oder eigene Domain), Supabase für die Ablage.
    5. Sprachen-App: läuft mit dem Spanisch-Trainer A1 (Schritt 4). Weiter: Quiz A1 und Zusammenfassungen im gleichen
-      Design, Quellen aus dem Study Hub hierher, die Vorlage auf das neue Design umstellen; dann A2 und höher, später
+      Design, Quellen aus dem Study Hub hierher, die Vorlage auf das neue Design umstellen; feste Daten aus den Texten
+      nehmen (`a1.js`: «Wie Teil 2 am 17.12.»), eigenes Prüfungsdatum wie in der ET-App; dann A2 und höher, später
       Englisch.
    6. ET-App: läuft mit RADS und MSEE (Schritt 4). Weiter: Karten für mündliche Prüfungen, Fehler nach Plan wiederholen,
       Installieren und offline. Zuerst die Module der nächsten Prüfungen (mev, ele und rads mündlich), dann das

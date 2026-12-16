@@ -74,6 +74,7 @@ Lernseiten, die Sprachen-App (`sprachen/`) holt den Spanisch-Trainer aus dem Stu
   (Spaced Repetition).
 - Die Fallenliste als eigenes Quiz: gezielt die eigenen Fehler üben.
 - Eine eigene Quiz-Datei laden, die nur auf dem Gerät bleibt, zum Beispiel für ein Blockmodul.
+- «Meine Module»: in der Modulwahl nur die eigenen Module zeigen, die anderen ausblenden.
 - Vom Knoten im Formelbuch direkt zu passenden Aufgaben im Trainer und zurück.
 - Prüfungsmodus auf Zeit, mit Auswertung pro Thema.
 - MATLAB-, Simulink- und PLECS-Vorlagen pro Modul zum Herunterladen.
@@ -120,7 +121,8 @@ Lernseiten, die Sprachen-App (`sprachen/`) holt den Spanisch-Trainer aus dem Stu
 **ET-App** (Lernen, `et/`)
 - Stand: ab PR `simonbruder-hub/apps#23`. Modulwahl in sechs Obergruppen mit der nächsten Prüfung, pro Modul eine
   Lernseite aus dem Vault: Trainer, Karten, Quiz auf Zeit oder zum Üben, Generalprobe, Fallen, Kapitel. Heute RADS,
-  MSEE nach dem Merge im Vault, MEV und ELE «bald». Baut jede Nacht neu, für Suchmaschinen gesperrt.
+  MSEE nach dem Merge im Vault, MEV und ELE «bald». Baut jede Nacht neu, für Suchmaschinen gesperrt. Das
+  Prüfungsdatum setzt jede Person selbst (eigene Klasse, verschobene Prüfung).
 - Offen bei Simon: Secret `LERNEN_TOKEN` anlegen, sonst zeigt die Website nur die Modulwahl.
 - Offen: installieren und offline, Karten für mündliche Prüfungen, Wiederholen nach Plan, Lernstand über Geräte.
 - Ideen: Abschnitt «Ideen zum Lernen».
