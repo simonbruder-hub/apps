@@ -5,9 +5,11 @@
       "id": "lernen",
       "name": "Lernen",
       "icon": "book-open",
-      "titel": "Formeln nachschlagen, Schaltungen ausprobieren und konzentriert lernen.",
+      "titel": "Module üben, Spanisch trainieren, Schaltungen ausprobieren und konzentriert lernen.",
       "zeilen": [
-        { "app": "studyhub", "text": "Formelbuch, Semesterplaner und Spanisch-Trainer, später eine Ablage für alte Prüfungen." },
+        { "app": "et", "text": "Elektrotechnik an der FHNW: Trainer, Karten, Quiz und Generalprobe pro Modul." },
+        { "app": "sprachen", "text": "Spanisch mit Tagesplan, Drill ohne Ende und Probeprüfung." },
+        { "app": "studyhub", "text": "Formelbuch und Semesterplaner, später eine Ablage für alte Prüfungen." },
         { "app": "taktwerk", "text": "Pomodoro mit Projekten pro Fach und einer Auswertung deiner Lernzeit." },
         {
           "app": "lernlabor",
@@ -72,11 +74,27 @@
       "schnellstart": { "text": "Fokus starten", "link": "taktwerk/app/#fokus" }
     },
     {
+      "id": "et",
+      "name": "ET-App",
+      "ordner": "et",
+      "website": true,
+      "suchwoerter": "elektrotechnik fhnw modul lernen karten quiz trainer generalprobe prüfung regelung speicher energie rads msee mev ele",
+      "schnellstart": { "text": "Modul wählen", "link": "et/app/" }
+    },
+    {
+      "id": "sprachen",
+      "name": "Sprachen",
+      "ordner": "sprachen",
+      "website": true,
+      "suchwoerter": "spanisch sprache vokabeln verben konjugation drill probeprüfung a1",
+      "schnellstart": { "text": "Spanisch üben", "link": "sprachen/app/" }
+    },
+    {
       "id": "studyhub",
       "name": "Study Hub",
       "repo": "simonbruder-hub/study-hub",
       "status": "bald",
-      "suchwoerter": "formel formelbuch formelsammlung semester planer spanisch quiz prüfung ablage"
+      "suchwoerter": "formel formelbuch formelsammlung semester planer stundenplan ablage alte prüfungen"
     },
     {
       "id": "lernlabor",

@@ -48,6 +48,8 @@
   --app-haushalt-d: #5C1838; --app-haushalt-m: #A33266; --app-haushalt-l: #F28CBA;
   --app-lohnrechner-d: #3A2378; --app-lohnrechner-m: #6A46C9; --app-lohnrechner-l: #B39CF2;
   --app-bewerben-d: #5C4510; --app-bewerben-m: #A57A12; --app-bewerben-l: #E9C35B;
+  --app-et-d: #0A3A4C; --app-et-m: #0E6F8A; --app-et-l: #68C6E0;
+  --app-sprachen-d: #4D3A00; --app-sprachen-m: #9A7200; --app-sprachen-l: #FFCD2E;
 
   /* Schriften: Titel mit Charakter, Text gut lesbar, Mono für Werte und Code */
   --schrift-titel: "Bricolage Grotesque", system-ui, sans-serif;

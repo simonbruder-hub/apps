@@ -1,0 +1,51 @@
+# ET-App
+
+Elektrotechnik an der FHNW lernen: eine Modulwahl und pro Modul eine Lernseite aus Simons Notizen im privaten Vault
+(`fhnw-formelsammlungen_overleaf`). Auf der Website unter `/apps/et/app/`, für Suchmaschinen gesperrt (`noindex`).
+
+Pro Modul: Start mit Prüfung und Stand, Trainer (Themen, drei Stufen, immer neue Zahlen), Karten im Stapel, Quiz
+(Prüfung auf Zeit oder Üben mit Erklärung), Generalprobe, Fallen mit den eigenen Fehlern, Kapitel zum Nachlesen.
+
+```bash
+npm ci
+npm run typecheck && npm test
+PW_CHROMIUM=/opt/pw-browsers/chromium npm run test:e2e   # baut zuerst mit dem erfundenen Modul (tests/vault)
+VAULT=../../fhnw-formelsammlungen_overleaf PW_CHROMIUM=/opt/pw-browsers/chromium npm run build   # echte Module nach dist/app
+node bau.mjs <Vault>/notizen/rads aus    # eine eigenständige Lernseite (zum Beispiel für ein Artifact)
+```
+
+## Aufbau
+
+| Datei | Inhalt |
+|---|---|
+| `module.json` | Modulkatalog: Obergruppen und Module. Nur Module von hier kommen auf die Website, nur mit `zugang: offen` |
+| `bau-app.mjs` | ganze App: Modulwahl (`seite/start.html`, `start.js`) und für jedes Modul mit Notizen `bau.mjs --geteilt` |
+| `bau.mjs` | eine Lernseite: liest den Modulordner im Vault, schreibt `index.html` und `daten.json` |
+| `teile.mjs` | Pfade, Katalog, gemeinsame Dateien (Aussehen, Programm, Schriften, KaTeX), Zeichen |
+| `seite/` | Vorlagen und Programm der Seiten (`app.js`, `app.css`) |
+| `tests/` | Bau mit dem erfundenen Modul `demo` (`vault/`, `module.json`), Browser-Tests in `e2e/` |
+
+## Was der Bau liest
+
+- `notizen/<kürzel>/00_start.md`: Titel, Tabelle «Prüfung» (Zeile «Wann» mit Datum), Tabelle «Kapitel» mit Stand.
+- `k<N>_*.md`: Kapitel, daraus Merkkern, Fallen und Schnelltests (Abschnitte `## Merkkern`, `## Fallen`, `## Schnelltests`).
+- Vorspann `typ: karten`: Karten aus Callouts `> [!question]-`, Gruppen aus `##`.
+- Vorspann `typ: quiz`: Fragen `### F1` in `## Teil ...`, Optionen `- **A**`, Kprim `### F3 (Kprim)` mit `1.` bis `4.`.
+  Lösungen in `<name>_loesungen.md` (`typ: loesung`): Tabelle «Schlüssel» und Abschnitte `## F1` mit `**B.**` und `Merke:`.
+- `fallenliste.md`: Tabelle mit den eigenen Fehlern (leere Zeilen fallen weg).
+- `<kürzel>/web/generalprobe/aufgaben.py` (Python) und `<kürzel>/web/trainer/gen.js` mit `karten.js`, falls vorhanden.
+- `quellen/` nie. Mermaid-Diagramme zeichnet Chromium (Playwright) als SVG; ohne Chromium steht ein Hinweis da.
+
+Fehlt etwas oder passt der Schlüssel nicht zur Erklärung, meldet der Bau eine Warnung. Scheitert ein Modul, fehlt auf
+der Website nur dieses, die Pages-Seite auf GitHub zeigt den Fehler.
+
+## Website
+
+`.github/workflows/pages.yml` holt den Vault mit dem Secret `LERNEN_TOKEN` (nur Lesen) und baut jede Nacht neu, damit
+neue Notizen ohne Commit hier erscheinen. Ohne Token entsteht nur die Modulwahl. Neues Modul: Kürzel in `module.json`
+eintragen, Notizen im Vault unter `notizen/<kürzel>/`.
+
+## Gestaltung
+
+Wie alle Lernseiten nach `gemeinsam/lern-apps.md`: Akzent Türkisblau (`--akzent`), Band oben in `--flaeche`.
+Fortschritt nur im Browser unter `lernen-<kürzel>-*`.

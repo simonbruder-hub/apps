@@ -1,6 +1,6 @@
 # Übersicht: Apps, Fächer, Ideen
 
-Stand 15.12.2026. Hier steht auf einer Seite, was es gibt, was offen ist und welche Ideen anstehen. Entscheide und
+Stand 16.12.2026. Hier steht auf einer Seite, was es gibt, was offen ist und welche Ideen anstehen. Entscheide und
 Schritte stehen in [AUFGABEN.md](AUFGABEN.md), Einzelheiten in den Dateien der Apps. Nach jeder Aufgabe nachführen.
 
 Begriffe: **fertig**, **teilweise** (begonnen oder Gerüst), **geplant** (entschieden, noch nicht begonnen), **Idee**
@@ -26,22 +26,25 @@ Tabelle jederzeit. Ein Modul kommt in die App, wenn Simon es braucht. **Fett:** 
 
 Sprachen haben eine eigene App: Spanisch, später Englisch (den1, den2, ten1, ten2).
 
-**Nächste Prüfungen** (Stand 15.12.2026): rads Test 2, msee, Spanisch; danach mündlich mev, rads und ele; dann ein
-Blockmodul von zwei Wochen.
+**Nächste Prüfungen** (Stand 16.12.2026): rads Test 2 am 16.12., msee Teil 1 Batterie und Spanisch am 17.12.;
+danach mündlich mev, rads und ele; dann ein Blockmodul von zwei Wochen.
 
 ### Was es schon gibt
 
 | Modul | Formelsammlung (LaTeX) | Formelbuch (Study Hub) | Notizen, Karten, Quiz | Trainer | Lernlabor |
 | --- | --- | --- | --- | --- | --- |
-| rads | fertig: Kompakt, Teile 1 bis 4, Gesamt, Handnotiz | nein | Kapitel 2 und 3 fertig, Kapitel 1 Gerüst; Karten und Quiz zu Kapitel 2 | fertig: 3 Stufen, dazu eine Generalprobe | nein |
+| rads | fertig: Kompakt, Teile 1 bis 4, Gesamt, Handnotiz | nein | Kapitel 2 und 3 fertig, Kapitel 1 Gerüst; Karten und Quiz zu Kapitel 2; Lernseite in der ET-App | fertig: 3 Stufen, dazu eine Generalprobe; Quelle im Vault (`rads/web/`), in der ET-App eingebaut | nein |
 | rtGL | teilweise: Reserve in RADS Teil 1 (PID, Einstellregeln, Zweipunktregler) | nein | nein | geplant | nein |
 | aet1, aet2: Gleichstrom, Wechselstrom, Schaltvorgänge | nein | 22 Knoten | nein | nein | 16 Aufgaben in 3 Stufen |
 | wus: Wärmetransport | nein | 2 Knoten | nein | nein | nein |
 | elmag | nein | nein | nein | nein | Platzhalter |
-| msee, mev, ele | nein | nein | nein | nein | nein |
+| msee | nein | nein | Teil 1 Batterie: Kapitel, Karten, Quiz 1; Lernseite in der ET-App nach dem Merge im Vault | fertig: Trainer und Generalprobe; Quelle im Vault (`msee/web/`, im selben PR) | nein |
+| mev, ele | nein | nein | nein | nein | nein |
 
-- **msee und ele** erarbeitet Simon gerade, ihr Stoff liegt noch in keinem Repo. Am einfachsten kommt er in den
-  Obsidian-Vault unter `notizen/msee/` und `notizen/ele/`, wie bei rads.
+- **msee** liegt im Vault im offenen PR `simonbruder-hub/fhnw-formelsammlungen_overleaf#4` (Notizen, Trainer und
+  Generalprobe). Die ET-App baut aus `main`: nach dem Merge erscheint MSEE beim nächsten Bau. **ele** erarbeitet Simon
+  gerade, sein Stoff liegt noch in keinem Repo; am einfachsten kommt er nach `notizen/ele/`, wie bei rads. In der
+  Modulwahl der ET-App stehen mev und ele schon, mit «bald».
 - **RADS** hat dazu MATLAB- und Simulink-Vorlagen, ein Python-Skript zum Prüfen von Zustandsraum-Rechnungen und eine
   Fallenliste.
 - **Prüfungen als eigene LaTeX-Fassung** gibt es noch für kein Fach (geplant in der ET-App). Eine Probeprüfung steht
@@ -51,14 +54,15 @@ Blockmodul von zwei Wochen.
 - **Modulcodes im Formelbuch** sind noch Beispiele (ETG1, ETG2, LEL), sie werden durch die Kürzel oben ersetzt.
 
 Wo es liegt: Formelsammlung und Notizen im privaten Repo `fhnw-formelsammlungen_overleaf` (Overleaf und Obsidian),
-Formelbuch, Ablage und Spanisch im Repo `study-hub`, das Lernlabor in `lernlabor/`. Der RADS-Trainer und die
-Generalprobe sind Artifacts auf claude.ai und noch in keinem Repo.
+Formelbuch, Ablage und die Quellen von Spanisch im Repo `study-hub`, das Lernlabor in `lernlabor/`. Die Quellen der
+Trainer und Generalproben liegen im Vault unter `<modul>/web/`. Die ET-App (`et/`) baut daraus jede Nacht die
+Lernseiten, die Sprachen-App (`sprachen/`) holt den Spanisch-Trainer aus dem Study Hub.
 
 ### Sprachen
 
 | Fach | Zusammenfassungen | Übungen mit Lösungen | Quiz | Prüfungstrainer |
 | --- | --- | --- | --- | --- |
-| Spanisch A1 | fertig | fertig | fertig | fertig: Lücken, Lesen, ganze Verbtabellen, Probeprüfung |
+| Spanisch A1 | fertig | fertig | fertig | fertig: Lücken, Lesen, ganze Verbtabellen, Probeprüfung; auf der Website in der Sprachen-App |
 | Spanisch A2 und höher | geplant | geplant | geplant | geplant |
 | Englisch | Idee | Idee | Idee | Idee |
 
@@ -113,6 +117,20 @@ Generalprobe sind Artifacts auf claude.ai und noch in keinem Repo.
 - Geplant: M6 Rechnungen und Planung (QR-Rechnung, Garantien, Einkaufsliste), M7 alte Daten übernehmen. Danach
   fällt «Kasse unterwegs» weg.
 
+**ET-App** (Lernen, `et/`)
+- Stand: ab PR `simonbruder-hub/apps#23`. Modulwahl in sechs Obergruppen mit der nächsten Prüfung, pro Modul eine
+  Lernseite aus dem Vault: Trainer, Karten, Quiz auf Zeit oder zum Üben, Generalprobe, Fallen, Kapitel. Heute RADS,
+  MSEE nach dem Merge im Vault, MEV und ELE «bald». Baut jede Nacht neu, für Suchmaschinen gesperrt.
+- Offen bei Simon: Secret `LERNEN_TOKEN` anlegen, sonst zeigt die Website nur die Modulwahl.
+- Offen: installieren und offline, Karten für mündliche Prüfungen, Wiederholen nach Plan, Lernstand über Geräte.
+- Ideen: Abschnitt «Ideen zum Lernen».
+
+**Sprachen** (Lernen, `sprachen/`)
+- Stand: ab PR `simonbruder-hub/apps#23`. Spanisch-Trainer A1 aus dem Study Hub (Heute, Üben, Drill, Probeprüfung) im
+  Design Sonnengelb, mit den Schriften von ViaTempo, für Suchmaschinen gesperrt.
+- Offen: Quiz A1 und Zusammenfassungen im gleichen Design, Quellen aus dem Study Hub hierher, installieren und offline.
+- Geplant: A2 und höher, später Englisch.
+
 **Lernlabor** (Lernen)
 - Stand: Elektrotechnik mit 16 Aufgaben in 3 Stufen, stillgelegt.
 - Geplant: Umzug in die ET-App.
@@ -120,21 +138,19 @@ Generalprobe sind Artifacts auf claude.ai und noch in keinem Repo.
 ### Noch nicht online
 
 **Study Hub** (Lernen, Repo `study-hub`)
-- Stand: Formelbuch mit 24 Knoten, Ablage mit Login, Semesterplaner, Spanisch A1. GitHub Pages ist aus, Supabase
-  fehlt.
-- Offen: Repo privat stellen (Wunsch), Supabase einrichten, Studienplan eintragen, Knoten mit den Skripten abgleichen,
+- Stand: Formelbuch mit 24 Knoten, Ablage mit Login, Semesterplaner, Quellen von Spanisch A1 (auf der Website über
+  die Sprachen-App). GitHub Pages ist aus und wird nicht gebraucht, Supabase fehlt.
+- Offen: Repo privat stellen (Wunsch, erst wenn `LERNEN_TOKEN` steht), Supabase einrichten, Studienplan eintragen, Knoten mit den Skripten abgleichen,
   echte Modulcodes, 5 Regeln im Semesterplaner ersetzen, die aus fremdem Code (AGPL) stammen.
-- Geplant: wird Teil der ET-App; Spanisch zieht in die Sprachen-App.
+- Geplant: wird Teil der ET-App; die Quellen von Spanisch ziehen in die Sprachen-App.
 
 **Vorlage** (`vorlage/`, nicht veröffentlicht)
-- Offen: auf das neue Design umstellen, beim Bau der Sprachen-App.
+- Offen: auf das neue Design umstellen (Schritt 5).
 
 ### Geplant
 
 | App | Bereich | Inhalt |
 | --- | --- | --- |
-| Sprachen-App | Lernen | Spanisch A1 aus dem Study Hub, dann A2 und höher, später Englisch |
-| ET-App | Lernen | alle Module des Studiengangs, auch Mathematik, Physik und Informatik: Modul wählen, Karten für mündliche Prüfungen, Quiz, Prüfungen digital lösen oder als PDF laden; dazu Trainer, Formelbuch, Lernlabor, Ablage |
 | Lebenslauf-App | Bewerben | Formular oder LaTeX-Vorlage, Designs, Farben, Foto, Sprachen mit Regler; Lebenslauf, Brief, Dossier oder einzelne Bausteine |
 | Bewerbungs-Tracker | Bewerben | Stellen, Status, Fristen, Nachfassen; die Daten bleiben im Browser |
 
@@ -166,6 +182,8 @@ installieren, passt zur Familie und hat trotzdem ihren eigenen Charakter.
 | Lohnrechner | nein | offen | ja | ja |
 | Haushalt | nein | offen | ja | ja |
 | Lernlabor | nein | offen | ja | ja |
+| ET-App | ja (Türkisblau) | offen | ja | nein |
+| Sprachen | ja (Sonnengelb) | offen | ja | nein |
 | Study Hub | nein | offen | ja | ja |
 
 ### Taktwerk-Spiele
@@ -189,6 +207,5 @@ Entfernte Spiele bleiben in der Git-Geschichte und lassen sich zurückholen.
 ## 4 Offene Entscheide
 
 1. Welches Blockmodul nach den mündlichen Prüfungen kommt (mev heisst in der Tabelle «Moderne Energieversorgung»).
-2. Termine von msee und Spanisch.
-3. Wo der Stoff zu msee und ele liegt.
-4. RADS-Trainer und Generalprobe als HTML-Dateien ins Repo holen.
+2. Wo der Stoff zu ele liegt.
+3. msee: den PR `simonbruder-hub/fhnw-formelsammlungen_overleaf#4` im Vault mergen, dann zeigt die ET-App MSEE.

@@ -111,7 +111,9 @@ a:active .pfeil, .zeile.offen:active .pfeil { transform: scale(.94); }
 .i-haushalt { --app-d: var(--app-haushalt-d); --app-m: var(--app-haushalt-m); --app-l: var(--app-haushalt-l); }
 .i-lohnrechner { --app-d: var(--app-lohnrechner-d); --app-m: var(--app-lohnrechner-m); --app-l: var(--app-lohnrechner-l); }
 .i-bewerben { --app-d: var(--app-bewerben-d); --app-m: var(--app-bewerben-m); --app-l: var(--app-bewerben-l); }
-.i-via, .i-taktwerk, .i-lernlabor, .i-studyhub, .i-kochbuch, .i-haushalt, .i-lohnrechner, .i-bewerben {
+.i-et { --app-d: var(--app-et-d); --app-m: var(--app-et-m); --app-l: var(--app-et-l); }
+.i-sprachen { --app-d: var(--app-sprachen-d); --app-m: var(--app-sprachen-m); --app-l: var(--app-sprachen-l); }
+.i-via, .i-taktwerk, .i-lernlabor, .i-studyhub, .i-kochbuch, .i-haushalt, .i-lohnrechner, .i-bewerben, .i-et, .i-sprachen {
   --d: light-dark(var(--app-d), var(--app-l));
   --m: var(--app-m);
   --l: light-dark(var(--app-l), color-mix(in srgb, var(--app-l), #FFFFFF 50%));

@@ -1,0 +1,37 @@
+# Lern-Apps: gemeinsamer Kern
+
+Die Lernseiten von ViaTempo sehen gleich aus und haben doch eigenen Charakter: gleicher Kern, eigene Farbe pro App.
+Heute: **ET-App** (`et/`, Türkisblau, Zeichen Blitz) und **Sprachen** (`sprachen/`, Sonnengelb, Zeichen
+Sprechblasen; der Trainer selbst entsteht im Repo `study-hub` unter `faecher/spanisch/`). Wer eine Lernseite ändert
+oder neu baut, hält sich an diese Seite.
+
+## Kern (gleich in allen Lern-Apps)
+
+- **Schriften** aus `gemeinsam/schriften/`: Bricolage Grotesque für Titel und grosse Zahlen, Atkinson Hyperlegible
+  17 px für Text und Eingaben, Ziffern in Zahlen und Zeiten mit `tabular-nums`. Auf der Website nie von Google laden.
+- **Flächen:** Seite warmweiss (`#FBFAF7`), Karten weiss mit feinen Linien statt Schatten, dunkel ein fast schwarzer
+  Grund in der Tönung der App. Text fast schwarz (`#1C1B17` bis `#1C201D`), nie reines Schwarz.
+- **Band oben** in der Farbe der App, darauf Marke und Bereiche; auf dem Handy die Bereiche unten (ET-App) oder als
+  Pillen im Band (Sprachen).
+- **Formen:** Radien 8, 16 und 28 px, Abstände in Schritten von 4 px, Knöpfe und Chips als Pillen, Ziele mindestens
+  40 px (Handy 36 px nur im Band). Knöpfe sinken beim Tippen auf 97 %, ohne Bewegung bei `prefers-reduced-motion`.
+- **Farbe als Signal:** Hauptknopf dunkel (Tintenfarbe), die Farbe der App nur für Band, Markierungen und Fokus.
+  Grün nur für richtig, Rot nur für falsch und Korrekturen, Gelbbraun für halb richtig.
+- **Kontrast:** Text 4.5:1, Ränder von Eingabefeldern und Chips 3:1, hell und dunkel. axe prüft jede Lernseite in der CI.
+- **Lernen:** sofortige Rückmeldung mit Erklärung, Fehler kommen wieder (nach drei Aufgaben, dann nach 1, 3 und 7 Tagen),
+  Prüfung auf Zeit mit Auswertung erst am Schluss, Stand nur im Browser.
+- **Website:** `noindex`, keine Anfrage an fremde Server, Weg zurück zu ViaTempo oben.
+- **Speicher:** alle Apps teilen sich die Adresse `simonbruder-hub.github.io`, darum jeder Schlüssel im `localStorage`
+  mit eigenem Vorsatz: `lernen-<kürzel>-*` (ET-App), `spanisch-trainer-v2` (Sprachen).
+
+## Pro App
+
+| | ET-App | Sprachen |
+|---|---|---|
+| Farbe hell | Türkisblau `#0E6F8A`, Band `#0A3A4C` | Sonnengelb, Band `#FFCD2E` mit dunkler Schrift |
+| Farbe dunkel | `#68C6E0` auf `#0E1316` | Band `#3A2D00` mit `#FFD95C`, Grund `#12110E` |
+| Werte | `et/seite/app.css` (`:root`) | `study-hub`: `faecher/spanisch/trainer/seite.html` (`:root`, README «Gestaltung») |
+| Besonderheit | bewegtes Bild pro Modul, Formeln mit KaTeX | Eingabefelder im Text wie im Arbeitsheft, Akzent-Tasten |
+
+Eine neue Lern-App bekommt eine eigene Farbe (Kontrast mit `startseite/test_bau.py` prüfen), ein Zeichen in
+`gemeinsam/logo/logo.py` und übernimmt sonst diesen Kern.
