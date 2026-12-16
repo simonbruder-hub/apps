@@ -13,6 +13,10 @@ function fehlerSammeln(page) {
 
 async function pruefen(page, fehler) {
   await page.evaluate(() => document.fonts.ready);
+  // Erst nach den Einblendungen prüfen (zum Beispiel .erklaerung in 300 ms): halb durchsichtiger Text hätte zu wenig
+  // Kontrast. Endlose Animationen (Zeichen im Kopf) zählen nicht.
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter(a => a.effect && a.effect.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))));
   const ergebnis = await new AxeBuilder({ page }).withTags(WCAG).analyze();
   expect(ergebnis.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(', ')}`)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);

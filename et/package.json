@@ -4,10 +4,11 @@
   "type": "module",
   "description": "ET-App: Modulwahl und Lernseiten aus Simons Notizen (Karten, Quiz, Trainer, Generalprobe)",
   "scripts": {
-    "typecheck": "node --check bau.mjs && node --check bau-app.mjs && node --check teile.mjs && node --check seite/app.js && node --check seite/start.js",
+    "typecheck": "node --check bau.mjs && node --check bau-app.mjs && node --check teile.mjs && node --check seite/app.js && node --check seite/start.js && node --check scripts/icons.mjs",
     "test": "node --test tests/*.test.mjs",
     "build": "node bau-app.mjs",
     "build:test": "VAULT=tests/vault KATALOG=tests/module.json AUSGABE=dist/test node bau-app.mjs",
+    "icons": "node scripts/icons.mjs",
     "test:e2e": "npm run build:test && playwright test"
   },
   "dependencies": {

@@ -10,6 +10,8 @@ für eine wählbare Dauer, und «Heute wiederholen» bringt Karten und Fehler na
 Wiederholen»).
 Das Prüfungsdatum aus den Notizen ist eine Vorgabe: Unter «Die Prüfung» setzt jede Person ihr eigenes Datum oder
 «keine Prüfung» (`lernen-<kürzel>-pruefung`); Countdown und Modulwahl rechnen damit.
+Installierbar und offline: die Modulwahl gleich, jedes Modul nach dem ersten Öffnen ganz (siehe «Installieren und
+offline»).
 
 ```bash
 npm ci
@@ -17,6 +19,7 @@ npm run typecheck && npm test
 PW_CHROMIUM=/opt/pw-browsers/chromium npm run test:e2e   # baut zuerst mit dem erfundenen Modul (tests/vault)
 VAULT=../../fhnw-formelsammlungen_overleaf PW_CHROMIUM=/opt/pw-browsers/chromium npm run build   # echte Module nach dist/app
 node bau.mjs <Vault>/notizen/rads aus    # eine eigenständige Lernseite (zum Beispiel für ein Artifact)
+PW_CHROMIUM=/opt/pw-browsers/chromium npm run icons   # Icons zum Installieren neu, nach einer Änderung am Zeichen
 ```
 
 ## Aufbau
@@ -27,7 +30,8 @@ node bau.mjs <Vault>/notizen/rads aus    # eine eigenständige Lernseite (zum Be
 | `bau-app.mjs` | ganze App: Modulwahl (`seite/start.html`, `start.js`) und für jedes Modul mit Notizen `bau.mjs --geteilt` |
 | `bau.mjs` | eine Lernseite: liest den Modulordner im Vault, schreibt `index.html` und `daten.json` |
 | `teile.mjs` | Pfade, Katalog, gemeinsame Dateien (Aussehen, Programm, Schriften, KaTeX), Zeichen |
-| `seite/` | Vorlagen und Programm der Seiten (`app.js`, `app.css`) |
+| `seite/` | Vorlagen und Programm der Seiten (`app.js`, `app.css`), Service Worker `sw.js`, Icons zum Installieren |
+| `scripts/icons.mjs` | Icons aus dem Zeichen (`gemeinsam/logo/app-et.svg`): rund, maskable und PNGs, eingecheckt in `seite/` |
 | `tests/` | Bau mit dem erfundenen Modul `demo` (`vault/`, `module.json`), Browser-Tests in `e2e/` |
 
 ## Was der Bau liest
@@ -74,6 +78,27 @@ dem Quiz). Auf Zeit, ohne Tipps, Auswertung am Schluss nach Thema; ein Fehler z�
 
 Ohne anstehende Prüfung (Datum vorbei oder «keine Prüfung») zeigt der Kopf das Modul statt der Prüfung und die eigene
 Prüfung statt der Generalprobe.
+
+## Installieren und offline
+
+Die Modulwahl bringt ein Manifest (`manifest.webmanifest`) und einen Service Worker (`sw.js`, Vorlage in
+`seite/sw.js`) für `/apps/et/app/` mit. Er speichert beim ersten Besuch die Modulwahl mit Programm, Aussehen,
+Schriften und KaTeX (rund 0.85 MB) und jedes Modul beim ersten Öffnen ganz: Seite, `daten.json` und `trainer/gen.js`
+(Stand 16.12.2026: RADS 4.3 MB, MSEE 3 MB, ELE 2.1 MB, über das Netz gepackt deutlich weniger). Hatte die Seite beim
+allerersten Besuch noch keinen Service Worker, bittet sie ihn danach um ihr Modul.
+
+Mit Netz gilt immer der neuste Stand (Netz zuerst). Antwortet das Netz nicht innert 3 s, kommt der gespeicherte Stand,
+und eine Seite aus dem Speicher holt auch ihre Teile von dort, damit Programm und Daten zusammenpassen. Ohne Netz und
+ohne gespeichertes Modul kommt eine kurze Seite «Ohne Netz». Der Bau schreibt die Liste der Dateien und eine Fassung aus
+ihrem Inhalt in `sw.js`; ändert sich etwas, holt der Service Worker beim nächsten Besuch mit Netz die Modulwahl und alle
+gespeicherten Module neu. Darum gibt der Bau bei gleichen Notizen genau gleiche Dateien (Diagramme mit festem
+`handDrawnSeed`), sonst gäbe es jede Nacht eine neue Fassung.
+
+Die Modulwahl zeigt einen Haken am Kürzel, wenn alle Dateien eines Moduls gespeichert sind (`data-dateien` an der
+Zeile, Speicher `viatempo-et-1` wie in `sw.js`); ohne Netz sind die übrigen gedämpft. «Als App installieren» erscheint
+unten, wenn der Browser es anbietet (Chrome, Edge, Android); auf iPhone und iPad steht dort ein Hinweis für Safari.
+Die Browsertests laufen ohne Service Worker (`serviceWorkers: 'block'`), nur `tests/e2e/offline.spec.mjs` erlaubt ihn
+und stellt dafür einen eigenen Server ab.
 
 ## Website
 

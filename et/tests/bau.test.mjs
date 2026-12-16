@@ -110,6 +110,50 @@ test('Eine Form wie «N. Name» ohne Eintrag in «personen» gibt eine Warnung, 
   assert.match(lokal.log, /Warnung: demo: ein möglicher Name .*: Z\. Unbekannt$/m);
 });
 
+const liste = aus => JSON.parse(lies(aus, 'sw.js').match(/^const LISTE = (.*);$/m)[1]);
+
+test('Installieren: Manifest mit Icons, beide Seiten verweisen darauf und färben die Leiste hell und dunkel', () => {
+  const manifest = JSON.parse(lies(voll.aus, 'manifest.webmanifest'));
+  assert.deepEqual([manifest.start_url, manifest.scope, manifest.display], ['./', './', 'standalone']);
+  for (const icon of manifest.icons) assert.ok(fs.existsSync(path.join(voll.aus, icon.src)), icon.src);
+  assert.ok(manifest.icons.some(i => i.purpose === 'maskable' && i.sizes === '512x512'));
+  for (const [f, vor] of [['index.html', ''], ['demo/index.html', '../']]) {
+    const h = lies(voll.aus, f);
+    assert.ok(h.includes(`<link rel="manifest" href="${vor}manifest.webmanifest">`), f);
+    assert.ok(h.includes(`<link rel="apple-touch-icon" href="${vor}apple-touch-icon.png">`), f);
+    assert.ok(fs.existsSync(path.join(voll.aus, 'apple-touch-icon.png')));
+    assert.match(h, /<meta name="theme-color" content="#0E1316" media="\(prefers-color-scheme: dark\)" data-thema-farbe="dark">/, f);
+  }
+});
+
+test('Offline: der Service Worker kennt die Grunddateien und die Dateien jedes Moduls', () => {
+  const l = liste(voll.aus);
+  assert.match(l.version, /^[0-9a-f]{16}$/);
+  assert.deepEqual(l.module, { demo: ['demo/', 'demo/daten.json', 'demo/trainer/gen.js'] });
+  for (const f of ['./', 'app.js', 'app.css', 'start.js', 'thema.js', 'zeichen.svg', 'manifest.webmanifest',
+    'katex/katex.min.css', 'katex/katex.min.js']) assert.ok(l.grund.includes(f), f);
+  assert.ok(l.grund.some(f => f.startsWith('katex/fonts/')) && l.grund.some(f => f.startsWith('schriften/')));
+  assert.ok(!l.grund.includes('sw.js') && !l.grund.some(f => f.endsWith('.png') || f.startsWith('demo/')));
+  for (const f of [...l.grund, ...l.module.demo]) {
+    assert.ok(fs.existsSync(path.join(voll.aus, f.endsWith('/') ? path.join(f, 'index.html') : f)), f);
+  }
+  // Für den Haken in der Modulwahl: gleicher Speicher wie im Service Worker, die Dateien stehen an der Zeile
+  const name = /const SPEICHER = '([^']+)'/;
+  assert.equal(lies(voll.aus, 'sw.js').match(name)[1], lies(voll.aus, 'start.js').match(name)[1]);
+  assert.match(lies(voll.aus, 'index.html'), /data-dateien="demo\/ demo\/daten\.json demo\/trainer\/gen\.js"/);
+});
+
+test('Fassung des Service Workers: gleicher Inhalt gleich, neue Notizen neu', () => {
+  assert.equal(liste(bauen({ VAULT: vault }).aus).version, liste(voll.aus).version);
+  const kopie = fs.mkdtempSync(path.join(os.tmpdir(), 'et-vault-'));
+  fs.cpSync(vault, kopie, { recursive: true });
+  fs.appendFileSync(path.join(kopie, 'notizen', 'demo', 'k1_ohm', 'k1_ohm.md'), '\nNeuer Satz in den Notizen.\n');
+  assert.notEqual(liste(bauen({ VAULT: kopie }).aus).version, liste(voll.aus).version);
+  const ohne = liste(bauen({ VAULT: '' }).aus);
+  assert.deepEqual(ohne.module, {});
+  assert.ok(ohne.grund.includes('./'));
+});
+
 test('Modulwahl: Gruppen mit Modulen, Termin, bald und Login', () => {
   const h = lies(voll.aus, 'index.html');
   assert.match(h, /href="demo\/"[^>]*data-kuerzel="demo"[^>]*data-datum="2100-01-01"/);

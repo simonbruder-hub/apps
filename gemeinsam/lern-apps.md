@@ -33,6 +33,10 @@ oder neu baut, hält sich an diese Seite.
   «Alle Apps» direkt zu ViaTempo (Symbol mit vier Quadraten wie in Kochbuch und Lohn, auf dem Handy nur das Symbol).
 - **Hell und dunkel:** Schalter oben rechts vor «Alle Apps» aus `gemeinsam/thema.js`, eine Einstellung für ganz
   ViaTempo (Anleitung in `gemeinsam/README.md`).
+- **Installieren und offline** (16.12.2026): jede Lern-App einzeln installierbar. Die Startseite der App ist nach dem
+  ersten Besuch offline da, jeder Inhalt (Modul, Niveau) nach dem ersten Öffnen ganz; mit Netz gilt immer der neuste
+  Stand. Ein Haken zeigt, was gespeichert ist. Vorbild: `et/seite/sw.js` (Abschnitt «Installieren und offline» in
+  `et/README.md`).
 - **Speicher:** alle Apps teilen sich die Adresse `simonbruder-hub.github.io`, darum jeder Schlüssel im `localStorage`
   mit eigenem Vorsatz: `lernen-<kürzel>-*` (ET-App), `spanisch-trainer-v2` (Sprachen), `semesterplaner.*`
   (Semesterplaner); gemeinsam nur `viatempo.theme` (hell oder dunkel).

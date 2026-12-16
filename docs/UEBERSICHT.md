@@ -66,6 +66,36 @@ Lernseiten, die Sprachen-App (`sprachen/`) holt den Spanisch-Trainer aus dem Stu
 | Spanisch A2 und höher | geplant | geplant | geplant | geplant |
 | Englisch | Idee | Idee | Idee | Idee |
 
+### Ideen für Sprachen
+
+Gesammelt am 16.12.2026, nach Bildern einer Verb-App. Übernommen wird nur die Mechanik; Aussehen und Texte bleiben
+eigen (Sonnengelb). Reihenfolge wie vorgeschlagen, alles als Bausteine, die später auch Englisch nutzt.
+
+Zuerst (Aufgabe 9, Schritt 5):
+1. Kern der ET-App: Themen wählen, eigene Prüfung mit Dauer, «Heute wiederholen» nach Plan, eigenes Prüfungsdatum,
+   hell und dunkel, offline.
+2. Verbkarte: Infinitiv und Übersetzung, Zeitform als Etikett, Person und Form; unten zwei grosse Knöpfe «Nochmal» und
+   «Gewusst», auch per Wischen; Fehler kommen nach Plan wieder.
+3. Vorlesen mit der Stimme des Geräts (Spanien oder Lateinamerika nach Einstellung), nur Stimmen auf dem Gerät, damit
+   es offline und ohne fremden Server geht. Keine Spracherkennung: Chrome schickt das Audio dafür meist an Google.
+4. Konjugationstabelle per Knopf auf jeder Verbkarte, dazu ein Bereich «Verben» mit Suche, unregelmässige Formen
+   markiert.
+
+Danach:
+5. Quiz zu typischen Fallen: ser und estar, por und para, Genus (el problema, la mano), ähnliche Verben, später
+   Subjuntivo; je 10 bis 15 Fragen.
+6. Auswertung nach Regel: Listen «Sitzt» und «Nochmal», geordnet nach Gebrauch (por: Grund, Weg, ungefähre Zeit;
+   para: Ziel, Frist, Meinung); eine Regel antippen zeigt sie kurz und 3 passende Übungen.
+7. Quiz des Tages: das Thema, das am längsten liegt oder die meisten Fehler hat, mit «zuletzt geübt vor N Tagen».
+8. Wochenziel neben den Tagen in Folge, damit ein freier Tag keine Serie bricht.
+
+Später:
+9. Hören: Diktat, Zahlen und Uhrzeit nach Gehör.
+10. Fehlerart erkennen (Akzent, Endung, falsches Verb), je mit eigenem Hinweis.
+11. Lesetexte: ein Wort antippen zeigt die Übersetzung.
+12. Pause in Taktwerk: zwei Minuten Verbkarten statt eines Spiels.
+13. Abgleich zwischen Geräten über das Konto.
+
 ### Ideen zum Lernen
 
 - Jede Aufgabe aus einer Quelle: digital lösen oder als PDF aus LaTeX herunterladen (Wunsch, geplant in der ET-App).
@@ -130,9 +160,11 @@ Lernseiten, die Sprachen-App (`sprachen/`) holt den Spanisch-Trainer aus dem Stu
   Lernseite aus dem Vault: Trainer, Karten, Quiz auf Zeit oder zum Üben, Generalprobe, Fallen, Kapitel. Heute RADS,
   MSEE und ELE, MEV «bald». Baut jede Nacht neu, für Suchmaschinen gesperrt. Das Prüfungsdatum setzt jede Person
   selbst (eigene Klasse, verschobene Prüfung). Oben rechts führt «Alle Apps» zurück zu ViaTempo. Seit PR
-  `simonbruder-hub/apps#29`: Meine Themen, eigene Prüfung mit wählbarer Dauer, «Heute wiederholen» nach Plan.
+  `simonbruder-hub/apps#29`: Meine Themen, eigene Prüfung mit wählbarer Dauer, «Heute wiederholen» nach Plan. Seit
+  PR `simonbruder-hub/apps#30`: installierbar, Modulwahl offline, jedes Modul nach dem ersten Öffnen ganz (Haken in der
+  Modulwahl).
 - Token: `LERNEN_TOKEN` läuft am 16.12.2027 ab, dann neu anlegen (sonst zeigt die Website nur die Modulwahl).
-- Offen: installieren und offline, Lernstand über Geräte.
+- Offen: am Handy installieren und offline prüfen, Lernstand über Geräte.
 - Ideen: Abschnitt «Ideen zum Lernen».
 
 **Sprachen** (Lernen, `sprachen/`)
@@ -140,6 +172,7 @@ Lernseiten, die Sprachen-App (`sprachen/`) holt den Spanisch-Trainer aus dem Stu
   Design Sonnengelb, mit den Schriften von ViaTempo, für Suchmaschinen gesperrt.
 - Offen: Quiz A1 und Zusammenfassungen im gleichen Design, Quellen aus dem Study Hub hierher, installieren und offline.
 - Geplant: A2 und höher, später Englisch.
+- Ideen: Abschnitt «Ideen für Sprachen» (Verbkarte, Vorlesen, Quiz zu Fallen, Auswertung nach Regel).
 
 **Semesterplaner** (Lernen, `planer/`)
 - Stand: seit 16.12.2026 eigene App, vorher im Study Hub. Module der Technik FHNW suchen, Stundenplan zusammenstellen,
@@ -199,7 +232,7 @@ installieren, passt zur Familie und hat trotzdem ihren eigenen Charakter.
 | Lohnrechner | nein | offen | ja | ja |
 | Haushalt | nein | offen | ja | ja |
 | Lernlabor | nein | offen | ja | ja |
-| ET-App | ja (Türkisblau) | offen | ja | nein |
+| ET-App | ja (Türkisblau) | offen | ja | ja, offline pro Modul |
 | Sprachen | ja (Sonnengelb) | offen | ja | nein |
 | Study Hub | nein | offen | ja | ja |
 

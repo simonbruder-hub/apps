@@ -517,7 +517,9 @@ body{font-family:"Atkinson Hyperlegible"}</style><body>Aa</body>`);
   const aus = await page.evaluate(async liste => {
     await document.fonts.ready;
     mermaid.initialize({
-      startOnLoad: false, theme: 'base', securityLevel: 'strict',
+      // Fester Startwert für die Formen (sonst zufällig): gleiche Notizen geben die gleichen Daten, der Service Worker
+      // holt nur bei echten Änderungen neu
+      startOnLoad: false, theme: 'base', securityLevel: 'strict', handDrawnSeed: 1,
       fontFamily: '"Atkinson Hyperlegible", system-ui, sans-serif',
       flowchart: { useMaxWidth: false, htmlLabels: true, curve: 'basis', padding: 12 },
       themeVariables: {
@@ -556,10 +558,13 @@ const ersatz = {
 };
 const zurueck = geteilt ? '<a class="zurueck" href="../" aria-label="Alle Module" title="Alle Module"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg></a>' : '';
 // Direkt zu ViaTempo (Startseite aller Apps), wie «Alle Apps» in Kochbuch und Lohn; die Lernseite liegt unter /apps/et/app/<kürzel>/
+// In der App: installierbar (Manifest und Icons bei der Modulwahl, bau-app.mjs)
+const app = geteilt ? '<link rel="manifest" href="../manifest.webmanifest">\n<link rel="apple-touch-icon" href="../apple-touch-icon.png">\n' : '';
 const alleApps = geteilt ? '<a class="alle-apps" href="../../../" title="Alle Apps"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>Alle Apps</span></a>' : '';
 fs.writeFileSync(path.join(ziel, 'index.html'), fs.readFileSync(path.join(hier, 'seite', 'index.html'), 'utf8')
   .replace(/\{\{(\w+)\}\}/g, (_, k) => ersatz[k].replace(/"/g, '&quot;'))
-  .replace('<!--ZEICHEN-->', zeichenInline()).replace('<!--ZURUECK-->', zurueck).replace('<!--ALLEAPPS-->', alleApps));
+  .replace('<!--ZEICHEN-->', zeichenInline()).replace('<!--ZURUECK-->', zurueck).replace('<!--ALLEAPPS-->', alleApps)
+  .replace('<!--APP-->\n', app));
 
 const daten = {
   stand: alle.map(d => d.daten.stand || '').sort().at(-1),
