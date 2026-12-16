@@ -398,6 +398,8 @@ details.erklaert ol, .erkl-karte ol { margin: 0 0 8px; padding-left: 22px; }
 .fig { color: var(--ink2); margin: 0 0 12px; }
 .tteil + .tteil { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
 .tteil .stamm { margin-bottom: 16px; }
+.t-bild { max-width: 500px; margin: 4px auto 16px; color: var(--ink); --acc: var(--akzent); }
+.t-bild svg { display: block; width: 100%; height: auto; }
 .t-hilfe { margin-top: 16px; }
 .tteil .co { margin: 16px 0 0; }
 .option .warum { display: block; margin-top: 8px; color: var(--ink2); font-size: 15px; }

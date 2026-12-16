@@ -584,7 +584,7 @@ const themaVon = id => D.trainer?.themen.find(t => t.id === id);
 const fortVon = (th, st) => ((tp.fort[th] || {})[st]) || { n: 0, ok: 0, serie: 0 };
 const waehle = a => a[Math.floor(Math.random() * a.length)];
 const heuteText = () => `Heute: ${tz.heute.sauber} ohne Hilfe, ${tz.heute.tipp} mit Tipp, ${tz.heute.falsch} zum Wiederholen.`;
-const kapName = nr => { const k = D.kapitel.find(x => x.nr === nr); return `Kapitel ${nr}${k ? `: ${k.titel}` : ''}`; };
+const kapName = nr => { if (D.trainer?.kapitel?.[nr]) return D.trainer.kapitel[nr]; const k = D.kapitel.find(x => x.nr === nr); return `Kapitel ${nr}${k ? `: ${k.titel}` : ''}`; };
 const sanft = () => (bewegung ? 'smooth' : 'auto');
 
 // gen.js und KaTeX erst laden, wenn der Trainer gebraucht wird
@@ -684,7 +684,7 @@ function trainerKarten() {
   haupt.innerHTML = `<div class="wrap"><div class="trainer">
 <div class="q-kopf"><button class="knopf zweit klein" data-tzurueck>${ic('arrow-left')} Themen</button><span class="leise">${n === T.themen.length ? 'Alle Themen' : n === 1 ? '1 gewähltes Thema' : `${n} gewählte Themen`}</span></div>
 <header class="seitenkopf"><h1>Erklärkarten</h1><p>Pro Thema: worum es geht, das Rezept, ein Beispiel und die typische Falle.</p></header>
-${liste.map(t => `<section class="erkl-karte"><h2>${t.name} <small>Skript ${esc(t.skript)}</small></h2>${karteInhalt(t.id)}</section>`).join('')}
+${liste.map(t => `<section class="erkl-karte"><h2>${t.name} <small>${esc(t.skript)}</small></h2>${karteInhalt(t.id)}</section>`).join('')}
 </div></div>`;
 }
 
@@ -693,6 +693,7 @@ function teilHtml(p, i, kette) {
   let o = `<section class="tteil" id="tteil-${i}">`;
   if (kette) o += `<p class="teil">Teil ${TEIL[i]}</p>`;
   if (!kette && p.fig) o += `<p class="fig">${tx(p.fig)}</p>`;
+  if (!kette && p.svg) o += `<figure class="t-bild">${p.svg}</figure>`;
   o += `<div class="stamm"><p>${tx(p.frage)}</p></div>`;
   if (p.typ === 'rf') {
     o += `<div class="optionen">${[[true, 'Richtig'], [false, 'Falsch']].map(([v, name]) => {
@@ -741,12 +742,12 @@ function trainerAufgabe() {
     : tz.zst[tz.teil].fertig ? `<button class="knopf akzent" data-tweiter>Weiter zu Teil ${TEIL[tz.teil + 1]} ${ic('arrow-right')}</button>` : '';
   haupt.innerHTML = `<div class="wrap"><div class="trainer">
 <div class="q-kopf"><button class="knopf zweit klein" data-tzurueck>${ic('arrow-left')} Themen</button><span class="uhr">${ic('timer')}<span class="zahl" id="tuhr">${uhrText()}</span></span></div>
-<p class="t-meta"><b>${t ? t.name : ''}</b>${t ? `<span>Skript ${esc(t.skript)}</span>` : ''}<span>Stufe ${tz.stufe} ${STUFEN[tz.stufe]}</span>${q.min ? `<span>etwa ${fmt(q.min)} Min.</span>` : ''}${q.pkt ? `<span>${pktText(q.pkt)}</span>` : ''}</p>
+<p class="t-meta"><b>${t ? t.name : ''}</b>${t ? `<span>${esc(t.skript)}</span>` : ''}<span>Stufe ${tz.stufe} ${STUFEN[tz.stufe]}</span>${q.min ? `<span>etwa ${fmt(q.min)} Min.</span>` : ''}${q.pkt ? `<span>${pktText(q.pkt)}</span>` : ''}</p>
 ${tz.modus === 'fehler' ? '<p class="hinweis">Fehler wiederholen: derselbe Aufgabentyp mit neuen Zahlen.</p>' : ''}
 ${tz.ersatz ? '<p class="hinweis">Für dieses Thema gibt es keine Kette, darum kommt eine Aufgabe aus Stufe 2.</p>' : ''}
 <details class="co erklaert" id="erklaert"${tz.karteOffen ? ' open' : ''}><summary>Kurz erklärt: ${t ? t.name : ''}</summary><div class="co-inhalt">${karteInhalt(tz.thema)}</div></details>
 <div class="frage${tz.neu && bewegung ? ' rein' : ''}">
-${kette ? `<h2 class="kt">${tx(q.titel)}</h2><p class="fig">${tx(q.fig)}</p>` : ''}
+${kette ? `<h2 class="kt">${tx(q.titel)}</h2>${q.svg ? `<figure class="t-bild">${q.svg}</figure>` : ''}<p class="fig">${tx(q.fig)}</p>` : ''}
 ${tz.teile.map((p, i) => (i <= tz.teil ? teilHtml(p, i, kette) : '')).join('')}
 </div>
 ${taste ? `<div class="q-unten rechts">${taste}</div>` : ''}
@@ -777,6 +778,8 @@ function neueAufgabe() {
     return;
   }
   const T = D.trainer;
+  // Fehler zu Aufgabentypen, die es nicht mehr gibt, fallen weg
+  for (const g of Object.keys(tp.fehler)) if (!window.DRILL.GEN[g] || !themaVon(tp.fehler[g].thema)) delete tp.fehler[g];
   let gen, thema, st = tz.modus === 'fehler' ? null : tp.stufe;
   tz.ersatz = false;
   const faellig = tz.queue.findIndex(x => x.in <= 0);

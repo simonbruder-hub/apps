@@ -333,13 +333,15 @@ if (fs.existsSync(path.join(gpOrdner, 'aufgaben.py'))) {
   const gp = JSON.parse(execFileSync('python3', ['-I', '-c', py, gpOrdner], { encoding: 'utf8' }));
   const L = 'ABCD';
   const tx = s => klartext(s, true);
+  // Ziel für «Nachlesen»: das Kapitel gleicher Nummer, sonst das einzige Kapitel der Notizen (msee)
+  const kapZiel = nr => kapitel.some(k => k.nr === nr) ? nr : kapitel.length === 1 ? kapitel[0].nr : null;
   const fragen = gp.fragen.map((q, i) => {
     const kprim = q.typ === 'kprim';
     const ok = kprim ? q.aussagen?.length === 4 : q.optionen?.length === 4 && q.optionen.filter(o => o.ok).length === 1;
     if (!ok) warn(`Generalprobe ${q.id}: Optionen oder Aussagen unvollständig`);
     const liste = kprim ? q.aussagen : q.optionen;
     return {
-      nr: i + 1, typ: kprim ? 'kprim' : 'einfach', teil: `Kapitel ${q.kap}, ${q.thema}`, kap: q.kap, pkt: q.pkt, min: q.min, art: q.art,
+      nr: i + 1, typ: kprim ? 'kprim' : 'einfach', teil: `${q.fs || `Kapitel ${q.kap}`}, ${q.thema}`, kap: q.kap, pkt: q.pkt, min: q.min, art: q.art,
       stamm: [q.figtext, q.frage].filter(Boolean).map(s => `<p>${tx(s)}</p>`).join(''),
       optionen: kprim ? [] : q.optionen.map((o, j) => [L[j], tx(o.text)]),
       aussagen: kprim ? q.aussagen.map(a => tx(a.text)) : [],
@@ -347,8 +349,8 @@ if (fs.existsSync(path.join(gpOrdner, 'aufgaben.py'))) {
       tipp: tx(q.hinweis),
       erklaerung: `<ul class="warum">${liste.map((o, j) => `<li><b>${kprim ? `${j + 1}. ${o.r ? 'Richtig' : 'Falsch'}` : L[j]}</b> ${tx(o.warum)}</li>`).join('')}</ul>`
         + `<p class="weg-titel">Rechenweg</p><ol class="weg">${q.rechenweg.map(r => `<li>${tx(r)}</li>`).join('')}</ol>`
-        + (gp.abschnitte[q.abschnitt] ? `<p class="nachlesen">Nachlesen: ${kapitel.some(k => k.nr === q.kap)
-          ? `<a href="#kapitel-${q.kap}">${escH(gp.abschnitte[q.abschnitt])}</a>` : escH(gp.abschnitte[q.abschnitt])}</p>` : ''),
+        + (gp.abschnitte[q.abschnitt] ? `<p class="nachlesen">Nachlesen: ${kapZiel(q.kap)
+          ? `<a href="#kapitel-${kapZiel(q.kap)}">${escH(gp.abschnitte[q.abschnitt])}</a>` : escH(gp.abschnitte[q.abschnitt])}</p>` : ''),
       merke: kprim ? '' : tx(q.optionen.find(o => o.ok).warum),
       kurz: tx(`${q.thema}: ${q.frage}`),
     };
@@ -362,9 +364,17 @@ let trainer = null;
 if (fs.existsSync(path.join(trOrdner, 'gen.js')) && fs.existsSync(path.join(trOrdner, 'karten.js'))) {
   const T = require(path.join(trOrdner, 'karten.js'));
   const G = require(path.join(trOrdner, 'gen.js'));
+  // Aus der Vorlage des Trainers: Namen der Kapitel (KAP) und ob die Quelle «Skript» heisst (rads) oder nicht (msee)
+  const vorlagePfad = path.join(trOrdner, 'vorlage.html');
+  const vorlage = fs.existsSync(vorlagePfad) ? fs.readFileSync(vorlagePfad, 'utf8') : '';
+  const jsText = s => s.replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+  const kapNamen = Object.fromEntries([...((vorlage.match(/const KAP = \{([^}]*)\}/) || [])[1] || '')
+    .matchAll(/(\d+)\s*:\s*'([^']*)'/g)].map(m => [m[1], jsText(m[2])]));
+  const praefix = /Skript \$\{h\(t\.skript\)\}/.test(vorlage) ? 'Skript ' : '';
   for (const th of T.THEMEN) for (const g of [...th.s1, ...th.s2, ...th.s3]) if (!G.GEN[g]) warn(`Trainer: Generator ${g} fehlt (${th.id})`);
   trainer = {
-    themen: T.THEMEN.map(th => ({ id: th.id, kap: th.kap, name: klartext(th.name), text: th.name.replace(/[$\\{}_]/g, ''), skript: th.skript, s1: th.s1, s2: th.s2, s3: th.s3 })),
+    kapitel: kapNamen,
+    themen: T.THEMEN.map(th => ({ id: th.id, kap: th.kap, name: klartext(th.name), text: th.name.replace(/[$\\{}_]/g, ''), skript: praefix + th.skript, s1: th.s1, s2: th.s2, s3: th.s3 })),
     karten: Object.fromEntries(Object.entries(T.KARTEN).map(([id, k]) => [id, {
       phys: klartext(k.phys), rezept: k.rezept.map(r => klartext(r)), bsp: klartext(k.bsp), falle: klartext(k.falle),
     }])),
