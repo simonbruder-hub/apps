@@ -13,7 +13,9 @@ html { scroll-padding-top: 0; }
 .sprung:focus-visible { transform: none; }
 
 /* Kopf */
-.kopf { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-8) var(--abstand-16); min-height: 72px; }
+.kopf { display: flex; align-items: center; gap: var(--abstand-8) var(--abstand-16); min-height: 72px; }
+.kopf .haupt, .kopf .datum { margin-left: auto; }
+.kopf .thema-knopf { margin-right: calc(-1 * var(--abstand-8)); }
 .marke { display: inline-flex; align-items: center; gap: var(--abstand-12); text-decoration: none; font: 500 24px/1 var(--schrift-titel); letter-spacing: -.03em; }
 .marke .ic { width: 40px; height: 40px; }
 .haupt { display: flex; gap: var(--abstand-4); }

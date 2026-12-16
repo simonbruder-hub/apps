@@ -1,4 +1,6 @@
 import './styles/app.css';
+// Hell oder dunkel: Schalter und Einstellung für ganz ViaTempo
+import '../../gemeinsam/thema.js';
 import { render } from 'preact';
 import { App } from './App';
 

@@ -144,6 +144,12 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
   Waldgrün (Ausnahme zur Regel aus Schritt 3, Wahl von Simon). Die Stundenpläne holt der nächtliche Bau von ViaTempo
   (`planer/scripts/daten.mjs`, nie im Repo), der stündliche Lauf im Study Hub entfällt. Speicher unter
   `semesterplaner.*`, frühere Pläne gibt es keine (die Seite im Study Hub war nie online).
+- Hell und dunkel, Reihenfolge der Startseite (16.12.2026, Wahl von Simon): Ein Schalter für ganz ViaTempo
+  (`gemeinsam/thema.js`, Schlüssel `viatempo.theme`): runder Knopf oben rechts vor «Alle Apps» auf Startseite, ET-App
+  und Lohnrechner; Planer, Kochbuch und Lernlabor behalten ihren Schalter, nutzen aber dieselbe Einstellung. Taktwerk
+  behält Tag und Nacht (über das Konto abgeglichen), Sprachen bekommt den Schalter in Schritt 5. Bereiche in der
+  Reihenfolge Lernen, Bewerben, Arbeiten, Alltag (Namen bleiben), Liste und Schnellstart folgen ihr. Der Kopf am Laptop
+  zeigt ET-App (Trainer RADS) und Spanisch-Trainer, Knopf «ET-App öffnen».
 
 ## Aufgaben
 

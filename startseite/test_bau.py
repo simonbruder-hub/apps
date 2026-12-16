@@ -105,6 +105,16 @@ class Ausgabe(unittest.TestCase):
                 if a['status']:
                     self.assertTrue(STATUS[a['status']] in self.index, 'Status fehlt')
 
+    def test_apps_in_der_reihenfolge_der_bereiche(self):
+        # Liste und Schnellstart am Handy folgen den Bereichen: eine App steht beim ersten Bereich, der sie zeigt
+        erste = {}
+        for i, b in enumerate(self.d['bereiche']):
+            for z in b['zeilen']:
+                erste.setdefault(z['app'], i)
+        for liste in (self.d['apps'], [dict(id=s['app']) for s in self.d['schnell']]):
+            reihe = [erste[a['id']] for a in liste]
+            self.assertEqual(reihe, sorted(reihe))
+
     def test_schreibregeln(self):
         dateien = [p for p in self.ziel.rglob('*') if p.suffix in ('.html', '.css', '.js')]
         dateien += [p for p in HIER.iterdir() if p.suffix in ('.py', '.css', '.js', '.md', '.json', '.ts')]

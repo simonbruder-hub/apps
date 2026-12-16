@@ -23,12 +23,16 @@ python3 -m http.server 4180 --directory dist             # ansehen unter http://
 | `teile.py`, `figuren.py` | Seitenkopf, Icons, Zeichen der Apps, Zeilen; bewegte Figuren der vier Bereiche |
 | `farben.py` | liest die Farben aus `../gemeinsam/tokens.css` und rechnet die Kontraste nach WCAG |
 | `startseite.css`, `startseite.js` | Aussehen und Verhalten der Startseite (Suche, Filter, Stapel, Bildwechsel) |
-| `stil.css`, `stil.js` | Aussehen der Stilseite, Farbschema zum Umschalten |
-| `bilder/` | Bildschirmfotos der Apps, nur mit Beispieldaten |
+| `stil.css`, `stil.js` | Aussehen der Stilseite; das Farbschema schaltet `../gemeinsam/thema.js` für alle Seiten |
+| `bilder/` | Bildschirmfotos der Apps, hell und dunkel, nur mit Beispieldaten oder öffentlichen Inhalten. Handy 600 × 1298 px: Kopf mit ET-App (Trainer RADS) und Spanisch-Trainer (aufgenommen mit 360 × 779 Pixeln), im Abschnitt mit stehendem Bild Taktwerk und Lohnrechner (300 × 649); Lernlabor 1280 × 800 |
 | `test_bau.py`, `tests/e2e/` | Tests ohne und mit Browser |
 
 Gemeinsam mit allen Apps (Ordner `../gemeinsam/`): `tokens.css` (Farben, Abstände, Schrift, Bewegung),
-`bausteine.css` (Knopf, Pille, Zeile, Suche, Filter …), `icons/` (Lucide) und `logo/` (Logo und Zeichen der Apps).
+`bausteine.css` (Knopf, Pille, Zeile, Suche, Filter …), `thema.js` (hell oder dunkel für ganz ViaTempo), `icons/`
+(Lucide) und `logo/` (Logo und Zeichen der Apps).
+
+Reihenfolge: wie die Bereiche in `../apps.json` (Lernen, Bewerben, Arbeiten, Alltag, Wahl von Simon am 16.12.2026).
+Liste und Schnellstart am Handy folgen ihr, eine App steht beim ersten Bereich, der sie zeigt.
 
 ## Neue App auf der Startseite
 

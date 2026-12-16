@@ -156,3 +156,32 @@ test('Stilseite: Farbschema umschalten', async ({ page }) => {
   await expect(page.locator('html')).not.toHaveAttribute('data-theme');
   await expect.poll(hintergrund).toBe(hell);
 });
+
+test('Startseite: Schalter hell und dunkel gilt für alle Seiten von ViaTempo', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('./');
+  const html = page.locator('html');
+  const knopf = page.getByRole('button', { name: /^Farbschema/ });
+  await expect(knopf).toHaveAccessibleName('Farbschema: wie das Gerät');
+  await expect(html).not.toHaveAttribute('data-theme');
+  // Gerät, hell, dunkel, wieder Gerät
+  await knopf.click();
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  await expect(knopf).toHaveAccessibleName('Farbschema: hell');
+  await knopf.click();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await expect(knopf).toHaveAccessibleName('Farbschema: dunkel');
+  // Bilder und Farbe der Adressleiste folgen der Wahl, nicht nur dem Gerät
+  await expect(page.locator('.held source[data-dunkel]').first()).toHaveAttribute('media', 'all');
+  await expect(page.locator('meta[name=theme-color][data-thema-farbe=dark]')).toHaveAttribute('media', 'all');
+  // Die Wahl bleibt beim Neuladen und gilt auch auf der Stilseite
+  await page.reload();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await page.goto('stil/');
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('group', { name: 'Farbschema' }).getByRole('button', { name: 'Dunkel' })).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('./');
+  await page.getByRole('button', { name: /^Farbschema/ }).click();
+  await expect(html).not.toHaveAttribute('data-theme');
+  expect(await page.evaluate(() => localStorage.getItem('viatempo.theme'))).toBeNull();
+});

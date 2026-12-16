@@ -26,9 +26,11 @@ oder neu baut, hält sich an diese Seite.
   Texten und Aufgaben («wie Teil 2 am 17.12.»), sondern «wie in der Prüfung».
 - **Website:** `noindex`, keine Anfrage an fremde Server. Weg zurück oben: links der Pfeil eine Ebene zurück, rechts
   «Alle Apps» direkt zu ViaTempo (Symbol mit vier Quadraten wie in Kochbuch und Lohn, auf dem Handy nur das Symbol).
+- **Hell und dunkel:** Schalter oben rechts vor «Alle Apps» aus `gemeinsam/thema.js`, eine Einstellung für ganz
+  ViaTempo (Anleitung in `gemeinsam/README.md`).
 - **Speicher:** alle Apps teilen sich die Adresse `simonbruder-hub.github.io`, darum jeder Schlüssel im `localStorage`
   mit eigenem Vorsatz: `lernen-<kürzel>-*` (ET-App), `spanisch-trainer-v2` (Sprachen), `semesterplaner.*`
-  (Semesterplaner).
+  (Semesterplaner); gemeinsam nur `viatempo.theme` (hell oder dunkel).
 
 ## Pro App
 

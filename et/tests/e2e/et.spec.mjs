@@ -66,6 +66,23 @@ test('Von der Modulwahl ins Modul und zurück, «Alle Apps» führt zu ViaTempo'
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Modul wählen');
 });
 
+test('Hell oder dunkel: Schalter im Kopf, die Wahl gilt auch in der Modulwahl', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('demo/');
+  const html = page.locator('html');
+  const knopf = page.getByRole('button', { name: /^Farbschema/ });
+  await expect(knopf).toHaveAccessibleName('Farbschema: wie das Gerät');
+  await knopf.click();
+  await knopf.click();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await expect(knopf).toHaveAccessibleName('Farbschema: dunkel');
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe('rgb(255, 255, 255)');
+  await page.goto('./');
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: 'Farbschema: dunkel' }).click();
+  await expect(html).not.toHaveAttribute('data-theme');
+});
+
 test('Eigenes Prüfungsdatum: ändern, keine Prüfung, zurück zu den Notizen', async ({ page }) => {
   const fehler = fehlerSammeln(page);
   // in 10 Tagen, als JJJJ-MM-TT in der Zeitzone des Browsers
