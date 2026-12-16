@@ -13,6 +13,7 @@ eigenem `package.json`; Befehle immer im Ordner der App.
 | `lohn/` | Lohnrechner: Monatslohn und Stundenlohn umrechnen, nach der Excel-Vorlage «Berechnung ML auf Std.» | `lohn/README.md` |
 | `et/` | ET-App: Modulwahl und pro Modul eine Lernseite aus Simons privatem Vault (Trainer, Karten, Quiz, Generalprobe) | `et/README.md` |
 | `sprachen/` | Sprachen: holt beim Bau den Spanisch-Trainer aus dem Repo `study-hub` | `sprachen/README.md` |
+| `planer/` | Semesterplaner (Vue 3): Module der Technik FHNW, Stundenplan, Konflikte; Stundenpläne holt der Bau | `planer/README.md` |
 | `lernlabor/` | Elektrotechnik-Lernapp; vorerst stillgelegt, zieht in die ET-App um (Aufgabe 9, Schritt 6) | `lernlabor/README.md` |
 | `vorlage/` | Leere App mit Beispiel und Tests, Ausgangspunkt für neue Apps (nicht veröffentlicht) | `vorlage/README.md` |
 | `startseite/` | Startseite und Stilseite (`/apps/stil/`), mit Python aus `apps.json` erzeugt | `startseite/README.md` |
@@ -48,6 +49,7 @@ npm run db:test        # nur taktwerk, braucht PostgreSQL 16; prüft auch konten
 npm run build:single   # nur taktwerk
 VAULT=<Vault-Ordner> npm run build      # nur et; ohne VAULT nur die Modulwahl
 STUDYHUB=<study-hub-Ordner> npm run build   # nur sprachen
+npm run daten          # nur planer: Stundenpläne nach web/public/daten/ (aus der Cloud nicht erreichbar)
 node scripts/apps.mjs pruefen   # im Repo-Ordner: apps.json, Bereiche und Ordner
 python3 gemeinsam/logo/logo.py  # im Repo-Ordner: Logo und Zeichen der Apps neu erzeugen
 ```
@@ -66,6 +68,8 @@ python3 gemeinsam/logo/logo.py  # im Repo-Ordner: Logo und Zeichen der Apps neu 
   Vault und Study Hub mit dem Secret `LERNEN_TOKEN` und baut jede Nacht neu. Inhalte aus `quellen/` im Vault (Skripte
   der Dozierenden) nie kopieren.
 - `npm run build:single` in Taktwerk überschreibt `download/taktwerk.html`; nicht mitcommitten, ausser gewollt.
+- Semesterplaner: Die Stundenpläne der Hochschule (`planer/web/public/daten/`) nie ins Repo, die Tests nutzen
+  erfundene Daten. Eigene `.npmrc` mit `legacy-peer-deps=true`, sonst bricht `npm install` ab.
 - Unicode-Escapes (Backslash, u, vier Hexziffern) nicht mit dem Write-Werkzeug schreiben, es macht echte Zeichen
   daraus; solche Stellen per Skript schreiben.
 - Weitere Hinweise (Desktop-App, Kochbuch-Repo, 3D-Spiele, bekannte wacklige Tests): `docs/AUFGABEN.md`, Abschnitt

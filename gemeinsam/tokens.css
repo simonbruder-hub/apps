@@ -50,6 +50,7 @@
   --app-bewerben-d: #5C4510; --app-bewerben-m: #A57A12; --app-bewerben-l: #E9C35B;
   --app-et-d: #0A3A4C; --app-et-m: #0E6F8A; --app-et-l: #68C6E0;
   --app-sprachen-d: #4D3A00; --app-sprachen-m: #9A7200; --app-sprachen-l: #FFCD2E;
+  --app-planer-d: #173F2C; --app-planer-m: #2E7550; --app-planer-l: #7CC795;
 
   /* Schriften: Titel mit Charakter, Text gut lesbar, Mono für Werte und Code */
   --schrift-titel: "Bricolage Grotesque", system-ui, sans-serif;

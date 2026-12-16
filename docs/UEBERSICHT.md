@@ -134,6 +134,13 @@ Lernseiten, die Sprachen-App (`sprachen/`) holt den Spanisch-Trainer aus dem Stu
 - Offen: Quiz A1 und Zusammenfassungen im gleichen Design, Quellen aus dem Study Hub hierher, installieren und offline.
 - Geplant: A2 und höher, später Englisch.
 
+**Semesterplaner** (Lernen, `planer/`)
+- Stand: seit 16.12.2026 eigene App, vorher im Study Hub. Module der Technik FHNW suchen, Stundenplan zusammenstellen,
+  Konflikte sehen, teilen und exportieren (Kalender, Sicherung). Design Wald (Standard) oder Swiss, hell und dunkel,
+  offline nutzbar. Die Stundenpläne holt der nächtliche Bau, für Suchmaschinen gesperrt.
+- Offen: am Handy prüfen, sobald die ersten echten Stundenpläne online sind.
+- Ideen: Module aus dem Plan direkt in der ET-App öffnen; Prüfungsdaten der Module in den Plan.
+
 **Lernlabor** (Lernen)
 - Stand: Elektrotechnik mit 16 Aufgaben in 3 Stufen, stillgelegt.
 - Geplant: Umzug in die ET-App.

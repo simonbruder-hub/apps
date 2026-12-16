@@ -5,11 +5,12 @@
       "id": "lernen",
       "name": "Lernen",
       "icon": "book-open",
-      "titel": "Module üben, Spanisch trainieren, Schaltungen ausprobieren und konzentriert lernen.",
+      "titel": "Module üben, das Semester planen, Spanisch trainieren und Schaltungen ausprobieren.",
       "zeilen": [
         { "app": "et", "text": "Elektrotechnik an der FHNW: Trainer, Karten, Quiz und Generalprobe pro Modul." },
         { "app": "sprachen", "text": "Spanisch mit Tagesplan, Drill ohne Ende und Probeprüfung." },
-        { "app": "studyhub", "text": "Formelbuch und Semesterplaner, später eine Ablage für alte Prüfungen." },
+        { "app": "planer", "text": "Module suchen, den Stundenplan fürs Semester zusammenstellen und Konflikte sehen." },
+        { "app": "studyhub", "text": "Formelbuch zum Nachschlagen, später eine Ablage für alte Prüfungen." },
         { "app": "taktwerk", "text": "Pomodoro mit Projekten pro Fach und einer Auswertung deiner Lernzeit." },
         {
           "app": "lernlabor",
@@ -90,11 +91,19 @@
       "schnellstart": { "text": "Spanisch üben", "link": "sprachen/app/" }
     },
     {
+      "id": "planer",
+      "name": "Semesterplaner",
+      "ordner": "planer",
+      "website": true,
+      "suchwoerter": "semester stundenplan module planer fhnw technik konflikte ects kalender export",
+      "schnellstart": { "text": "Plan öffnen", "link": "planer/app/" }
+    },
+    {
       "id": "studyhub",
       "name": "Study Hub",
       "repo": "simonbruder-hub/study-hub",
       "status": "bald",
-      "suchwoerter": "formel formelbuch formelsammlung semester planer stundenplan ablage alte prüfungen"
+      "suchwoerter": "formel formelbuch formelsammlung ablage alte prüfungen"
     },
     {
       "id": "lernlabor",
