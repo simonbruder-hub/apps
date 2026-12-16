@@ -61,6 +61,56 @@ test('Von der Modulwahl ins Modul und zurück', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Modul wählen');
 });
 
+test('Eigenes Prüfungsdatum: ändern, keine Prüfung, zurück zu den Notizen', async ({ page }) => {
+  const fehler = fehlerSammeln(page);
+  // in 10 Tagen, als JJJJ-MM-TT in der Zeitzone des Browsers
+  const iso = await page.evaluate(() => {
+    const d = new Date(); d.setDate(d.getDate() + 10);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  });
+  await page.goto('demo/');
+  const pille = page.locator('#countdown');
+  await expect(pille).toHaveText(/Prüfung in \d+ Tagen/);
+  await page.getByRole('button', { name: 'Prüfungsdatum ändern' }).click();
+  const feld = page.getByLabel('Wann');
+  await expect(feld).toBeFocused();
+  await expect(feld).toHaveValue('2100-01-01');
+  await expect(page.getByText('In den Notizen steht Freitag, 01.01.2100.')).toBeVisible();
+  await pruefen(page, fehler);
+  await feld.fill(iso);
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(pille).toHaveText('Prüfung in 10 Tagen');
+  await expect(page.locator('.termin')).toContainText('eigenes Datum');
+  await expect(page.getByRole('button', { name: 'Prüfungsdatum ändern' })).toBeFocused();
+  expect(await page.evaluate(() => localStorage.getItem('lernen-demo-pruefung'))).toBe(JSON.stringify({ datum: iso }));
+
+  // Die Modulwahl rechnet mit dem eigenen Datum, auch nach «Zurück» im Browser
+  await page.getByRole('link', { name: 'Alle Module' }).click();
+  await expect(page.locator('a.zeile[href="demo/"] .tage')).toHaveText('in 10 Tagen');
+  await expect(page.locator('a.zeile[href="demo/"] .termin')).toContainText('(eigenes Datum)');
+  await expect(page.locator('#naechste-wann')).toContainText('in 10 Tagen');
+
+  // Leer speichern: keine Prüfung, kein Countdown, keine nächste Prüfung
+  await page.goBack();
+  await page.getByRole('button', { name: 'Prüfungsdatum ändern' }).click();
+  await page.getByLabel('Wann').fill('');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(pille).toBeHidden();
+  await expect(page.locator('.termin')).toContainText('keine Prüfung');
+  await page.goto('./');
+  await expect(page.locator('a.zeile[href="demo/"] .termin')).toBeHidden();
+  await expect(page.locator('#naechste')).toBeHidden();
+
+  // Zurück zum Datum aus den Notizen
+  await page.goto('demo/');
+  await page.getByRole('button', { name: 'Prüfungsdatum eintragen' }).click();
+  await page.getByRole('button', { name: 'Datum aus den Notizen nehmen' }).click();
+  await expect(pille).toHaveText(/Prüfung in \d+ Tagen/);
+  await expect(page.locator('.termin')).not.toContainText('eigenes Datum');
+  expect(await page.evaluate(() => localStorage.getItem('lernen-demo-pruefung'))).toBeNull();
+  expect(fehler).toEqual([]);
+});
+
 test('Karten: aufdecken, bewerten, Stand bleibt nach dem Neuladen', async ({ page }) => {
   await page.goto('demo/#karten');
   await page.locator('[data-aufdecken]').click();

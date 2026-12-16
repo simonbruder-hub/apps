@@ -26,16 +26,51 @@ const S = {
   schluessel: k => `lernen-${D ? D.modul.kuerzel : 'modul'}-${k}`,
   lesen(k, std) { try { const v = localStorage.getItem(this.schluessel(k)); return v ? JSON.parse(v) : std; } catch { return std; } },
   schreiben(k, v) { try { localStorage.setItem(this.schluessel(k), JSON.stringify(v)); } catch { /* ohne Speicher geht es auch */ } },
+  entfernen(k) { try { localStorage.removeItem(this.schluessel(k)); } catch { /* ohne Speicher geht es auch */ } },
 };
 
 // ---------- Hilfen ----------
 
 const heute = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
 const tagAus = s => { const [j, m, t] = s.split('-').map(Number); return new Date(j, m - 1, t); };
+// Prüfungsdatum: aus den Notizen, oder ein eigenes in diesem Browser (andere Klasse, verschobene Prüfung).
+// Gespeichert unter lernen-<kuerzel>-pruefung als { datum: 'JJJJ-MM-TT' }, leer heisst «keine Prüfung».
+// Die Modulwahl (start.js) liest denselben Schlüssel.
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+let terminForm = false;
+function termin() {
+  const e = S.lesen('pruefung', null);
+  if (e && typeof e.datum === 'string' && (e.datum === '' || ISO.test(e.datum))) return { datum: e.datum, eigen: true };
+  return { datum: D.pruefung.datum || '', eigen: false };
+}
+const datumLang = iso => tagAus(iso).toLocaleDateString('de-CH', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
+function wannText(t = termin()) {
+  if (t.eigen) return t.datum ? datumLang(t.datum) : '';
+  return D.pruefung.wann || '';
+}
 function countdown() {
-  if (!D.pruefung.datum) return '';
-  const n = Math.round((tagAus(D.pruefung.datum) - heute()) / 864e5);
+  const { datum } = termin();
+  if (!datum) return '';
+  const n = Math.round((tagAus(datum) - heute()) / 864e5);
   return n < 0 ? 'Prüfung vorbei' : n === 0 ? 'Prüfung heute' : n === 1 ? 'Prüfung morgen' : `Prüfung in ${n} Tagen`;
+}
+function zeigeCountdown() {
+  const c = document.getElementById('countdown');
+  if (c) { c.textContent = countdown(); c.hidden = !c.textContent; }
+}
+function terminZeile(t) {
+  const notizen = D.pruefung.wann ? D.pruefung.wann.replace(/\s*\(KW \d+\)/, '') : '';
+  if (terminForm) {
+    return `<div class="termin offen"><dt><label for="eigen-datum">Wann</label></dt><dd>
+      <form class="termin-form" data-form="termin">
+        <input type="date" id="eigen-datum" name="datum" value="${esc(t.datum)}" aria-describedby="termin-hilfe">
+        <div class="knopfreihe"><button class="knopf klein" type="submit">Speichern</button><button class="knopf klein zweit" type="button" data-termin="abbrechen">Abbrechen</button></div>
+        <p class="leise" id="termin-hilfe">Gilt nur in diesem Browser. Leer speichern, wenn du keine Prüfung hast.${notizen ? ` In den Notizen steht ${esc(notizen)}.` : ''}</p>
+        ${t.eigen ? `<button class="textknopf" type="button" data-termin="zuruecksetzen">${notizen ? 'Datum aus den Notizen nehmen' : 'Eigenes Datum löschen'}</button>` : ''}
+      </form></dd></div>`;
+  }
+  const text = t.eigen ? (t.datum ? datumLang(t.datum) : 'keine Prüfung') : (D.pruefung.wann || 'noch offen');
+  return `<div class="termin"><dt>Wann</dt><dd><span>${esc(text)}</span>${t.eigen ? '<span class="pille">eigenes Datum</span>' : ''}<button class="textknopf" type="button" data-termin="aendern" aria-label="Prüfungsdatum ${t.datum ? 'ändern' : 'eintragen'}">${t.datum ? 'Ändern' : 'Eintragen'}</button></dd></div>`;
 }
 const datumKurz = ms => new Date(ms).toLocaleDateString('de-CH', { day: 'numeric', month: 'numeric' });
 const mischen = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -163,8 +198,8 @@ function start() {
   const zeile = (href, icon, name, neben, extra = '') => `<li><a class="zeile" href="${href}"${extra}><span class="rund">${ic(icon)}</span><span class="text"><span class="name">${esc(name)}</span><span class="neben">${esc(neben)}</span></span><span class="pfeil">${ic('chevron-right')}</span></a></li>`;
   // Im Kopf nur kurze Angaben, alles Weitere in der Liste «Die Prüfung»
   const kurz = p.zeilen.filter(z => ['Dauer', 'Form', 'Hilfsmittel'].includes(z[0])).map(z => z[1]);
-  const fakten = [p.wann.replace(/\s*\(.*\)/, ''), ...(kurz.every(z => z.length <= 32) ? kurz : [])].filter(Boolean);
-  const zeilen = [p.wann && ['Wann', p.wann], ...p.zeilen].filter(Boolean);
+  const t = termin();
+  const fakten = [wannText(t).replace(/\s*\(.*\)/, ''), ...(kurz.every(z => z.length <= 32) ? kurz : [])].filter(Boolean);
   const fallen = D.kapitel.reduce((s, x) => s + zahlLi(x.fallen), 0);
   const tests = D.kapitel.reduce((s, x) => s + zahlLi(x.schnelltests), 0);
   const laeuft = qlauf && !qlauf.ende && quizVon(qlauf.id);
@@ -208,7 +243,7 @@ function start() {
   </ul></div>
   <div><h2>Kapitel</h2><ul class="liste">
     ${D.kapitel.map(x => `<li><a class="zeile" href="#kapitel-${x.nr}"><span class="rund nr">${x.nr}</span><span class="text"><span class="name">${esc(x.titel)}</span><span class="neben">${esc([x.stand, `${x.abschnitte.length} Abschnitte`].filter(Boolean).join(' · '))}</span></span><span class="pfeil">${ic('chevron-right')}</span></a></li>`).join('')}
-  </ul>${zeilen.length ? `<h2 class="danach">Die Prüfung</h2><dl class="fakten">${zeilen.map(z => `<div><dt>${esc(z[0])}</dt><dd>${esc(z[1])}</dd></div>`).join('')}</dl>` : ''}</div>
+  </ul><h2 class="danach" id="die-pruefung">Die Prüfung</h2><dl class="fakten">${terminZeile(t)}${p.zeilen.map(z => `<div><dt>${esc(z[0])}</dt><dd>${esc(z[1])}</dd></div>`).join('')}</dl></div>
 </div></section>`;
 }
 
@@ -921,6 +956,7 @@ ${k.abschnitte.length > 1 ? `<nav class="abschnitte" aria-label="Abschnitte"><di
 const TABS = ['start', 'trainer', 'karten', 'quiz', 'fallen'];
 function route() {
   const h = location.hash.slice(1) || 'start';
+  terminForm = false;
   const m = h.match(/^kapitel-(\d+)$/);
   stopUhr();
   stopTUhr();
@@ -950,6 +986,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (t.id === 'karte') { aufdecken(); return; }
+  if (d.termin) { terminKlick(d.termin); return; }
   if (T_TASTEN.some(k => k in d)) {
     try { trainerKlick(d); } catch (err) { console.error(err); haupt.innerHTML = `<div class="wrap laden">Der Trainer hat einen Fehler: ${esc(err.message)}</div>`; }
     return;
@@ -1005,6 +1042,28 @@ document.addEventListener('click', e => {
   }
 });
 
+// Eigenes Prüfungsdatum: öffnen, speichern, abbrechen, zurück zum Datum der Notizen
+function terminNeu(fokus) {
+  start();
+  zeigeCountdown();
+  document.querySelector(fokus)?.focus({ preventScroll: true });
+}
+function terminKlick(was) {
+  if (was === 'aendern') { terminForm = true; terminNeu('#eigen-datum'); return; }
+  if (was === 'zuruecksetzen') S.entfernen('pruefung');
+  terminForm = false;
+  terminNeu('[data-termin="aendern"]');
+}
+document.addEventListener('submit', e => {
+  if (!e.target.matches('[data-form="termin"]')) return;
+  e.preventDefault();
+  const v = e.target.elements.datum.value;
+  if (v && !ISO.test(v)) return;
+  S.schreiben('pruefung', { datum: v });
+  terminForm = false;
+  terminNeu('[data-termin="aendern"]');
+});
+
 document.addEventListener('toggle', e => { if (e.target.id === 'erklaert' && tz) tz.karteOffen = e.target.open; }, true);
 
 document.addEventListener('keydown', e => {
@@ -1045,8 +1104,7 @@ function laden(warm) {
     tz = warm.tz ?? sitzungLeer();
     if (!D.trainer || (tz.item && !themaVon(tz.thema))) tz = sitzungLeer();
     for (const a of document.querySelectorAll('[data-tab="trainer"]')) a.hidden = !D.trainer;
-    const c = document.getElementById('countdown');
-    if (c) { c.textContent = countdown(); c.hidden = !c.textContent; }
+    zeigeCountdown();
     addEventListener('hashchange', route);
     route();
   };

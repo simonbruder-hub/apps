@@ -68,7 +68,7 @@ test('Inhalte aus den Notizen: Karten, Quiz mit Schlüssel, Kapitel, Fallen, Gen
 
 test('Modulwahl: Gruppen mit Modulen, Termin, bald und Login', () => {
   const h = lies(voll.aus, 'index.html');
-  assert.match(h, /href="demo\/"[^>]*data-datum="2100-01-01"/);
+  assert.match(h, /href="demo\/"[^>]*data-kuerzel="demo"[^>]*data-datum="2100-01-01"/);
   assert.match(h, />Elektrotechnik und Elektronik</);
   assert.match(h, />Mathematik</);
   assert.doesNotMatch(h, />Physik</, 'Gruppe ohne Modul erscheint nicht');

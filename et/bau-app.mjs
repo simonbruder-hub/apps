@@ -80,9 +80,10 @@ function zeile(m) {
     m.trainer ? `Trainer mit ${m.trainer} Themen` : '', m.karten ? mehr(m.karten, 'Karte', 'Karten') : '',
     m.quiz ? mehr(m.quiz, 'Quiz', 'Quiz') : '', m.generalprobe ? 'Generalprobe' : '',
   ].filter(Boolean).join(' · ') || mehr(m.kapitel, 'Kapitel', 'Kapitel');
-  const daten = p.datum
-    ? ` data-modul="${escH(kuerzel)}" data-pruefung="${escH(p.titel || 'Prüfung')}" data-datum="${escH(p.datum)}" data-wann="${escH(wann)}"` : '';
-  const termin = p.datum ? `<span class="neben">${escH(p.titel || 'Prüfung')} · ${escH(wann)} · <span class="tage"></span></span>` : '';
+  // start.js setzt Tage und Datum ein, auch ein eigenes Datum aus diesem Browser (lernen-<kuerzel>-pruefung)
+  const daten = ` data-kuerzel="${escH(m.kuerzel)}" data-modul="${escH(kuerzel)}" data-pruefung="${escH(p.titel || 'Prüfung')}"`
+    + ` data-datum="${escH(p.datum || '')}" data-wann="${escH(p.datum ? wann : '')}"`;
+  const termin = `<span class="neben termin"${p.datum ? '' : ' hidden'}>${escH(p.titel || 'Prüfung')} · <span class="wann">${escH(p.datum ? wann : '')}</span> · <span class="tage"></span></span>`;
   return `<li><a class="zeile" href="${escH(m.kuerzel)}/"${daten}>${rund}<span class="text"><span class="name">${escH(m.name)}</span>`
     + `${termin}<span class="neben">${escH(inhalt)}</span></span>`
     + '<span class="pfeil"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></a></li>';

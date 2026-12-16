@@ -20,6 +20,10 @@ oder neu baut, hält sich an diese Seite.
 - **Kontrast:** Text 4.5:1, Ränder von Eingabefeldern und Chips 3:1, hell und dunkel. axe prüft jede Lernseite in der CI.
 - **Lernen:** sofortige Rückmeldung mit Erklärung, Fehler kommen wieder (nach drei Aufgaben, dann nach 1, 3 und 7 Tagen),
   Prüfung auf Zeit mit Auswertung erst am Schluss, Stand nur im Browser.
+- **Für alle, nicht nur für Simon:** Termine aus den Notizen sind nur Vorgaben. Andere Klassen schreiben an anderen
+  Tagen, und Prüfungen werden verschoben: jede Person kann ihr Prüfungsdatum im Browser ändern, leer heisst «keine
+  Prüfung» (ET-App: im Modul unter «Die Prüfung», Schlüssel `lernen-<kürzel>-pruefung`). Keine festen Daten in
+  Texten und Aufgaben («wie Teil 2 am 17.12.»), sondern «wie in der Prüfung».
 - **Website:** `noindex`, keine Anfrage an fremde Server, Weg zurück zu ViaTempo oben.
 - **Speicher:** alle Apps teilen sich die Adresse `simonbruder-hub.github.io`, darum jeder Schlüssel im `localStorage`
   mit eigenem Vorsatz: `lernen-<kürzel>-*` (ET-App), `spanisch-trainer-v2` (Sprachen).
