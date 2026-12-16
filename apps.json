@@ -20,6 +20,16 @@
       ]
     },
     {
+      "id": "bewerben",
+      "name": "Bewerben",
+      "icon": "send",
+      "titel": "Lebenslauf und Bewerbung gestalten, Stellen im Blick behalten und die Lohnvorstellung prüfen.",
+      "zeilen": [
+        { "app": "bewerben", "text": "Lebenslauf, Brief oder ganzes Dossier: im Formular ausfüllen oder die LaTeX-Vorlage herunterladen, dazu Stellen und Fristen im Blick." },
+        { "app": "lohnrechner", "text": "Lohnvorstellung prüfen: was vom Bruttolohn netto bleibt." }
+      ]
+    },
+    {
       "id": "arbeiten",
       "name": "Arbeiten",
       "icon": "briefcase",
@@ -31,16 +41,6 @@
           "neben": [{ "text": "Mehr erfahren", "link": "taktwerk/" }]
         },
         { "app": "lohnrechner", "text": "Monatslohn und Stundenlohn umrechnen, brutto und netto." }
-      ]
-    },
-    {
-      "id": "bewerben",
-      "name": "Bewerben",
-      "icon": "send",
-      "titel": "Bewerbungen im Blick behalten und die Lohnvorstellung prüfen.",
-      "zeilen": [
-        { "app": "bewerben", "text": "Stellen, Fristen und Nachfassen im Blick, dazu Vorlagen für den Lebenslauf in Overleaf." },
-        { "app": "lohnrechner", "text": "Lohnvorstellung prüfen: was vom Bruttolohn netto bleibt." }
       ]
     },
     {
@@ -125,7 +125,7 @@
       "id": "bewerben",
       "name": "Bewerbungen",
       "status": "geplant",
-      "suchwoerter": "bewerbung lebenslauf vorlage overleaf stelle frist"
+      "suchwoerter": "bewerbung lebenslauf brief dossier vorlage latex overleaf stelle frist"
     },
     {
       "id": "haushalt",

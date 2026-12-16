@@ -56,7 +56,11 @@ function countdown() {
 }
 function zeigeCountdown() {
   const c = document.getElementById('countdown');
-  if (c) { c.textContent = countdown(); c.hidden = !c.textContent; }
+  if (!c) return;
+  const t = countdown();
+  // Auf schmalen Handys steht nur «heute» oder «in 3 Tagen»; «Prüfung» bleibt für Screenreader im Text
+  c.innerHTML = t.replace(/^Prüfung /, '<span class="wort">Prüfung </span>');
+  c.hidden = !t;
 }
 function terminZeile(t) {
   const notizen = D.pruefung.wann ? D.pruefung.wann.replace(/\s*\(KW \d+\)/, '') : '';

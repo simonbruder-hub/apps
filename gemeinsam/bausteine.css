@@ -28,6 +28,17 @@ button, input { font: inherit; color: inherit; }
 /* Strichsymbole (Lucide: 24 mal 24, Linie 2, Farbe der Schrift); die Grösse setzt der Baustein */
 .icon { flex: none; width: 20px; height: 20px; }
 
+/* Schalter hell und dunkel (gemeinsam/thema.js): ein runder Knopf, das Symbol zeigt die Wahl */
+.thema-knopf { display: inline-grid; place-items: center; flex: none; width: var(--ziel); height: var(--ziel); padding: 0; border: 0;
+  border-radius: var(--radius-rund); background: transparent; color: var(--ink2); cursor: pointer;
+  transition: background-color var(--dauer-kurz), color var(--dauer-kurz), transform var(--dauer-kurz) var(--kurve-feder); }
+.thema-knopf:hover { background: var(--zone); color: var(--ink); }
+.thema-knopf:active { transform: scale(.94); }
+.thema-knopf .icon { grid-area: 1 / 1; }
+.thema-knopf .t-light, .thema-knopf .t-dark,
+:root[data-theme] .thema-knopf .t-auto { display: none; }
+:root[data-theme=light] .thema-knopf .t-light, :root[data-theme=dark] .thema-knopf .t-dark { display: block; }
+
 /* Knopf: Hauptknopf dunkel, Zweitknopf mit Rand. Pro Ansicht nur ein Hauptknopf. */
 .knopf { display: inline-flex; align-items: center; justify-content: center; gap: var(--abstand-8); min-height: var(--ziel-gross);
   padding: 0 var(--abstand-24); border: 0; border-radius: var(--radius-rund); background: var(--btn); color: var(--btn-ink);

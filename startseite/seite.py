@@ -6,12 +6,15 @@ Bild stehen bleibt und mit jedem Schritt wechselt, und der dunkle Abschluss mit 
 Apps, Bereiche und Kurztexte kommen aus apps.json (daten.py); hier stehen nur die Texte der Seite.
 """
 from figuren import FIGUREN
-from teile import LEER_SVG, esc, ic, icon, kopf, logo, pille, sprite, stil, zeile
+from teile import LEER_SVG, esc, ic, icon, kopf, logo, pille, sprite, stil, thema_knopf, zeile
 
 TITEL = 'ViaTempo: Werkzeuge für Studium, Arbeit und Alltag'
 HELD = ('Werkzeuge für Studium, Arbeit und Alltag.',
         'Kleine Apps, die ich für mich gebaut habe und gerne teile. Kostenlos und ohne Werbung, '
         'die meisten laufen auch offline.')
+# Bilder im Kopf: Lernen kommt zuerst, wie bei den Bereichen
+HELD_BILDER = ('ET-App auf dem Handy: Trainer für RADS mit kurzer Erklärung und Rezept zu den Nullstellen',
+               'Spanisch-Trainer auf dem Handy: Plan für heute mit der ersten Leseaufgabe')
 QUELLE = 'https://github.com/simonbruder-hub/apps'
 
 # Der Abschnitt mit dem stehenden Bild: drei Schritte, je ein Bild aus bilder/ und drei Werte als Glas
@@ -41,7 +44,7 @@ def bild(name, art, alt, faul=True):
     """Bildschirmfoto in zwei Fassungen: das Gerät lädt nur die passende (hell oder dunkel)."""
     b, h = GROESSE[art]
     laden = ' loading="lazy"' if faul else ' fetchpriority="high"'
-    return (f'<picture><source srcset="bilder/{name}-dunkel.webp" media="(prefers-color-scheme: dark)">'
+    return (f'<picture><source srcset="bilder/{name}-dunkel.webp" media="(prefers-color-scheme: dark)" data-dunkel>'
             f'<img src="bilder/{name}.webp" width="{b}" height="{h}"{laden} alt="{esc(alt)}"></picture>')
 
 
@@ -50,17 +53,17 @@ def marke(href='#start'):
 
 
 def held(d):
-    takt = d['alle']['taktwerk']
+    et = d['alle']['et']
     return f'''<section class="held nur-gross" aria-labelledby="h-held">
 <div class="wrap held-raster">
 <div>
 <h1 id="h-held">{HELD[0]}</h1>
 <p class="lead">{HELD[1]}</p>
-<div class="aktionen"><a class="knopf" href="#bereiche">Apps ansehen</a><a class="knopf zweit" href="{takt["ordner"]}/app/">Taktwerk öffnen</a></div>
+<div class="aktionen"><a class="knopf" href="#bereiche">Apps ansehen</a><a class="knopf zweit" href="{et["ordner"]}/app/">ET-App öffnen</a></div>
 </div>
 <div class="bilder">
-<div class="telefon t1">{bild('taktwerk', 'telefon', SCHRITTE[0]['alt'], faul=False)}</div>
-<div class="telefon t2">{bild('lohnrechner', 'telefon', SCHRITTE[1]['alt'], faul=False)}</div>
+<div class="telefon t1">{bild('et', 'telefon', HELD_BILDER[0], faul=False)}</div>
+<div class="telefon t2">{bild('sprachen', 'telefon', HELD_BILDER[1], faul=False)}</div>
 </div>
 </div>
 </section>'''
@@ -157,7 +160,7 @@ def schluss(d):
     return f'''<section class="schluss" aria-labelledby="h-neu">
 <div class="wrap schluss-raster">
 <h2 id="h-neu">Neue Apps kommen dazu.</h2>
-<p>Als Nächstes der Study Hub mit Formelbuch und Semesterplaner, danach ein Tracker für Bewerbungen. Alles bleibt kostenlos und ohne Werbung.</p>
+<p>Als Nächstes mehr Module in der ET-App und Spanisch ab A2, danach eine App für Lebenslauf und Bewerbung. Alles bleibt kostenlos und ohne Werbung.</p>
 </div>
 <footer class="wrap fuss"><nav aria-label="Weitere Links">{links}</nav><p>Gebaut von Simon, 2026</p></footer>
 <div class="riesig" aria-hidden="true">ViaTempo</div>
@@ -176,7 +179,7 @@ def seite(d):
     return kopf(TITEL, beschreibung(d), '', ['startseite.css']) + f'''<body>
 <a class="sprung" href="#inhalt">Zum Inhalt</a>
 {sprite(ids)}
-<header class="wrap kopf" id="start">{marke()}<nav class="haupt" aria-label="Bereiche">{nav}</nav><p class="datum zahl" id="datum"></p></header>
+<header class="wrap kopf" id="start">{marke()}<nav class="haupt" aria-label="Bereiche">{nav}</nav><p class="datum zahl" id="datum"></p>{thema_knopf()}</header>
 <main id="inhalt">
 {held(d)}
 {startplatz(d)}

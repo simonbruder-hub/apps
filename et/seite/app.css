@@ -436,19 +436,37 @@ ol.weg li { margin-bottom: 6px; }
 .alle-apps { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; min-width: 44px; min-height: 44px; margin-left: auto;
   padding: 0 16px 0 12px; border-radius: 999px; color: var(--ink2); text-decoration: none; white-space: nowrap; }
 .alle-apps:hover { background: var(--zone); color: var(--ink); }
-.kopf .pille:not([hidden]) ~ .alle-apps { margin-left: 0; }
+/* Hell oder dunkel (thema.js, gilt für ganz ViaTempo): runder Knopf vor «Alle Apps», das Symbol zeigt die Wahl */
+.thema-knopf { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-left: auto; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--ink2); cursor: pointer; transition: background-color 150ms, transform 150ms var(--feder); }
+.thema-knopf:hover { background: var(--zone); color: var(--ink); }
+.thema-knopf:active { transform: scale(.94); }
+.thema-knopf svg.icon { grid-area: 1 / 1; }
+.thema-knopf .t-light, .thema-knopf .t-dark, :root[data-theme] .thema-knopf .t-auto { display: none; }
+:root[data-theme=light] .thema-knopf .t-light, :root[data-theme=dark] .thema-knopf .t-dark { display: block; }
+.kopf .pille:not([hidden]) ~ .thema-knopf, .thema-knopf ~ .alle-apps { margin-left: 0; }
+.kopf .thema-knopf + .alle-apps { margin-left: -8px; }
 @media (max-width: 599px), (min-width: 900px) and (max-width: 1023px) {
   .kopf .tabs ~ .alle-apps { padding: 0; }
   .kopf .tabs ~ .alle-apps span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 @media (max-width: 599px) { .kopf .tabs ~ .alle-apps { margin-right: -12px; } }
 @media (min-width: 900px) {
-  .kopf .tabs ~ .alle-apps { position: relative; margin-left: 0; }
-  .kopf .tabs ~ .alle-apps::before { content: ""; position: absolute; left: -9px; top: 12px; bottom: 12px; width: 1px; background: var(--line); }
+  .kopf .tabs ~ .thema-knopf { position: relative; margin-left: 0; }
+  .kopf .tabs ~ .thema-knopf::before { content: ""; position: absolute; left: -9px; top: 12px; bottom: 12px; width: 1px; background: var(--line); }
 }
 @media (max-width: 419px) {
   .kopf .wrap { gap: 8px; }
   .zurueck ~ .marke svg { display: none; }
+  .kopf .thema-knopf + .alle-apps { margin-left: 0; }
+}
+/* Schmale Handys: in der Pille nur «heute» oder «in 3 Tagen», ganz schmal ohne Pille (der Start zeigt die Prüfung) */
+@media (max-width: 479px) {
+  .kopf .pille .wort { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (max-width: 359px) {
+  .kopf .pille { display: none; }
+  .kopf .wrap .pille ~ .thema-knopf { margin-left: auto; }
 }
 
 /* Modulwahl */

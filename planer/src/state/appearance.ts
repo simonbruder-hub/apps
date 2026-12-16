@@ -9,7 +9,8 @@ import { DEFAULT_DESIGN, DESIGNS, isDesignId, type DesignId } from "../styles/de
 export type Scheme = "auto" | "light" | "dark";
 
 const DESIGN_KEY = "semesterplaner.design";
-const SCHEME_KEY = "semesterplaner.scheme";
+// Hell oder dunkel gilt für ganz ViaTempo (gemeinsam/thema.js): gleicher Schlüssel, «light» oder «dark», sonst Gerät
+const SCHEME_KEY = "viatempo.theme";
 
 const media = typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 

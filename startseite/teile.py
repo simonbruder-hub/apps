@@ -47,9 +47,10 @@ def kopf(titel, beschreibung, basis, css):
 <meta property="og:title" content="{esc(titel)}">
 <meta property="og:description" content="{esc(beschreibung)}">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#FBFAF7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0F1411" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FBFAF7" media="(prefers-color-scheme: light)" data-thema-farbe="light">
+<meta name="theme-color" content="#0F1411" media="(prefers-color-scheme: dark)" data-thema-farbe="dark">
 <link rel="icon" type="image/svg+xml" href="{basis}gemeinsam/logo/viatempo.svg">
+<script src="{basis}gemeinsam/thema.js"></script>
 {links}
 </head>
 '''
@@ -81,6 +82,12 @@ def sprite(ids):
     """Alle Zeichen einmal als <symbol>; ic() verwendet sie mit <use>."""
     s = ''.join(f'<symbol id="s-{k}" viewBox="0 0 120 120">{stil(logo.ZEICHEN[k](VAR))}</symbol>' for k in ids)
     return f'<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">{s}</svg>'
+
+
+def thema_knopf():
+    """Schalter hell und dunkel (gemeinsam/thema.js): ein Knopf, das Symbol zeigt die Wahl (Gerät, hell, dunkel)."""
+    symbole = ''.join(icon(i, f'icon t-{k}') for k, i in (('auto', 'monitor'), ('light', 'sun'), ('dark', 'moon')))
+    return f'<button type="button" class="thema-knopf" data-thema-schalter aria-label="Farbschema">{symbole}</button>'
 
 
 def ic(k, cls='ic'):

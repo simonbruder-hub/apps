@@ -37,7 +37,7 @@ def bauen(ziel=ZIEL):
     shutil.copytree(HIER / 'bilder', ziel / 'bilder')
     g = ziel / 'gemeinsam'
     (g / 'logo').mkdir(parents=True)
-    for datei in ('tokens.css', 'bausteine.css'):
+    for datei in ('tokens.css', 'bausteine.css', 'thema.js'):
         shutil.copy(GEMEINSAM / datei, g)
     shutil.copytree(GEMEINSAM / 'schriften', g / 'schriften')
     shutil.copy(GEMEINSAM / 'logo' / 'viatempo.svg', g / 'logo')

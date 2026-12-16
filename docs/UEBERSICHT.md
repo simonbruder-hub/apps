@@ -89,7 +89,10 @@ Lernseiten, die Sprachen-App (`sprachen/`) holt den Spanisch-Trainer aus dem Stu
 ### Live auf der Website
 
 **Startseite und Designsystem** (`startseite/`, `gemeinsam/`)
-- Stand: live seit 15.12.2026, Stilseite unter `/apps/stil/`, Tests für Kontrast und Barrierefreiheit.
+- Stand: live seit 15.12.2026, Stilseite unter `/apps/stil/`, Tests für Kontrast und Barrierefreiheit. Seit 16.12.2026
+  Bereiche in der Reihenfolge Lernen, Bewerben, Arbeiten, Alltag, Kopf mit ET-App und Spanisch-Trainer, Schalter hell
+  und dunkel für ganz ViaTempo (Startseite, ET-App, Lohnrechner, Planer, Kochbuch, Lernlabor; Sprachen in Schritt 5,
+  Taktwerk behält Tag und Nacht).
 - Offen: Infoseite pro App; Datenschutz, Impressum, Lizenz.
 - Ideen: Knopf «Installieren» pro App; zuletzt benutzte Apps zuerst.
 

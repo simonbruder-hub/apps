@@ -33,9 +33,12 @@ def lade(pfad=ROOT / 'apps.json'):
                 mitglied[a['id']].append(b['id'])
         bereiche.append(dict(id=b['id'], name=b['name'], kurz=b.get('kurz', b['name']), titel=b['titel'],
                              icon=b['icon'], zeilen=zeilen))
+    # Liste und Schnellstart folgen den Bereichen: eine App steht dort, wo sie zum ersten Mal vorkommt
+    reihe = list(mitglied)
+    sortiert = sorted((a for a in liste['apps'] if a['id'] in mitglied), key=lambda a: reihe.index(a['id']))
     gezeigt = [dict(id=a['id'], name=a['name'], link=link(a), status=a.get('status'), bereiche=mitglied[a['id']],
                     suchwoerter=a.get('suchwoerter', ''))
-               for a in liste['apps'] if a['id'] in mitglied]
+               for a in sortiert]
     schnell = [dict(app=a['id'], text=a['schnellstart']['text'], link=a['schnellstart']['link'])
-               for a in liste['apps'] if a.get('schnellstart') and link(a) and a['id'] in mitglied]
+               for a in sortiert if a.get('schnellstart') and link(a)]
     return dict(bereiche=bereiche, apps=gezeigt, schnell=schnell, alle=apps)

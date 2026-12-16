@@ -12,14 +12,15 @@
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <script>
-  // Design und Hell/Dunkel vor dem ersten Paint setzen (kein Aufblitzen), gleiche Schlüssel wie src/state/appearance.ts
+  // Design und Hell/Dunkel vor dem ersten Paint setzen (kein Aufblitzen), gleiche Schlüssel wie src/state/appearance.ts;
+  // hell oder dunkel gilt für ganz ViaTempo
   (function () {
     var root = document.documentElement;
     var design = "wald";
     var scheme = "auto";
     try {
       design = localStorage.getItem("semesterplaner.design") || design;
-      scheme = localStorage.getItem("semesterplaner.scheme") || scheme;
+      scheme = localStorage.getItem("viatempo.theme") || scheme;
     } catch (e) {}
     if (scheme !== "light" && scheme !== "dark") {
       scheme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";

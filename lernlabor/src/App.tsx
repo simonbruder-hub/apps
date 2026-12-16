@@ -8,7 +8,8 @@ import { Home } from './views/Home';
 import { Theory } from './views/Theory';
 
 type Theme = 'auto' | 'light' | 'dark';
-const THEME_KEY = 'lernlabor.theme';
+// Hell oder dunkel gilt für ganz ViaTempo (gemeinsam/thema.js): gleicher Schlüssel, «light» oder «dark», sonst Gerät
+const THEME_KEY = 'viatempo.theme';
 
 function readTheme(): Theme {
   try { const t = localStorage.getItem(THEME_KEY); return t === 'light' || t === 'dark' ? t : 'auto'; } catch { return 'auto'; }

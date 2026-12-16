@@ -39,6 +39,8 @@ export function gemeinsamKopieren(ziel) {
     fs.copyFileSync(path.join(katexOrdner, 'fonts', f), path.join(ziel, 'katex', 'fonts', f));
   }
   fs.copyFileSync(path.join(wurzel, 'gemeinsam', 'logo', 'app-et.svg'), path.join(ziel, 'zeichen.svg'));
+  // Hell oder dunkel: eine Einstellung für alle Seiten von ViaTempo
+  fs.copyFileSync(path.join(wurzel, 'gemeinsam', 'thema.js'), path.join(ziel, 'thema.js'));
 }
 
 /** Zeichen der ET-App mit Farben aus CSS (--d, --m, --l, --gap), damit es hell und dunkel passt */
