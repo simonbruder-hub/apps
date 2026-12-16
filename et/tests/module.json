@@ -1,0 +1,13 @@
+{
+  "hinweis": "Katalog für die Tests: das erfundene Modul demo und ein Modul ohne Notizen.",
+  "gruppen": [
+    { "id": "elektro", "name": "Elektrotechnik und Elektronik" },
+    { "id": "mathematik", "name": "Mathematik" },
+    { "id": "physik", "name": "Physik" }
+  ],
+  "module": [
+    { "kuerzel": "demo", "name": "Gleichstrom (erfunden)", "gruppe": "elektro", "zugang": "offen" },
+    { "kuerzel": "leer", "name": "Modul ohne Notizen", "gruppe": "mathematik", "zugang": "offen" },
+    { "kuerzel": "intern", "name": "Modul nur mit Login", "gruppe": "mathematik", "zugang": "fhnw" }
+  ]
+}

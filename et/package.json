@@ -1,0 +1,22 @@
+{
+  "name": "et",
+  "private": true,
+  "type": "module",
+  "description": "ET-App: Modulwahl und Lernseiten aus Simons Notizen (Karten, Quiz, Trainer, Generalprobe)",
+  "scripts": {
+    "typecheck": "node --check bau.mjs && node --check bau-app.mjs && node --check teile.mjs && node --check seite/app.js && node --check seite/start.js",
+    "test": "node --test tests/*.test.mjs",
+    "build": "node bau-app.mjs",
+    "build:test": "VAULT=tests/vault KATALOG=tests/module.json AUSGABE=dist/test node bau-app.mjs",
+    "test:e2e": "npm run build:test && playwright test"
+  },
+  "dependencies": {
+    "katex": "^0.18.11",
+    "markdown-it": "^15.1.0",
+    "mermaid": "^11.17.2"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.56.1"
+  }
+}

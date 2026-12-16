@@ -65,13 +65,17 @@ test.describe('Startbildschirm am Handy', () => {
     await page.goto('./');
     const suche = page.getByRole('searchbox', { name: 'Apps durchsuchen' });
     const namen = page.locator('#raster li:visible b');
-    await expect(namen).toHaveCount(7);
+    await expect(namen).toHaveCount(9);
     await suche.fill('lohn');
     await expect(namen).toHaveText(['Lohnrechner']);
     await expect(page.locator('#anzahl')).toHaveText('1 App');
     await suche.fill('Einkauf');
     await expect(namen).toHaveText(['Haushalt', 'Kochbuch']);
     await expect(page.locator('#anzahl')).toHaveText('2 Apps');
+    await suche.fill('spanisch');
+    await expect(namen).toHaveText(['Sprachen']);
+    await suche.fill('rads');
+    await expect(namen).toHaveText(['ET-App']);
   });
 
   test('Filter zeigt nur die Apps eines Bereichs', async ({ page }) => {
@@ -95,7 +99,7 @@ test.describe('Startbildschirm am Handy', () => {
     await expect(page.getByText('Nichts gefunden')).toBeHidden();
     await expect(suche).toHaveValue('');
     await expect(suche).toBeFocused();
-    await expect(page.locator('#raster li:visible')).toHaveCount(7);
+    await expect(page.locator('#raster li:visible')).toHaveCount(9);
     await expect(page.getByRole('button', { name: 'Alle', exact: true })).toHaveAttribute('aria-pressed', 'true');
   });
 

@@ -1,0 +1,17 @@
+{
+  "hinweis": "Modulkatalog der ET-App. Nur Module aus dieser Liste kommen auf die Website, auch wenn der Vault mehr hat. Kürzel wie in der Modultabelle der FHNW (klein), Notizen im Vault unter notizen/<kürzel>/. zugang: offen heisst für alle sichtbar; andere Werte (später fhnw) baut die App noch nicht. Gruppen ohne Modul erscheinen nicht.",
+  "gruppen": [
+    { "id": "mathematik", "name": "Mathematik" },
+    { "id": "physik", "name": "Physik" },
+    { "id": "elektro", "name": "Elektrotechnik und Elektronik" },
+    { "id": "regelung", "name": "Signale und Regelung" },
+    { "id": "energie", "name": "Energie und Antriebe" },
+    { "id": "informatik", "name": "Informatik" }
+  ],
+  "module": [
+    { "kuerzel": "rads", "name": "Reglerauslegung für dynamische Systeme", "gruppe": "regelung", "zugang": "offen" },
+    { "kuerzel": "msee", "name": "Moderne Speichertechnologien für elektrische Energie", "gruppe": "energie", "zugang": "offen" },
+    { "kuerzel": "mev", "name": "Moderne Energieversorgung", "gruppe": "energie", "zugang": "offen" },
+    { "kuerzel": "ele", "name": "Effiziente Leistungselektronik", "gruppe": "energie", "zugang": "offen" }
+  ]
+}

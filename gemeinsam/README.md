@@ -13,6 +13,7 @@ seines Standardstils.
 | `logo/` | Logo und Zeichen der Apps als SVG, Generator `logo.py`, Übersicht `uebersicht.html` |
 | `basis.css` | Ältere Basis der Apps: Schriften, Farben (`--bg`, `--surface`, `--accent` …), Bausteine |
 | `schriften/` | Atkinson Hyperlegible (Text), Bricolage Grotesque (Titel), Martian Mono (Zahlen); Lizenz `OFL.txt` |
+| `lern-apps.md` | Gemeinsamer Kern der Lern-Apps (ET-App, Sprachen): Schriften, Flächen, Formen, Farbe als Signal, Speicher |
 
 Die Kontraste aller Farbpaare und die Farben der Zeichen prüft `startseite/test_bau.py`; die Stilseite zeigt alle
 Bausteine. Eine neue App bekommt ihr Zeichen in `logo/logo.py` und ihre Farben in `tokens.css` und `bausteine.css`

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!-- Erfundener Trainer für die Tests der Sprachen-App: gleiche Hülle wie faecher/spanisch/luecken.html im Study Hub. -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prüfungstrainer Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,400..700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FBFAF7,#12110E);--ink:light-dark(#1C1B17,#F1EDE3);--sun:light-dark(#FFCD2E,#3A2D00);--sunink:light-dark(#1C1B17,#FFD95C)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+.top{background:var(--sun);color:var(--sunink);padding:12px 16px}
+h1{font:600 24px/1.1 "Bricolage Grotesque",system-ui,sans-serif;margin:0}
+main{max-width:860px;margin:0 auto;padding:24px 16px}
+</style>
+</head>
+<body>
+<header class="top"><h1>Prüfungstrainer Test</h1></header>
+<main><p>¿Qué tal? <label>Antwort <input id="antwort"></label></p><button id="pruefen" type="button">Prüfen</button><p id="ergebnis"></p></main>
+<script>
+document.getElementById('pruefen').addEventListener('click', () => {
+  const ok = document.getElementById('antwort').value.trim().toLowerCase() === 'bien';
+  localStorage.setItem('spanisch-trainer-v2', JSON.stringify({ ok }));
+  document.getElementById('ergebnis').textContent = ok ? 'Richtig' : 'Falsch';
+});
+</script>
+</body>
+</html>

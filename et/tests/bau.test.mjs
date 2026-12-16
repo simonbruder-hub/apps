@@ -1,0 +1,113 @@
+// Bau der ET-App mit dem erfundenen Modul demo (tests/vault): Dateien, Inhalte, Modulwahl, Fehlerfälle.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const et = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const vault = path.join(et, 'tests', 'vault');
+const katalog = path.join(et, 'tests', 'module.json');
+
+function bauen(env) {
+  const aus = fs.mkdtempSync(path.join(os.tmpdir(), 'et-'));
+  const r = spawnSync(process.execPath, ['bau-app.mjs'], {
+    cwd: et, encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '', KATALOG: katalog, AUSGABE: aus, ...env },
+  });
+  return { aus, log: r.stdout + r.stderr, status: r.status };
+}
+const lies = (aus, f) => fs.readFileSync(path.join(aus, f), 'utf8');
+
+const voll = bauen({ VAULT: vault });
+const daten = JSON.parse(lies(voll.aus, 'demo/daten.json'));
+
+test('Bau mit Vault läuft ohne Warnung', () => {
+  assert.equal(voll.status, 0, voll.log);
+  assert.doesNotMatch(voll.log, /Warnung|Fehler|::(warning|error)::/);
+  assert.match(voll.log, /demo, 2 Module bald/);
+});
+
+test('Gemeinsame Dateien liegen einmal oben, das Modul hat Seite, Daten und Trainer', () => {
+  for (const f of ['index.html', 'app.css', 'app.js', 'start.js', 'zeichen.svg', 'katex/katex.min.css', 'katex/katex.min.js',
+    'demo/index.html', 'demo/daten.json', 'demo/trainer/gen.js']) {
+    assert.ok(fs.existsSync(path.join(voll.aus, f)), f);
+  }
+  assert.ok(fs.readdirSync(path.join(voll.aus, 'schriften')).some(f => f.endsWith('.woff2')));
+  assert.ok(!fs.existsSync(path.join(voll.aus, 'demo', 'app.css')), 'Modul ohne eigene Kopie der gemeinsamen Dateien');
+  assert.ok(!fs.existsSync(path.join(voll.aus, 'leer')), 'Modul ohne Notizen ohne Ordner');
+});
+
+test('Seiten sind für Suchmaschinen gesperrt und laden nichts von fremden Servern', () => {
+  for (const f of ['index.html', 'demo/index.html']) {
+    const h = lies(voll.aus, f);
+    assert.match(h, /<meta name="robots" content="noindex, nofollow">/, f);
+    assert.doesNotMatch(h, /(?:src|href)="(?:https?:)?\/\//, f);
+  }
+});
+
+test('Inhalte aus den Notizen: Karten, Quiz mit Schlüssel, Kapitel, Fallen, Generalprobe, Trainer', () => {
+  assert.equal(daten.modul.kuerzel, 'demo');
+  assert.equal(daten.pruefung.datum, '2100-01-01');
+  assert.equal(daten.karten.length, 3);
+  assert.deepEqual([...new Set(daten.karten.map(k => k.gruppe))], ['Grundlagen', 'Leistung']);
+  const quiz = daten.quiz.find(q => q.id === 'k1-quiz_1');
+  assert.equal(quiz.minuten, 10);
+  assert.deepEqual(quiz.fragen.map(f => f.loesung), ['B', 'C', ['R', 'F', 'R', 'F']]);
+  assert.equal(quiz.fragen[2].typ, 'kprim');
+  assert.ok(daten.quiz.some(q => q.id === 'generalprobe' && q.fragen.length === 2));
+  const k = daten.kapitel[0];
+  assert.equal(k.titel, 'Ohmsches Gesetz');
+  assert.ok(k.merkkern && k.fallen && k.schnelltests);
+  assert.match(k.html, /class="katex/);
+  assert.equal(daten.eigeneFallen.length, 1, 'leere Zeilen der Fallenliste fallen weg');
+  assert.equal(daten.trainer.themen.length, 1);
+  assert.doesNotMatch(JSON.stringify(daten), /Nie committen/, 'quellen/ kommt nicht auf die Seite');
+});
+
+test('Modulwahl: Gruppen mit Modulen, Termin, bald und Login', () => {
+  const h = lies(voll.aus, 'index.html');
+  assert.match(h, /href="demo\/"[^>]*data-datum="2100-01-01"/);
+  assert.match(h, />Elektrotechnik und Elektronik</);
+  assert.match(h, />Mathematik</);
+  assert.doesNotMatch(h, />Physik</, 'Gruppe ohne Modul erscheint nicht');
+  assert.match(h, /Modul ohne Notizen<\/span><span class="neben">Notizen folgen/);
+  assert.match(h, /Modul nur mit Login<\/span><span class="neben">später mit Login/);
+  assert.match(h, /Stand der Notizen: 01\.12\.2026/);
+});
+
+test('Ohne Vault entsteht nur die Modulwahl, alle Module auf bald', () => {
+  const { aus, log, status } = bauen({ VAULT: '' });
+  assert.equal(status, 0, log);
+  assert.match(log, /nur die Modulwahl \(ohne VAULT\), 3 Module bald/);
+  assert.ok(!fs.existsSync(path.join(aus, 'demo')));
+  assert.doesNotMatch(lies(aus, 'index.html'), /href="demo\/"/);
+});
+
+test('Scheitert ein Modul, fehlt nur dieses und der Bau meldet den Fehler', () => {
+  const kopie = fs.mkdtempSync(path.join(os.tmpdir(), 'et-vault-'));
+  fs.cpSync(vault, kopie, { recursive: true });
+  fs.appendFileSync(path.join(kopie, 'demo', 'web', 'generalprobe', 'aufgaben.py'), '\nFRAGEN = [\n');
+  const { aus, log, status } = bauen({ VAULT: kopie });
+  assert.equal(status, 0, log);
+  assert.match(log, /Fehler: demo: Bau fehlgeschlagen/);
+  assert.ok(!fs.existsSync(path.join(aus, 'demo')));
+  assert.match(lies(aus, 'index.html'), /gerade nicht verfügbar/);
+});
+
+test('Ein falsches Kürzel im Katalog bricht den Bau ab', () => {
+  const datei = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'et-kat-')), 'module.json');
+  fs.writeFileSync(datei, JSON.stringify({ gruppen: [{ id: 'g', name: 'G' }], module: [{ kuerzel: 'Demo!', name: 'X', gruppe: 'g' }] }));
+  const { status, log } = bauen({ VAULT: '', KATALOG: datei });
+  assert.notEqual(status, 0);
+  assert.match(log, /Kürzel "Demo!"/);
+});
+
+test('Der Katalog der Website nennt nur offene Module mit Gruppe', () => {
+  const k = JSON.parse(fs.readFileSync(path.join(et, 'module.json'), 'utf8'));
+  for (const m of k.module) {
+    assert.match(m.kuerzel, /^[a-z0-9]+$/);
+    assert.ok(k.gruppen.some(g => g.id === m.gruppe), m.kuerzel);
+  }
+});

@@ -1,12 +1,14 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de-CH" data-basis="{{BASIS}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{TITEL}}</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="{{BASIS}}zeichen.svg">
 <meta name="claude:search" content="{{BESCHREIBUNG}}">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@{{KATEX}}/dist/katex.min.css">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="{{BASIS}}katex/katex.min.css">
+<link rel="stylesheet" href="{{BASIS}}app.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -27,7 +29,8 @@
   <symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></symbol>
 </svg>
 <header class="kopf"><div class="wrap">
-  <a class="marke" href="#start"><svg class="i-studyhub" viewBox="0 0 120 120" aria-hidden="true"><!--ZEICHEN--></svg><span>{{MARKE}}</span></a>
+  <!--ZURUECK-->
+  <a class="marke" href="#start"><svg class="i-et" viewBox="0 0 120 120" aria-hidden="true"><!--ZEICHEN--></svg><span>{{MARKE}}</span></a>
   <span class="pille akzent" id="countdown" hidden></span>
   <nav class="tabs" aria-label="Bereiche">
     <a href="#start" data-tab="start">Start</a>
@@ -45,6 +48,6 @@
   <a href="#quiz" data-tab="quiz"><svg class="icon" aria-hidden="true"><use href="#i-list-checks"/></svg>Quiz</a>
   <a href="#fallen" data-tab="fallen"><svg class="icon" aria-hidden="true"><use href="#i-triangle-alert"/></svg>Fallen</a>
 </nav>
-<script src="app.js"></script>
+<script src="{{BASIS}}app.js"></script>
 </body>
 </html>

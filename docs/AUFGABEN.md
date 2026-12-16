@@ -119,6 +119,17 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
   Study Hub wird privat. Eigene Domain erst, wenn alles gut läuft und Kollegen und Bekannte es ausführlich getestet
   haben. Nach dem Ausbau eine Runde Qualität (Schritt 8); Stand aller Apps und Fächer, Ideen und Prüfliste in
   `docs/UEBERSICHT.md`.
+- Lern-Apps gebaut (16.12.2026, Aufgabe 9 Schritt 4): **ET-App** in `et/` (Türkisblau, Zeichen Blitz) mit
+  Modulkatalog `et/module.json` (Obergruppen, Kürzel, Name, `zugang`), Modulwahl mit der nächsten Prüfung und pro Modul
+  einer Lernseite aus dem Vault (Trainer, Karten, Quiz, Generalprobe, Fallen, Kapitel); heute RADS und MSEE, MEV und ELE
+  auf «bald». **Sprachen** in `sprachen/` (Sonnengelb, Zeichen Sprechblasen) holt den Spanisch-Trainer beim Bau aus dem
+  Study Hub, der seine Quelle bleibt, bis er umzieht (Design Sonnengelb: PR `simonbruder-hub/study-hub#22`). Beide
+  öffentlich wie abgemacht, aber für Suchmaschinen gesperrt (`noindex`), ohne Anfragen an fremde Server (Wahl von
+  Simon, 16.12.2026). Pages holt Vault und Study Hub mit dem Secret `LERNEN_TOKEN` (Fine-grained Token von Simon, nur
+  Lesen) und baut jede Nacht neu: neue Notizen erscheinen ohne Commit. Ohne Token zeigt die ET-App nur die Modulwahl.
+  Den Study Hub erst auf privat stellen, wenn der Token steht. Der gemeinsame Kern beider Lern-Apps steht in
+  `gemeinsam/lern-apps.md`. Sonnengelb liegt nahe beim Ocker von Bewerben: vor Schritt 7 Bewerben umfärben. Das Quiz A1
+  und der Semesterplaner bleiben bis zum Umzug des Study Hub draussen (Planer: 5 Regeln aus fremdem Code, AGPL).
 
 ## Aufgaben
 
@@ -180,23 +191,16 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
    2. Logo und Entwürfe der Startseite (erledigt, PR `simonbruder-hub/apps#20`; Entscheide oben unter «Marke und
       Startseite»).
    3. Designsystem und Startseite (erledigt, PR `simonbruder-hub/apps#21`; Entscheide oben unter «Designsystem»).
-   4. Fundament für die Lern-Apps, zwei Chats. Zuerst 2 bis 3 klickbare Entwürfe für das Aussehen (Modulwahl, Karten,
-      Quiz) mit echten Inhalten aus RADS und Spanisch; Simon wählt. Erster Entwurf (15.12.2026): RADS und MSEE als
-      Lernseiten mit Karten, Quiz, Fallen, Kapiteln und einem bewegten Bild pro Modul, gebaut aus dem Vault von
-      `docs/entwuerfe/lernen/bau.mjs` (Vorschau als Artifacts «RADS lernen» und «MSEE lernen», der Inhalt bleibt im
-      Vault). Seit 15.12.2026 baut das Skript bei RADS auch den Trainer (3 Stufen) und die Generalprobe (Punkte pro
-      Aufgabe, Note geschätzt) aus `rads/web/` im Vault ein. Dann: Modulkatalog (Obergruppen, Module mit Kürzel und
-      Name), ein Format für Karten, Quiz und Aufgaben (Text und Formeln in Markdown, später daraus auch PDF über LaTeX),
-      Zugang pro Inhalt vorbereitet, ein gemeinsamer Kern für beide Apps mit eigenem Aussehen pro App. Erste Inhalte:
-      RADS (Karten, Quiz und Fallenliste aus dem Obsidian-Vault im Repo `fhnw-formelsammlungen_overleaf`, per Skript
-      übernommen; Simon bestimmt, was öffentlich wird), MSEE und ELE, sobald ihr Stoff im Vault liegt. Im Study Hub den
-      stündlichen Abruf der Stundenpläne abstellen. Simon: Study Hub auf privat stellen, Student Developer Pack
-      beantragen. Nach den Prüfungen: Taktwerk-Updates umziehen, `apps` privat, Study Hub als Ordner nach `apps`,
-      Adresse der Lern-Apps (GitHub-Organisation oder eigene Domain), Supabase für die Ablage.
-   5. Sprachen-App: zuerst Spanisch A1 aus dem Study Hub (fertig: Zusammenfassungen, Übungen, Quiz, Prüfungstrainer),
-      dabei die Vorlage auf das neue Design umstellen; dann A2 und höher, später Englisch.
-   6. ET-App: Modul wählen, Karten für mündliche Prüfungen, Quiz, Prüfung auf Zeit, Fehler nach Plan wiederholen.
-      Zuerst die Module der nächsten Prüfungen (rads mit dem bestehenden Trainer, mev, ele, msee), dann das
+   4. Fundament für die Lern-Apps (erledigt, PR `simonbruder-hub/apps#23` und `simonbruder-hub/study-hub#22`;
+      Entscheid oben unter «Lern-Apps gebaut»). Offen bei Simon: Secret `LERNEN_TOKEN` anlegen (Anleitung im PR),
+      danach Study Hub privat, Student Developer Pack beantragen. Offen im Study Hub: stündlichen Abruf der
+      Stundenpläne abstellen. Nach den Prüfungen: Taktwerk-Updates umziehen, `apps` privat, Study Hub als Ordner nach
+      `apps`, Adresse der Lern-Apps (GitHub-Organisation oder eigene Domain), Supabase für die Ablage.
+   5. Sprachen-App: läuft mit dem Spanisch-Trainer A1 (Schritt 4). Weiter: Quiz A1 und Zusammenfassungen im gleichen
+      Design, Quellen aus dem Study Hub hierher, die Vorlage auf das neue Design umstellen; dann A2 und höher, später
+      Englisch.
+   6. ET-App: läuft mit RADS und MSEE (Schritt 4). Weiter: Karten für mündliche Prüfungen, Fehler nach Plan wiederholen,
+      Installieren und offline. Zuerst die Module der nächsten Prüfungen (mev, ele und rads mündlich), dann das
       Blockmodul, danach laufend nach Bedarf. Später PDF-Prüfungen aus LaTeX, Formelbuch, Ablage und das Lernlabor,
       ausgebaut auf das Niveau der Module (Wunsch von Simon).
    7. Lebenslauf-App (Bereich Bewerben): im Formular mit Vorschau ausfüllen oder die LaTeX-Vorlage herunterladen;

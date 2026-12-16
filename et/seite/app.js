@@ -1,4 +1,4 @@
-// Lernseite eines Moduls (Entwurf, Aufgabe 9 Schritt 4): Start, Trainer, Karten, Quiz, Fallen und Kapitel aus daten.json.
+// Lernseite eines Moduls der ET-App: Start, Trainer, Karten, Quiz, Fallen und Kapitel aus daten.json.
 // Fortschritt (Fächer der Karten, Trainer, Ergebnisse, Fehler, laufendes Quiz) bleibt nur in diesem Browser.
 // Den Trainer gibt es, wenn der Vault <modul>/web/trainer hat: gen.js erzeugt die Aufgaben erst hier im Browser.
 {
@@ -596,7 +596,9 @@ const ladeSkript = src => skripte[src] ||= new Promise((ok, nein) => {
   s.onerror = () => { delete skripte[src]; nein(new Error(`${src} fehlt`)); };
   document.head.append(s);
 });
-const ladeTrainer = () => Promise.all([ladeSkript('katex/katex.min.js'), ladeSkript('trainer/gen.js')]);
+// KaTeX liegt bei den gemeinsamen Dateien (in der App eine Ebene höher), die Generatoren neben der Seite
+const BASIS = document.documentElement.dataset.basis || '';
+const ladeTrainer = () => Promise.all([ladeSkript(BASIS + 'katex/katex.min.js'), ladeSkript('trainer/gen.js')]);
 const ladeFehler = e => { haupt.innerHTML = `<div class="wrap laden">Der Trainer liess sich nicht laden (${esc(e.message)}).</div>`; };
 
 // Formeln in den Aufgaben ($...$ und $$...$$) wie beim Bauen: lange Formeln an «,\ » geteilt, damit sie umbrechen

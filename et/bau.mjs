@@ -1,29 +1,28 @@
-// Lernseite eines Moduls (Entwurf, Aufgabe 9 Schritt 4): liest den Obsidian-Ordner eines Moduls und schreibt
-// daten.json für die Seite in seite/. Formeln rendert KaTeX schon hier, Mermaid-Diagramme werden zu SVG.
-// Aufruf: node bau.mjs <Modulordner im Vault> <Zielordner>
+// Lernseite eines Moduls der ET-App: liest den Obsidian-Ordner eines Moduls und schreibt daten.json für die Seite
+// in seite/. Formeln rendert KaTeX schon hier, Mermaid-Diagramme werden zu SVG.
+// Aufruf: node bau.mjs <Modulordner im Vault> <Zielordner> [--geteilt]
+//   ohne --geteilt: eigenständige Seite mit allen Dateien (zum Beispiel für ein Artifact)
+//   mit --geteilt:  Seite in der App (bau-app.mjs), Aussehen, Programm, Schriften und KaTeX liegen eine Ebene höher
 // Der Inhalt bleibt im Vault: der Zielordner gehört nicht ins Repository.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import MarkdownIt from 'markdown-it';
 import katex from 'katex';
+import { escH, gemeinsamKopieren, katalog, schriftenOrdner, zeichenInline } from './teile.mjs';
 
 const hier = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
-const [quelle, ziel] = process.argv.slice(2);
+const argumente = process.argv.slice(2);
+const geteilt = argumente.includes('--geteilt');
+const [quelle, ziel] = argumente.filter(a => !a.startsWith('--'));
 if (!quelle || !ziel) {
-  console.error('Aufruf: node bau.mjs <Modulordner> <Zielordner>');
+  console.error('Aufruf: node bau.mjs <Modulordner> <Zielordner> [--geteilt]');
   process.exit(1);
 }
-// Modulnamen aus der Modultabelle EIT (ab HS25); der Katalog aller Module folgt in Schritt 4
-const MODULE = {
-  rads: 'Reglerauslegung für dynamische Systeme', rtgl: 'Regelungstechnik Grundlagen',
-  msee: 'Moderne Speichertechnologien für elektrische Energie', mev: 'Moderne Energieversorgung',
-  ele: 'Effiziente Leistungselektronik',
-};
 const warnungen = [];
 const warn = text => warnungen.push(text);
 
@@ -311,7 +310,6 @@ const quiz = finde('quiz').map(d => {
 // ---------- Trainer und Generalprobe aus <modul>/web/ (wenn es sie gibt) ----------
 
 // Klartext mit $...$ und $$...$$ wie KaTeX auto-render: Text escapen, Formeln setzen
-const escH = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function klartext(s, gross) {
   const t = gross ? String(s ?? '').replace(/\\frac/g, '\\dfrac') : String(s ?? '');
   let aus = '', i = 0;
@@ -391,12 +389,20 @@ const eigeneFallen = fallenDatei ? tabelle(fallenDatei.text).slice(1).filter(r =
 
 async function svgs(codes) {
   if (!codes.length) return [];
-  const { chromium } = require('playwright');
+  const ersatz = codes.map(() => '<p class="leise">Das Diagramm fehlt in dieser Fassung.</p>');
+  let browser;
+  try {
+    // PW_CHROMIUM: fertiges Chromium (Cloud-Sitzung), sonst das von «npx playwright install»
+    browser = await require('playwright').chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
+  } catch (e) {
+    warn(`Diagramme ohne Chromium nicht gezeichnet (${String(e.message).split('\n')[0]})`);
+    return ersatz;
+  }
   const vorlage = path.join(ziel, '_diagramme.html');
+  const schrift = pathToFileURL(path.join(schriftenOrdner, 'atkinson-hyperlegible-400.woff2')).href;
   fs.writeFileSync(vorlage, `<!DOCTYPE html><meta charset="utf-8"><style>
-@font-face{font-family:"Atkinson Hyperlegible";src:url("schriften/atkinson-hyperlegible-400.woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";src:url("${schrift}")}
 body{font-family:"Atkinson Hyperlegible"}</style><body>Aa</body>`);
-  const browser = await chromium.launch();
   const page = await browser.newPage();
   await page.goto('file://' + path.resolve(vorlage));
   await page.addScriptTag({ path: path.join(hier, 'node_modules/mermaid/dist/mermaid.min.js') });
@@ -422,36 +428,30 @@ body{font-family:"Atkinson Hyperlegible"}</style><body>Aa</body>`);
 
 // ---------- Schreiben ----------
 
-fs.mkdirSync(path.join(ziel, 'schriften'), { recursive: true });
-const gemeinsam = path.join(hier, '..', '..', '..', 'gemeinsam', 'schriften');
-const schriften = fs.existsSync(gemeinsam) ? gemeinsam : path.join(hier, 'seite', 'schriften');
-for (const f of fs.readdirSync(schriften).filter(f => f.endsWith('.woff2'))) fs.copyFileSync(path.join(schriften, f), path.join(ziel, 'schriften', f));
-for (const f of ['app.css', 'app.js']) fs.copyFileSync(path.join(hier, 'seite', f), path.join(ziel, f));
+fs.mkdirSync(ziel, { recursive: true });
+// Eigenständig bringt die Seite alles mit; in der App liegen diese Dateien einmal eine Ebene höher (bau-app.mjs)
+if (!geteilt) gemeinsamKopieren(ziel);
 if (trainer) {
-  // Der Trainer rechnet im Browser: Generatoren und KaTeX (gleiche Version wie das CSS) liegen neben der Seite
+  // Der Trainer rechnet im Browser: seine Generatoren liegen neben der Seite, KaTeX bei den gemeinsamen Dateien
   fs.mkdirSync(path.join(ziel, 'trainer'), { recursive: true });
   fs.copyFileSync(path.join(trOrdner, 'gen.js'), path.join(ziel, 'trainer', 'gen.js'));
-  fs.mkdirSync(path.join(ziel, 'katex'), { recursive: true });
-  fs.copyFileSync(path.join(hier, 'node_modules', 'katex', 'dist', 'katex.min.js'), path.join(ziel, 'katex', 'katex.min.js'));
 }
-// Zeichen der ET-App (vorerst das des Study Hub) mit Farben aus CSS, damit es hell und dunkel passt
-const zeichenDatei = path.join(hier, '..', '..', '..', 'gemeinsam', 'logo', 'app-studyhub.svg');
-const zeichen = fs.existsSync(zeichenDatei) ? fs.readFileSync(zeichenDatei, 'utf8').replace(/^<svg[^>]*>|<\/svg>\s*$/g, '')
-  .replace(/#0A3A4C/g, 'var(--d)').replace(/#0E6F8A/g, 'var(--m)').replace(/#68C6E0/g, 'var(--l)').replace(/#FBFAF7/g, 'var(--gap)') : '';
-const name = MODULE[modulKuerzel] || modulKuerzel;
+const name = (katalog().module.find(m => m.kuerzel === modulKuerzel) || {}).name || '';
+if (!name) warn(`Modul ${modulKuerzel} fehlt im Modulkatalog (module.json)`);
 const ersatz = {
-  TITEL: `${modulKuerzel.toUpperCase()} lernen`, MARKE: modulKuerzel.toUpperCase(),
-  KATEX: require('katex/package.json').version,
-  BESCHREIBUNG: `Lernseite zum Modul ${name}: Karten zum Abrufen im Kartenstapel, ein Quiz im Prüfungsstil mit Einfachauswahl und Kprim, `
+  TITEL: `${modulKuerzel.toUpperCase()} lernen`, MARKE: modulKuerzel.toUpperCase(), BASIS: geteilt ? '../' : '',
+  BESCHREIBUNG: `Lernseite zum Modul ${name || modulKuerzel}: Karten zum Abrufen im Kartenstapel, ein Quiz im Prüfungsstil mit Einfachauswahl und Kprim, `
     + (trainer ? 'ein Trainer mit Aufgaben in drei Stufen und immer neuen Zahlen, eine Generalprobe unter Zeit, ' : '')
     + 'Fallen, Schnelltests und Kapitel zum Nachlesen. Türkisblaues Band oben, Formeln wie in LaTeX gesetzt. Ähnlich einer Lernkarten-App mit Prüfungsmodus.',
 };
+const zurueck = geteilt ? '<a class="zurueck" href="../" aria-label="Alle Module" title="Alle Module"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg></a>' : '';
 fs.writeFileSync(path.join(ziel, 'index.html'), fs.readFileSync(path.join(hier, 'seite', 'index.html'), 'utf8')
-  .replace(/\{\{(\w+)\}\}/g, (_, k) => ersatz[k].replace(/"/g, '&quot;')).replace('<!--ZEICHEN-->', zeichen));
+  .replace(/\{\{(\w+)\}\}/g, (_, k) => ersatz[k].replace(/"/g, '&quot;'))
+  .replace('<!--ZEICHEN-->', zeichenInline()).replace('<!--ZURUECK-->', zurueck));
 
 const daten = {
   stand: alle.map(d => d.daten.stand || '').sort().at(-1),
-  modul: { kuerzel: modulKuerzel, name: MODULE[modulKuerzel] || '' },
+  modul: { kuerzel: modulKuerzel, name },
   pruefung: {
     titel: startTitel.replace(new RegExp(`^${modulKuerzel}\\s+`, 'i'), ''), datum,
     zeilen: pruefZeilen.filter(r => r[0] !== 'Wann').map(r => [r[0], r[1]]), wann,

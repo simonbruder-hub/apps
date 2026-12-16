@@ -142,6 +142,27 @@ def flieger(c):  # Bewerben: Papierflieger
     return rahmen(c) + luecke(k) + oben(c)
 
 
+def blitz(c):  # ET-App: Blitz, oberer Arm im mittleren, unterer im dunklen Ton
+    arm_oben = poly([(60, 48), (78, 48), (68, 66), (58, 78), (38, 78)], c['m'])
+    arm_unten = poly([(68, 66), (84, 66), (54, 98), (58, 78)], c['d'])
+    return rahmen(c) + luecke(arm_oben + arm_unten) + oben(c)
+
+
+def blase(x0, y0, x1, y1, r, zipfel, farbe):
+    """Sprechblase mit runden Ecken; zipfel = (a, Spitze, b) mit a < b auf der Unterkante."""
+    a, (sx, sy), b = zipfel
+    d = (f'M{f(x0 + r)},{f(y0)} H{f(x1 - r)} Q{f(x1)},{f(y0)} {f(x1)},{f(y0 + r)} V{f(y1 - r)} '
+         f'Q{f(x1)},{f(y1)} {f(x1 - r)},{f(y1)} H{f(b)} L{f(sx)},{f(sy)} L{f(a)},{f(y1)} H{f(x0 + r)} '
+         f'Q{f(x0)},{f(y1)} {f(x0)},{f(y1 - r)} V{f(y0 + r)} Q{f(x0)},{f(y0)} {f(x0 + r)},{f(y0)} Z')
+    return f'<path d="{d}" fill="{farbe}"/>'
+
+
+def blasen(c):  # Sprachen: zwei Sprechblasen, ein Gespräch
+    hinten = blase(28, 52, 64, 72, 7, (36, (31, 80), 44), c['d'])
+    vorne = blase(46, 64, 88, 86, 7, (64, (76, 93), 72), c['m'])
+    return rahmen(c) + luecke(hinten + vorne) + oben(c)
+
+
 HAUPT = [('waldgruen', 'Waldgrün', dict(d='#173F2C', m='#2E7550', l='#7CC795'))]
 APPS = [('taktwerk', 'Taktwerk', 'Metronom', metronom, dict(d='#7A1E14', m='#C63A29', l='#F08A78')),
         ('lernlabor', 'Lernlabor', 'Kolben', kolben, dict(d='#13306F', m='#2456C9', l='#7FA6F2')),
@@ -149,7 +170,9 @@ APPS = [('taktwerk', 'Taktwerk', 'Metronom', metronom, dict(d='#7A1E14', m='#C63
         ('kochbuch', 'Kochbuch', 'Topf mit Dampf', topf, dict(d='#6E3410', m='#B9581B', l='#F0A060')),
         ('haushalt', 'Haushalt', 'Haus', haus, dict(d='#5C1838', m='#A33266', l='#F28CBA')),
         ('lohnrechner', 'Lohnrechner', 'Banknoten', noten, dict(d='#3A2378', m='#6A46C9', l='#B39CF2')),
-        ('bewerben', 'Bewerben', 'Papierflieger', flieger, dict(d='#5C4510', m='#A57A12', l='#E9C35B'))]
+        ('bewerben', 'Bewerben', 'Papierflieger', flieger, dict(d='#5C4510', m='#A57A12', l='#E9C35B')),
+        ('et', 'ET-App', 'Blitz', blitz, dict(d='#0A3A4C', m='#0E6F8A', l='#68C6E0')),
+        ('sprachen', 'Sprachen', 'Sprechblasen', blasen, dict(d='#4D3A00', m='#9A7200', l='#FFCD2E'))]
 
 # Für die Startseite: Zeichen und Farben nach der id in apps.json, «via» ist das Hauptlogo
 ZEICHEN = {'via': buch, **{k: fn for k, _, _, fn, _ in APPS}}
