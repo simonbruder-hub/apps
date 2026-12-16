@@ -76,8 +76,8 @@ svg.icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentCol
 .kopf .pille { margin-left: auto; }
 .unten { display: none; }
 main { min-height: 70vh; padding-bottom: 96px; }
-@media (min-width: 760px) { .kopf .pille { margin-left: 8px; } }
-@media (max-width: 759px) {
+@media (min-width: 900px) { .kopf .pille { margin-left: 8px; } }
+@media (max-width: 899px) {
   .tabs { display: none; }
   .unten { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); position: fixed; inset: auto 0 0; z-index: 20; background: var(--bg); border-top: 1px solid var(--line);
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); }
@@ -226,7 +226,7 @@ a.wert:hover { background: var(--tint); }
 .knopf.unsicher { background: var(--halb-flaeche); color: var(--halb); }
 .knopf.gewusst { background: var(--akzent); color: var(--akzent-ink); }
 .taste { font: 12px var(--schrift-mono); opacity: .6; }
-@media (max-width: 759px) { .aktionen { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); } .taste { display: none; } }
+@media (max-width: 899px) { .aktionen { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); } .taste { display: none; } }
 
 /* Quiz */
 .q-start { display: grid; gap: 24px; }
@@ -281,7 +281,7 @@ a.wert:hover { background: var(--tint); }
 @media (max-width: 520px) { .aussage { grid-template-columns: 1fr; } .rf { justify-self: end; } }
 .q-unten { position: sticky; bottom: 0; z-index: 5; display: flex; justify-content: space-between; gap: 12px; padding: 16px 0; margin-top: 12px; background: linear-gradient(transparent, var(--bg) 25%); }
 .q-unten .knopf { min-height: 56px; min-width: 120px; }
-@media (max-width: 759px) { .q-unten { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); } }
+@media (max-width: 899px) { .q-unten { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); } }
 .erklaerung { margin-top: 16px; padding: 18px 20px; border-radius: var(--radius-m); background: var(--zone); animation: auf 300ms var(--sanft); }
 .erklaerung .urteil { font-weight: 700; margin-bottom: 8px; }
 .erklaerung .urteil.ok { color: var(--richtig); }
@@ -374,8 +374,8 @@ h2.klein { font-size: 24px; margin: 32px 0 12px; }
 .hinweis { margin: 0 0 16px; padding: 12px 16px; border-radius: var(--radius-m); background: var(--halb-flaeche); color: var(--ink); }
 .q-unten.rechts { justify-content: flex-end; }
 @media (max-width: 520px) { .q-unten.rechts .knopf { flex: 1; } }
-@media (max-width: 759px) { html { scroll-padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)); } }
-@media (min-width: 760px) { html { scroll-padding-bottom: 104px; } }
+@media (max-width: 899px) { html { scroll-padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)); } }
+@media (min-width: 900px) { html { scroll-padding-bottom: 104px; } }
 .themen-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 32px 0 4px; }
 .themen-kopf h2.klein { margin: 0; }
 .themen-kopf .knopfreihe { gap: 8px; }
@@ -427,11 +427,29 @@ ol.weg li { margin-bottom: 6px; }
 .a-zeile .zahl { text-align: right; }
 @media (max-width: 520px) { .a-zeile { grid-template-columns: minmax(0, 1fr) 72px; padding: 8px 0; } .a-zeile .balken { grid-row: 2; grid-column: 1 / -1; } }
 
-/* Zurück zur Modulwahl (Lernseite in der App) und zu ViaTempo (Modulwahl) */
+/* Zurück zur Modulwahl (Pfeil links, eine Ebene) und zu ViaTempo («Alle Apps» ganz rechts, wie in Kochbuch und Lohn).
+   Lernseite: Bis 899 px liegen die Bereiche unten in der Daumenzone, der Kopf hat dann Platz für Pfeil, Modul, Pille und
+   «Alle Apps». «Alle Apps» zeigt nur das Symbol, wo der Platz knapp ist (unter 600 px und von 900 bis 1023 px), unter
+   420 px fällt zudem das Zeichen der ET-App weg. */
 .zurueck { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -12px; border-radius: 50%; color: var(--ink); flex: none; }
 .zurueck:hover { background: var(--zone); }
-.nachhause { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: auto; padding: 0 16px; border-radius: 999px; color: var(--ink2); text-decoration: none; }
-.nachhause:hover { background: var(--zone); color: var(--ink); }
+.alle-apps { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; min-width: 44px; min-height: 44px; margin-left: auto;
+  padding: 0 16px 0 12px; border-radius: 999px; color: var(--ink2); text-decoration: none; white-space: nowrap; }
+.alle-apps:hover { background: var(--zone); color: var(--ink); }
+.kopf .pille:not([hidden]) ~ .alle-apps { margin-left: 0; }
+@media (max-width: 599px), (min-width: 900px) and (max-width: 1023px) {
+  .kopf .tabs ~ .alle-apps { padding: 0; }
+  .kopf .tabs ~ .alle-apps span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (max-width: 599px) { .kopf .tabs ~ .alle-apps { margin-right: -12px; } }
+@media (min-width: 900px) {
+  .kopf .tabs ~ .alle-apps { position: relative; margin-left: 0; }
+  .kopf .tabs ~ .alle-apps::before { content: ""; position: absolute; left: -9px; top: 12px; bottom: 12px; width: 1px; background: var(--line); }
+}
+@media (max-width: 419px) {
+  .kopf .wrap { gap: 8px; }
+  .zurueck ~ .marke svg { display: none; }
+}
 
 /* Modulwahl */
 .modulwahl .held .info { display: block; max-width: 34ch; margin: 0; }

@@ -51,3 +51,8 @@ eintragen, Notizen im Vault unter `notizen/<kürzel>/`.
 
 Wie alle Lernseiten nach `gemeinsam/lern-apps.md`: Akzent Türkisblau (`--akzent`), Band oben in `--flaeche`.
 Fortschritt nur im Browser unter `lernen-<kürzel>-*`.
+
+Kopf der Lernseite: links der Pfeil zur Modulwahl, dann Modul und Pille mit der Prüfung, rechts «Alle Apps» zu ViaTempo
+(`../../../`; nur im Bau mit `--geteilt`, also nicht im Artifact). Unter 900 px liegen die Bereiche unten in der
+Daumenzone; «Alle Apps» zeigt nur das Symbol, wo der Platz knapp ist (unter 600 px und von 900 bis 1023 px), unter
+420 px fällt das Zeichen der ET-App weg. Die Modulwahl hat oben rechts ebenfalls «Alle Apps» (`../../`).

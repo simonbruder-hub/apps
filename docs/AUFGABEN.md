@@ -133,6 +133,10 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
 - Für alle, nicht nur für Simon (16.12.2026, Kritik von Simon): Andere schreiben an anderen Tagen, Prüfungen werden
   verschoben. Termine aus den Notizen sind darum nur Vorgaben, jede Person kann ihr Prüfungsdatum im Browser ändern
   (ET-App: im Modul unter «Die Prüfung»). Keine festen Daten in Texten; Regel in `gemeinsam/lern-apps.md`.
+- Weg zurück (16.12.2026, Wunsch von Simon): Oben links der Pfeil eine Ebene zurück, oben rechts «Alle Apps» direkt zu
+  ViaTempo, in jeder App gleich (Kochbuch, Lohn, ET-App). In der ET-App liegen die Bereiche darum bis 899 px unten
+  (vorher bis 759 px), sonst passt der Kopf nicht. Taktwerk hat den Link erst in den Einstellungen, das Lernlabor noch
+  keinen, Sprachen die Leiste «Zurück zu ViaTempo»: in Schritt 8 angleichen.
 
 ## Aufgaben
 
@@ -195,9 +199,9 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
       Startseite»).
    3. Designsystem und Startseite (erledigt, PR `simonbruder-hub/apps#21`; Entscheide oben unter «Designsystem»).
    4. Fundament für die Lern-Apps (erledigt, PR `simonbruder-hub/apps#23` und `simonbruder-hub/study-hub#22`;
-      Entscheid oben unter «Lern-Apps gebaut»). Offen bei Simon: Secret `LERNEN_TOKEN` anlegen (Anleitung im PR),
-      danach Study Hub privat, Student Developer Pack beantragen. Offen im Study Hub: stündlichen Abruf der
-      Stundenpläne abstellen. Nach den Prüfungen: Taktwerk-Updates umziehen, `apps` privat, Study Hub als Ordner nach
+      Entscheid oben unter «Lern-Apps gebaut»). Erledigt am 16.12.2026: Secret `LERNEN_TOKEN` (läuft
+      am 16.12.2027 ab) und Study Hub privat. Offen bei Simon: Student Developer Pack beantragen, im Study Hub den
+      stündlichen Abruf der Stundenpläne abstellen (Actions, Workflow «pages», Disable workflow). Nach den Prüfungen: Taktwerk-Updates umziehen, `apps` privat, Study Hub als Ordner nach
       `apps`, Adresse der Lern-Apps (GitHub-Organisation oder eigene Domain), Supabase für die Ablage.
    5. Sprachen-App: läuft mit dem Spanisch-Trainer A1 (Schritt 4). Weiter: Quiz A1 und Zusammenfassungen im gleichen
       Design, Quellen aus dem Study Hub hierher, die Vorlage auf das neue Design umstellen; feste Daten aus den Texten
