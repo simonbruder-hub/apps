@@ -150,6 +150,9 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
   behält Tag und Nacht (über das Konto abgeglichen), Sprachen bekommt den Schalter in Schritt 5. Bereiche in der
   Reihenfolge Lernen, Bewerben, Arbeiten, Alltag (Namen bleiben), Liste und Schnellstart folgen ihr. Der Kopf am Laptop
   zeigt ET-App (Trainer RADS) und Spanisch-Trainer, Knopf «ET-App öffnen».
+- Namen der Dozierenden (16.12.2026, Simon): vorerst nicht auf der Website. Die Liste steht im privaten Vault im
+  Vorspann von `00_start.md` (`personen`, PR `simonbruder-hub/fhnw-formelsammlungen_overleaf#7`), der Bau der ET-App
+  entfernt diese Namen (PR `simonbruder-hub/apps#28`). Wird die Website offiziell, kommen sie wieder dazu.
 
 ## Aufgaben
 
@@ -239,6 +242,13 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
 
 ## Später
 
+- Offizielle Skripte und Folien in der App (Wunsch von Simon, 16.12.2026), erst mit Zustimmung der FHNW und der
+  Dozierenden und nur mit Login für die FHNW: Skript ganz oder kapitelweise lesen, durchsuchen und drucken, immer die
+  neuste Fassung. Dozierende laden neue Folien selbst hoch und passen Einzelnes an, ohne KI. Jede neue Fassung prüft
+  eine KI (Fehler, Einheiten, Formeln) und schlägt ein sauberes Design vor; die Dozierenden geben frei. Dann auch die
+  Namen der Dozierenden. Dazu Rückmeldungen: Dozierende und Studierende melden Fehler und Vorschläge zu einer Stelle
+  und sehen den Stand (neu, in Arbeit, umgesetzt, abgelehnt) mit kurzer Antwort. Baut auf der Ablage im Study Hub auf
+  (Supabase mit Login und Speicher, PDF.js und pdf-lib).
 - Simulation einer Speicherregelung zum Spielen mit den Werten, mit Wissen aus mehreren Disziplinen und eigener
   Recherche (Wunsch von Simon, 15.12.2026). Erst wenn sein Projekt dazu abgeschlossen ist, ohne vertrauliche Daten aus
   dem Projekt.

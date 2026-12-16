@@ -1,10 +1,11 @@
 ---
 modul: demo
 stand: 2026-12-01
+personen: [Q. Testperson, Probeling]
 tags: [demo]
 ---
 
-# demo Test 1: Gleichstrom
+# demo Test 1: Gleichstrom (Q. Testperson)
 
 Erfundenes Modul für die Tests der ET-App. Inhalt frei erfunden, nur das Format zählt.
 
@@ -14,7 +15,7 @@ Erfundenes Modul für die Tests der ET-App. Inhalt frei erfunden, nur das Format
 | --- | --- |
 | Wann | Freitag, 01.01.2100 (KW 53) |
 | Dauer | 30 Minuten |
-| Form | Multiple Choice |
+| Form | Multiple Choice (Probeling) |
 | Hilfsmittel | eine Seite Notizen |
 
 ## Kapitel

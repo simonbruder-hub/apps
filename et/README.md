@@ -29,7 +29,8 @@ node bau.mjs <Vault>/notizen/rads aus    # eine eigenständige Lernseite (zum Be
 
 ## Was der Bau liest
 
-- `notizen/<kürzel>/00_start.md`: Titel, Tabelle «Prüfung» (Zeile «Wann» mit Datum), Tabelle «Kapitel» mit Stand.
+- `notizen/<kürzel>/00_start.md`: Titel, Tabelle «Prüfung» (Zeile «Wann» mit Datum), Tabelle «Kapitel» mit Stand,
+  im Vorspann `personen: [N. Name, Name]` (siehe unten).
 - `k<N>_*.md`: Kapitel, daraus Merkkern, Fallen und Schnelltests (Abschnitte `## Merkkern`, `## Fallen`, `## Schnelltests`).
 - Vorspann `typ: karten`: Karten aus Callouts `> [!question]-`, Gruppen aus `##`.
 - Vorspann `typ: quiz`: Fragen `### F1` in `## Teil ...`, Optionen `- **A**`, Kprim `### F3 (Kprim)` mit `1.` bis `4.`.
@@ -40,6 +41,12 @@ node bau.mjs <Vault>/notizen/rads aus    # eine eigenständige Lernseite (zum Be
 
 Fehlt etwas oder passt der Schlüssel nicht zur Erklärung, meldet der Bau eine Warnung. Scheitert ein Modul, fehlt auf
 der Website nur dieses, die Pages-Seite auf GitHub zeigt den Fehler.
+
+**Namen der Dozierenden** kommen vorerst nicht auf die Website (Simon, 16.12.2026). Der Bau entfernt die Namen aus
+`personen` aus allen Texten und aus `trainer/gen.js`: in Klammern, nach «von», «nach» oder «bei» und frei stehend;
+den Nachnamen allein (zu «N. Name») nur in Klammern und nach diesen Wörtern, als freies Wort könnte er ein Fachbegriff
+sein. Die Liste steht nur im privaten Vault, nie in diesem öffentlichen Repo. Reste und Formen wie «N. Name», die nicht
+in der Liste stehen, meldet der Bau als Warnung, auf GitHub ohne den Namen (die Protokolle dort sind öffentlich).
 
 ## Website
 

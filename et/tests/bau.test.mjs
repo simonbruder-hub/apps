@@ -74,6 +74,29 @@ test('Inhalte aus den Notizen: Karten, Quiz mit Schlüssel, Kapitel, Fallen, Gen
   assert.doesNotMatch(JSON.stringify(daten), /Nie committen/, 'quellen/ kommt nicht auf die Seite');
 });
 
+test('Namen aus «personen» kommen nicht auf die Seite, der Text bleibt lesbar', () => {
+  const gen = lies(voll.aus, 'demo/trainer/gen.js');
+  for (const f of ['index.html', 'demo/index.html', 'demo/daten.json', 'demo/trainer/gen.js']) {
+    assert.doesNotMatch(lies(voll.aus, f), /Testperson|Probeling/, f);
+  }
+  assert.equal(daten.pruefung.titel, 'Test 1: Gleichstrom');
+  assert.ok(daten.pruefung.zeilen.some(z => z[0] === 'Form' && z[1] === 'Multiple Choice'));
+  assert.match(daten.kapitel[0].html, /Nach den Folien und dem Skript\. Werte wie in Tabelle 2\./);
+  assert.match(gen, /Tests der ET-App \(Skript\), im Format/);
+});
+
+test('Eine Form wie «N. Name» ohne Eintrag in «personen» gibt eine Warnung, auf GitHub ohne den Namen', () => {
+  const kopie = fs.mkdtempSync(path.join(os.tmpdir(), 'et-vault-'));
+  fs.cpSync(vault, kopie, { recursive: true });
+  fs.appendFileSync(path.join(kopie, 'notizen', 'demo', 'k1_ohm', 'k1_ohm.md'), '\nErgänzt nach Unterlagen von Z. Unbekannt, bei 20 °C. Kalt geht es auch.\n');
+  const github = bauen({ VAULT: kopie, GITHUB_ACTIONS: 'true' });
+  assert.equal(github.status, 0, github.log);
+  assert.match(github.log, /::warning::demo: ein möglicher Name \(Initial und Nachname\) in daten\.json/);
+  assert.doesNotMatch(github.log, /Unbekannt/);
+  const lokal = bauen({ VAULT: kopie });
+  assert.match(lokal.log, /Warnung: demo: ein möglicher Name .*: Z\. Unbekannt$/m);
+});
+
 test('Modulwahl: Gruppen mit Modulen, Termin, bald und Login', () => {
   const h = lies(voll.aus, 'index.html');
   assert.match(h, /href="demo\/"[^>]*data-kuerzel="demo"[^>]*data-datum="2100-01-01"/);

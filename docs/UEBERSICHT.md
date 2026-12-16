@@ -77,6 +77,9 @@ Lernseiten, die Sprachen-App (`sprachen/`) holt den Spanisch-Trainer aus dem Stu
 - «Meine Module»: in der Modulwahl nur die eigenen Module zeigen, die anderen ausblenden.
 - Vom Knoten im Formelbuch direkt zu passenden Aufgaben im Trainer und zurück.
 - Prüfungsmodus auf Zeit, mit Auswertung pro Thema.
+- Offizielle Skripte und Folien mit Login: kapitelweise lesen, suchen und drucken; Dozierende laden selbst hoch, eine
+  KI prüft und gestaltet, die Dozierenden geben frei (Zustimmung der FHNW nötig, `docs/AUFGABEN.md`, «Später»).
+- Rückmeldungen zu jeder Stelle (Fehler, Vorschläge) mit sichtbarem Stand: neu, in Arbeit, umgesetzt, abgelehnt.
 - MATLAB-, Simulink- und PLECS-Vorlagen pro Modul zum Herunterladen.
 - Lernlabor auf das Niveau der Module ausbauen: Diode, Transistor, Operationsverstärker; Fächer Elektromagnetismus,
   Physik, Chemie, Mathematik.
