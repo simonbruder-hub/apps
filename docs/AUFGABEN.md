@@ -225,11 +225,12 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
       `apps`, Adresse der Lern-Apps (GitHub-Organisation oder eigene Domain), Supabase für die Ablage.
    5. Sprachen-App: läuft mit dem Spanisch-Trainer A1 (Schritt 4). Weiter: Quiz A1 und Zusammenfassungen im gleichen
       Design, Quellen aus dem Study Hub hierher, die Vorlage auf das neue Design umstellen; feste Daten aus den Texten
-      nehmen (`a1.js`: «Wie Teil 2 am 17.12.»), eigenes Prüfungsdatum wie in der ET-App; dann A2 und höher, später
-      Englisch.
+      nehmen (`a1.js`: «Wie Teil 2 am 17.12.»), den Kern der ET-App übernehmen (Themen, eigene Prüfung, Wiederholen
+      nach Plan, eigenes Prüfungsdatum, offline), dann Verbkarte, Vorlesen und Konjugationstabelle (Ideen vom
+      16.12.2026 in `docs/UEBERSICHT.md`, «Ideen für Sprachen»); dann A2 und höher, später Englisch.
    6. ET-App: läuft mit RADS, MSEE und ELE. Erledigt: Themen wählen, eigene Prüfung und Wiederholen nach Plan (PR
-      `simonbruder-hub/apps#29`, Entscheid oben). Weiter: Installieren und offline (Modul beim Öffnen speichern).
-      Zuerst die Module der nächsten Prüfungen (mev, ele und rads mündlich), dann das
+      `simonbruder-hub/apps#29`, Entscheid oben); installierbar und offline, jedes Modul beim ersten Öffnen ganz (PR
+      `simonbruder-hub/apps#30`, `et/README.md`). Weiter: Zuerst die Module der nächsten Prüfungen (mev, ele und rads mündlich), dann das
       Blockmodul, danach laufend nach Bedarf. Später PDF-Prüfungen aus LaTeX, Formelbuch, Ablage und das Lernlabor,
       ausgebaut auf das Niveau der Module (Wunsch von Simon).
    7. Lebenslauf-App (Bereich Bewerben): im Formular mit Vorschau ausfüllen oder die LaTeX-Vorlage herunterladen;

@@ -19,6 +19,8 @@ export default defineConfig({
     locale: 'de-CH',
     timezoneId: 'Europe/Zurich',
     trace: 'retain-on-failure',
+    // Ohne Service Worker, damit jeder Test frisch vom Server lädt; tests/e2e/offline.spec.mjs erlaubt ihn
+    serviceWorkers: 'block',
     launchOptions,
   },
   projects: [

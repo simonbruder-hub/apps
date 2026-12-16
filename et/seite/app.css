@@ -497,8 +497,24 @@ ol.weg li { margin-bottom: 6px; }
 .zeile.aus:hover { background: none; }
 .zeile.aus .rund { background: var(--zone); color: var(--muted); }
 .modulwahl main { padding-bottom: 32px; }
-.fuss { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 32px; padding-bottom: 48px; color: var(--muted); font-size: 16px; }
+.fuss { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px 24px; padding-top: 32px; padding-bottom: 48px; color: var(--muted); font-size: 16px; }
 .fuss p { margin: 0; }
+.fuss-text { display: grid; gap: 8px; max-width: 60ch; }
+.fuss-aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.fuss .knopf { min-height: 44px; font-size: 16px; }
+
+/* Offline: Haken am Kürzel für gespeicherte Module, ohne Netz die übrigen gedämpft (start.js) */
+.zeile .rund { position: relative; }
+.zeile .haken { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 22px; height: 22px;
+  border-radius: 50%; background: var(--akzent); color: var(--bg); box-shadow: 0 0 0 2px var(--bg); }
+.zeile .haken svg.icon, .haken-klein svg.icon { width: 14px; height: 14px; stroke-width: 3; }
+.haken-klein { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 8px; vertical-align: -4px;
+  border-radius: 50%; background: var(--akzent); color: var(--bg); }
+.zeile.ohne-netz { color: var(--muted); }
+.zeile.ohne-netz .rund { background: var(--zone); color: var(--muted); }
+.ohne-netz-seite { display: grid; justify-items: start; gap: 16px; padding-top: 48px; padding-bottom: 48px; }
+.ohne-netz-seite > * { margin: 0; }
+.ohne-netz-seite p { max-width: 60ch; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

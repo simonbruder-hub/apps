@@ -886,6 +886,19 @@ const ladeSkript = src => skripte[src] ||= new Promise((ok, nein) => {
 // KaTeX liegt bei den gemeinsamen Dateien (in der App eine Ebene höher), die Generatoren neben der Seite
 const BASIS = document.documentElement.dataset.basis || '';
 const ladeTrainer = () => Promise.all([ladeSkript(BASIS + 'katex/katex.min.js'), ladeSkript('trainer/gen.js')]);
+
+// Offline (nur in der ET-App, nicht als einzelne Seite): der Service Worker liegt bei der Modulwahl. Hatte die Seite
+// beim Laden noch keinen (erster Besuch), bittet sie ihn danach, das ganze Modul zu speichern; sonst speichert er es
+// selbst bei jedem Öffnen.
+if (BASIS && 'serviceWorker' in navigator) {
+  const warDa = Boolean(navigator.serviceWorker.controller);
+  addEventListener('load', () => {
+    navigator.serviceWorker.register(BASIS + 'sw.js')
+      .then(() => navigator.serviceWorker.ready)
+      .then(reg => { if (!warDa && reg.active) reg.active.postMessage({ speichern: location.pathname }); })
+      .catch(() => { /* ohne Offline weiter */ });
+  });
+}
 const ladeFehler = e => { haupt.innerHTML = `<div class="wrap laden">Der Trainer liess sich nicht laden (${esc(e.message)}).</div>`; };
 
 // Formeln in den Aufgaben ($...$ und $$...$$) wie beim Bauen: lange Formeln an «,\ » geteilt, damit sie umbrechen

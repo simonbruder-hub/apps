@@ -9,6 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { escH, gemeinsamKopieren, hier, katalog, zeichenInline } from './teile.mjs';
 
 const k = katalog();
@@ -26,6 +27,17 @@ fs.rmSync(aus, { recursive: true, force: true });
 fs.mkdirSync(aus, { recursive: true });
 gemeinsamKopieren(aus);
 fs.copyFileSync(path.join(hier, 'seite', 'start.js'), path.join(aus, 'start.js'));
+
+/** Alle Dateien unter einem Ordner, relativ zur Ausgabe und mit «/»; «index.html» heisst wie sein Ordner («rads/») */
+function dateienUnter(ordner) {
+  const liste = [];
+  for (const e of fs.readdirSync(ordner, { withFileTypes: true })) {
+    const voll = path.join(ordner, e.name);
+    if (e.isDirectory()) liste.push(...dateienUnter(voll));
+    else liste.push(path.relative(aus, voll).split(path.sep).join('/').replace(/(^|\/)index\.html$/, '$1') || './');
+  }
+  return liste.sort();
+}
 
 // ---------- Module bauen ----------
 
@@ -51,7 +63,7 @@ for (const m of k.module) {
     Object.assign(eintrag, {
       da: true, stand: d.stand || '', pruefung: d.pruefung, kapitel: d.kapitel.length, karten: d.karten.length,
       quiz: d.quiz.filter(q => q.id !== 'generalprobe').length, generalprobe: d.quiz.some(q => q.id === 'generalprobe'),
-      trainer: d.trainer ? d.trainer.themen.length : 0,
+      trainer: d.trainer ? d.trainer.themen.length : 0, dateien: dateienUnter(ziel),
     });
   } catch (e) {
     fs.rmSync(ziel, { recursive: true, force: true });
@@ -84,8 +96,14 @@ function zeile(m) {
   const daten = ` data-kuerzel="${escH(m.kuerzel)}" data-modul="${escH(kuerzel)}" data-pruefung="${escH(p.titel || 'Prüfung')}"`
     + ` data-datum="${escH(p.datum || '')}" data-wann="${escH(p.datum ? wann : '')}"`;
   const termin = `<span class="neben termin"${p.datum ? '' : ' hidden'}>${escH(p.titel || 'Prüfung')} · <span class="wann">${escH(p.datum ? wann : '')}</span> · <span class="tage"></span></span>`;
-  return `<li><a class="zeile" href="${escH(m.kuerzel)}/"${daten}>${rund}<span class="text"><span class="name">${escH(m.name)}</span>`
-    + `${termin}<span class="neben">${escH(inhalt)}</span></span>`
+  // Offline (start.js): Haken am Kürzel, wenn alle Dateien des Moduls gespeichert sind; ohne Netz sonst gedämpft
+  const offline = ` data-dateien="${escH(m.dateien.join(' '))}"`;
+  const haken = '<span class="haken" hidden><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>';
+  return `<li><a class="zeile" href="${escH(m.kuerzel)}/"${daten}${offline}><span class="rund kuerzel">${escH(kuerzel)}${haken}</span>`
+    + `<span class="text"><span class="name">${escH(m.name)}</span>`
+    + `${termin}<span class="neben inhalt">${escH(inhalt)}</span>`
+    + '<span class="neben offline-text" hidden>Ohne Netz: noch nicht auf diesem Gerät gespeichert</span>'
+    + '<span class="sr-only offline-sr" hidden>, offline gespeichert</span></span>'
     + '<span class="pfeil"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></a></li>';
 }
 
@@ -96,6 +114,41 @@ const stand = module.map(m => m.stand || '').sort().at(-1);
 fs.writeFileSync(path.join(aus, 'index.html'), fs.readFileSync(path.join(hier, 'seite', 'start.html'), 'utf8')
   .replace('<!--ZEICHEN-->', zeichenInline()).replace('<!--GRUPPEN-->', teile)
   .replace('<!--STAND-->', stand ? `Stand der Notizen: ${datumCH(stand)}. ` : ''));
+
+// ---------- Installieren und offline ----------
+// Manifest und Icons zum Installieren; der Service Worker bekommt die Liste der Dateien und eine Fassung aus ihrem
+// Inhalt: Ändert sich eine Datei, holt er beim nächsten Besuch mit Netz die Modulwahl und die gespeicherten Module neu.
+for (const f of ['icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png']) {
+  fs.copyFileSync(path.join(hier, 'seite', f), path.join(aus, f));
+}
+const manifest = {
+  name: 'ET-App', short_name: 'ET-App',
+  description: 'Lernen für die Module der Elektrotechnik an der FHNW: Trainer, Karten, Quiz und Generalprobe pro Modul.',
+  lang: 'de-CH', id: './', start_url: './', scope: './', display: 'standalone',
+  background_color: '#FBFAF7', theme_color: '#FBFAF7', categories: ['education'],
+  icons: [
+    { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+  ],
+};
+fs.writeFileSync(path.join(aus, 'manifest.webmanifest'), JSON.stringify(manifest, null, 2) + '\n');
+
+const modulDateien = Object.fromEntries(module.filter(m => m.da).map(m => [m.kuerzel, m.dateien]));
+const imModul = new Set(Object.values(modulDateien).flat());
+// Die PNGs braucht nur das Installieren (mit Netz), sw.js liest der Browser selbst
+const grund = dateienUnter(aus).filter(f => !imModul.has(f) && !f.endsWith('.png') && f !== 'sw.js');
+const pruef = createHash('sha256');
+for (const f of [...grund, ...imModul].sort()) {
+  pruef.update(`${f}\n`);
+  pruef.update(fs.readFileSync(path.join(aus, f.endsWith('/') || f === './' ? path.join(f, 'index.html') : f)));
+}
+const liste = { version: pruef.digest('hex').slice(0, 16), grund, module: modulDateien };
+const sw = fs.readFileSync(path.join(hier, 'seite', 'sw.js'), 'utf8');
+const leer = "const LISTE = { version: '', grund: [], module: {} };";
+if (!sw.includes(leer)) throw new Error('seite/sw.js: die Zeile mit LISTE fehlt');
+fs.writeFileSync(path.join(aus, 'sw.js'), sw.replace(leer, `const LISTE = ${JSON.stringify(liste)};`));
 
 const gebaut = module.filter(m => m.da).map(m => m.kuerzel);
 console.log(`ET-App in ${path.relative(hier, aus) || '.'}: ${gebaut.length ? gebaut.join(', ') : 'nur die Modulwahl'}`
