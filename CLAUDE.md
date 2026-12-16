@@ -66,7 +66,8 @@ python3 gemeinsam/logo/logo.py  # im Repo-Ordner: Logo und Zeichen der Apps neu 
   `launchOptions.executablePath` anlegen (nicht committen) und `npx playwright test -c playwright.local.config.ts`.
 - ET-App: die Diagramme (Mermaid) brauchen Chromium, lokal mit `PW_CHROMIUM=/opt/pw-browsers/chromium`. Pages holt
   Vault und Study Hub mit dem Secret `LERNEN_TOKEN` und baut jede Nacht neu. Inhalte aus `quellen/` im Vault (Skripte
-  der Dozierenden) nie kopieren.
+  der Dozierenden) nie kopieren. Namen der Dozierenden nur in `personen` im Vault, nie in diesem öffentlichen
+  Repo (auch nicht in Tests, Commits oder PRs).
 - `npm run build:single` in Taktwerk überschreibt `download/taktwerk.html`; nicht mitcommitten, ausser gewollt.
 - Semesterplaner: Die Stundenpläne der Hochschule (`planer/web/public/daten/`) nie ins Repo, die Tests nutzen
   erfundene Daten. Eigene `.npmrc` mit `legacy-peer-deps=true`, sonst bricht `npm install` ab.

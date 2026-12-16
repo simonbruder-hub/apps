@@ -26,6 +26,49 @@ if (!quelle || !ziel) {
 const warnungen = [];
 const warn = text => warnungen.push(text);
 
+// ---------- Namen der Dozierenden ----------
+// Im Vault stehen sie im Vorspann von 00_start.md: «personen: [N. Name, Name]». Bis die Website offiziell ist, kommen
+// sie nicht auf die Seite (Simon, 16.12.2026). Die Liste bleibt im privaten Vault. Auf GitHub nennen auch die Warnungen
+// keine Namen, denn die Protokolle der Website sind öffentlich.
+const github = Boolean(process.env.GITHUB_ACTIONS);
+const startDatei = path.join(quelle, '00_start.md');
+const personen = fs.existsSync(startDatei)
+  ? String(vorspann(fs.readFileSync(startDatei, 'utf8')).daten.personen || '').replace(/^\[|\]$/g, '').split(',')
+    .map(n => n.trim().replace(/^["']|["']$/g, '')).filter(Boolean)
+  : [];
+const reText = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+const nachLaenge = a => [...new Set(a)].sort((x, y) => y.length - x.length);
+// Zu «N. Name» zählt auch der Nachname allein, aber nur in Klammern oder nach «von»: als freies Wort könnte er ein
+// Fachbegriff sein. Namen ohne Initial gelten überall.
+const namenVoll = nachLaenge(personen);
+const namenAlle = nachLaenge([...personen, ...personen.filter(n => /\.\s*\S+$/.test(n)).map(n => n.split(/\s+/).at(-1))]);
+const ODER = a => a.map(reText).join('|');
+// Wortgrenzen auch im JSON-Text, wo ein Zeilenwechsel als \n steht
+const VOR = '(?<=^|[^\\p{L}\\p{N}]|\\\\[nrt])';
+const RAND = '(?![\\p{L}\\p{N}])';
+const namenMuster = personen.length ? [
+  new RegExp(`\\s*\\(\\s*(?:${ODER(namenAlle)})\\s*\\)`, 'gu'),
+  new RegExp(`\\s+(?:von|nach|bei)\\s+(?:${ODER(namenAlle)})${RAND}`, 'gu'),
+  new RegExp(`\\s*${VOR}(?:${ODER(namenVoll)})${RAND}`, 'gu'),
+] : [];
+const ohneNamen = s => namenMuster.reduce((x, re) => x.replace(re, ''), s);
+// Prüft den fertigen Text: Namen aus der Liste, die stehen geblieben sind, und Formen wie «N. Name» ohne Eintrag
+function namenPruefen(text, wo) {
+  const rest = namenAlle.length ? text.match(new RegExp(`${VOR}(?:${ODER(namenAlle)})${RAND}`, 'gu')) || [] : [];
+  if (rest.length) warn(`${rest.length}-mal ein Name aus «personen» in ${wo}${github ? '' : ` (${[...new Set(rest)].join(', ')})`}`);
+  const sichtbar = text.replace(/\\[nrt]/g, ' ').replace(/<annotation[^>]*>[\s\S]*?<\/annotation>/g, '').replace(/<[^>]+>/g, ' ');
+  const fremd = [];
+  for (const m of sichtbar.matchAll(/(?<![\p{L}\p{N}.])\p{Lu}\.\s?\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?(?![\p{L}\p{N}])/gu)) {
+    const vor = sichtbar.slice(Math.max(0, m.index - 12), m.index);
+    // Einheiten am Satzende sind keine Namen: «pro 10 K. Betrieb», «in A. Das», «As/V. Beim», «C-G. Richtig»
+    if (/(?:\d\s*|\bin\s)$/u.test(vor) || !/(?:^|[\s(«"„])$/u.test(vor)) continue;
+    fremd.push(m[0]);
+  }
+  const n = new Set(fremd).size;
+  if (n) warn(`${n === 1 ? 'ein möglicher Name' : `${n} mögliche Namen`} (Initial und Nachname) in ${wo}, nicht in «personen» von 00_start.md`
+    + (github ? '' : `: ${[...new Set(fremd)].join(', ')}`));
+}
+
 // ---------- Markdown mit Formeln, Callouts und Links ----------
 
 const md = new MarkdownIt({ html: false, linkify: false, typographer: false });
@@ -197,7 +240,7 @@ const alle = dateien(quelle).map(p => {
   else if (name === 'fallenliste.md') art = 'fallen';
   else if (!art && /^k\d+_/.test(name)) art = 'kapitel';
   const kapitel = +(daten.kapitel || (name.match(/^k(\d+)_/) || [])[1] || 0);
-  return { p, name, art, kapitel, daten, text: rest };
+  return { p, name, art, kapitel, daten, text: ohneNamen(rest) };
 });
 const finde = art => alle.filter(d => d.art === art);
 
@@ -434,7 +477,9 @@ if (!geteilt) gemeinsamKopieren(ziel);
 if (trainer) {
   // Der Trainer rechnet im Browser: seine Generatoren liegen neben der Seite, KaTeX bei den gemeinsamen Dateien
   fs.mkdirSync(path.join(ziel, 'trainer'), { recursive: true });
-  fs.copyFileSync(path.join(trOrdner, 'gen.js'), path.join(ziel, 'trainer', 'gen.js'));
+  const gen = ohneNamen(fs.readFileSync(path.join(trOrdner, 'gen.js'), 'utf8'));
+  namenPruefen(gen, 'trainer/gen.js');
+  fs.writeFileSync(path.join(ziel, 'trainer', 'gen.js'), gen);
 }
 const name = (katalog().module.find(m => m.kuerzel === modulKuerzel) || {}).name || '';
 if (!name) warn(`Modul ${modulKuerzel} fehlt im Modulkatalog (module.json)`);
@@ -464,6 +509,8 @@ let json = JSON.stringify(daten);
 const bilder = await svgs(diagramme);
 json = json.replace(/<div class=\\"diagramm scroll\\" data-d=\\"(\d+)\\"><\/div>/g,
   (_, i) => JSON.stringify(`<div class="diagramm scroll">${bilder[i]}</div>`).slice(1, -1));
+json = ohneNamen(json);
+namenPruefen(json, 'daten.json');
 fs.writeFileSync(path.join(ziel, 'daten.json'), json);
 
 console.log(`Kapitel ${kapitel.length}, Karten ${karten.length}, Quiz ${quiz.map(q => `${q.id} (${q.fragen.length})`).join(', ')}, ` +

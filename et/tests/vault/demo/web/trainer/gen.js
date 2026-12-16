@@ -1,4 +1,4 @@
-// Erfundener Trainer fuer die Tests der ET-App, im Format der Trainer im Vault: Generatoren
+// Erfundener Trainer fuer die Tests der ET-App (Skript Q. Testperson), im Format der Trainer im Vault: Generatoren
 (function (root) {
 let zufall = Math.random;
 const pick = a => a[Math.floor(zufall() * a.length)];

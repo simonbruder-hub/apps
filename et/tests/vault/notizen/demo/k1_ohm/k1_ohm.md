@@ -8,6 +8,9 @@ stand: 2026-12-01
 
 [Start](../00_start.md) · [Karten](k1_karten.md)
 
+> [!info] Stand und Quelle
+> Nach den Folien von Q. Testperson und dem Skript (Probeling). Werte wie in Tabelle 2 (Testperson).
+
 ## Merkkern
 
 > [!tip] Merkkern
