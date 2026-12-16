@@ -19,6 +19,20 @@ GEN.g_ohm = () => {
     hinweis: '$I = \\frac{U}{R}$', zw: 'Teile ' + u + ' durch ' + r + '.',
     rechenweg: ['$I = \\frac{U}{R}$', '$I = \\frac{' + u + '}{' + r + '} = ' + i + '\\,\\mathrm{A}$'], min: 1, pkt: 1};
 };
+GEN.g_reihe = () => {
+  const r1 = pick([2, 3, 4]);
+  const r2 = pick([5, 6]);
+  const O = x => '$' + x + '\\,\\Omega$';
+  return {thema: 'reihe', typ: 'sc', fig: '', frage: 'Wie gross ist der Gesamtwiderstand von $R_1 = ' + r1 + '\\,\\Omega$ und $R_2 = ' + r2 + '\\,\\Omega$ in Reihe?',
+    optionen: mischen([
+      {text: O(r1 + r2), ok: true, warum: 'In Reihe werden die Werte addiert.'},
+      {text: O((r1 * r2 / (r1 + r2)).toFixed(2)), ok: false, warum: 'So rechnet man die Parallelschaltung.'},
+      {text: O(r1 * r2), ok: false, warum: 'Produkt statt Summe.'},
+      {text: O(r2 - r1), ok: false, warum: 'Differenz statt Summe.'},
+    ]),
+    hinweis: '$R = R_1 + R_2$', zw: 'Addiere ' + r1 + ' und ' + r2 + '.',
+    rechenweg: ['$R = R_1 + R_2$', '$R = ' + r1 + ' + ' + r2 + ' = ' + (r1 + r2) + '\\,\\Omega$'], min: 1, pkt: 1};
+};
 const RF = {ohm: [['Ohm ist Volt pro Ampere.', true, 'Aus $R = U / I$.'], ['Ein Kurzschluss hat einen grossen Widerstand.', false, 'Fast keinen.']]};
 GEN.rf_ohm = () => { const s = pick(RF.ohm); return {thema: 'ohm', typ: 'rf', frage: s[0], r: s[1], warum: s[2], min: 0.5, pkt: 1}; };
 function erzeuge(id) { for (let i = 0; i < 4000; i++) { const q = GEN[id](); if (q) return q; } throw new Error('Kein Item fuer ' + id); }

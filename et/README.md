@@ -5,6 +5,9 @@ Elektrotechnik an der FHNW lernen: eine Modulwahl und pro Modul eine Lernseite a
 
 Pro Modul: Start mit Prüfung und Stand, Trainer (Themen, drei Stufen, immer neue Zahlen), Karten im Stapel, Quiz
 (Prüfung auf Zeit oder Üben mit Erklärung), Generalprobe, Fallen mit den eigenen Fehlern, Kapitel zum Nachlesen.
+Nicht nur für die Prüfung: «Meine Themen» schränkt das Lernen auf einzelne Themen ein, die eigene Prüfung zieht Fragen
+für eine wählbare Dauer, und «Heute wiederholen» bringt Karten und Fehler nach Plan zurück (siehe «Themen und
+Wiederholen»).
 Das Prüfungsdatum aus den Notizen ist eine Vorgabe: Unter «Die Prüfung» setzt jede Person ihr eigenes Datum oder
 «keine Prüfung» (`lernen-<kürzel>-pruefung`); Countdown und Modulwahl rechnen damit.
 
@@ -47,6 +50,30 @@ der Website nur dieses, die Pages-Seite auf GitHub zeigt den Fehler.
 den Nachnamen allein (zu «N. Name») nur in Klammern und nach diesen Wörtern, als freies Wort könnte er ein Fachbegriff
 sein. Die Liste steht nur im privaten Vault, nie in diesem öffentlichen Repo. Reste und Formen wie «N. Name», die nicht
 in der Liste stehen, meldet der Bau als Warnung, auf GitHub ohne den Namen (die Protokolle dort sind öffentlich).
+
+## Themen und Wiederholen
+
+**Themen** leitet der Bau aus den Nummern der Abschnitte ab (`## 2.1 …`, `## FS 3 …`): Hat ein Kapitel mindestens
+zwei verschiedene Nummern, ist jede ein Thema, sonst ist das Kapitel ein Thema. Karten erhalten ihr Thema aus der
+Gruppe (`## 2.1 …`), Quizfragen aus der Klammer im Teil (`## Teil A (2.1 bis 2.3)`), Fragen der Generalprobe aus
+`fs` oder dem Block, Trainer-Themen aus `skript`; ohne Nummer gelten die Themen des Kapitels. Findet der Bau gar
+keins, warnt er.
+
+**Meine Themen** (`lernen-<kürzel>-themen`, ohne Eintrag alle) wählt man auf dem Start des Moduls. Karten, Trainer,
+eigene Prüfung und «Heute wiederholen» nehmen nur diese Themen.
+
+**Wiederholen nach Plan:** Karten mit «Nochmal» oder «Unsicher» kommen morgen wieder, mit «Gewusst» eine Stufe weiter
+(nach 3, 7, 14 und 30 Tagen; vor dem Termin gewusst bleibt die Stufe). Fehler aus Quiz und Trainer kommen nach 1, 3
+und 7 Tagen wieder; richtig gelöst rücken sie weiter, nach dem dritten Mal sitzen sie. Kein Abstand reicht über das
+Prüfungsdatum hinaus. «Heute wiederholen» im Kopf sammelt, was fällig ist: zuerst Karten, dann Fragen (im Modus
+Üben), dann der Trainer. Ältere Stände ohne Plan übernimmt die Seite beim Laden.
+
+**Eigene Prüfung** (`lernen-<kürzel>-dauer`): Fragen aus allen Quiz und der Generalprobe der gewählten Themen,
+abwechselnd aus jedem Thema, bis 85 Prozent der Dauer gefüllt sind (Zeit pro Frage aus der Generalprobe, sonst aus
+dem Quiz). Auf Zeit, ohne Tipps, Auswertung am Schluss nach Thema; ein Fehler zählt bei der Frage in ihrem Quiz.
+
+Ohne anstehende Prüfung (Datum vorbei oder «keine Prüfung») zeigt der Kopf das Modul statt der Prüfung und die eigene
+Prüfung statt der Generalprobe.
 
 ## Website
 

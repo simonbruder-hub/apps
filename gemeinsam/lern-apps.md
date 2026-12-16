@@ -18,8 +18,13 @@ oder neu baut, hält sich an diese Seite.
 - **Farbe als Signal:** Hauptknopf dunkel (Tintenfarbe), die Farbe der App nur für Band, Markierungen und Fokus.
   Grün nur für richtig, Rot nur für falsch und Korrekturen, Gelbbraun für halb richtig.
 - **Kontrast:** Text 4.5:1, Ränder von Eingabefeldern und Chips 3:1, hell und dunkel. axe prüft jede Lernseite in der CI.
-- **Lernen:** sofortige Rückmeldung mit Erklärung, Fehler kommen wieder (nach drei Aufgaben, dann nach 1, 3 und 7 Tagen),
-  Prüfung auf Zeit mit Auswertung erst am Schluss, Stand nur im Browser.
+- **Lernen:** sofortige Rückmeldung mit Erklärung. Fehler kommen wieder (nach drei Aufgaben, dann nach 1, 3 und 7
+  Tagen), gewusste Karten nach 3, 7, 14 und 30 Tagen, kein Abstand über die Prüfung hinaus; «Heute wiederholen»
+  sammelt, was fällig ist. Stand nur im Browser.
+- **Nicht nur für die Prüfung** (Simon, 16.12.2026): Themen wählen («Meine Themen») und eine eigene Prüfung aus den
+  gewählten Themen mit wählbarer Dauer (auf Zeit, ohne Hilfe, Auswertung erst am Schluss, nach Thema). Ohne anstehende
+  Prüfung zeigt der Kopf das Fach statt der Prüfung. Gilt für alle Lern-Apps (ET-App seit PR `simonbruder-hub/apps#29`,
+  Sprachen in Schritt 5).
 - **Für alle, nicht nur für Simon:** Termine aus den Notizen sind nur Vorgaben. Andere Klassen schreiben an anderen
   Tagen, und Prüfungen werden verschoben: jede Person kann ihr Prüfungsdatum im Browser ändern, leer heisst «keine
   Prüfung» (ET-App: im Modul unter «Die Prüfung», Schlüssel `lernen-<kürzel>-pruefung`). Keine festen Daten in

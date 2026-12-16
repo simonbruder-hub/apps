@@ -422,6 +422,71 @@ if (fs.existsSync(path.join(trOrdner, 'gen.js')) && fs.existsSync(path.join(trOr
   };
 }
 
+// ---------- Themen ----------
+// Ein Thema ist eine Nummer der obersten Ebene in den Abschnitten der Kapitel. Hat ein Kapitel Abschnitte mit mehreren
+// solchen Nummern (msee: FS 1 bis 9, ele: 1 bis 7), wird jede Nummer ein Thema, sonst ist das ganze Kapitel ein Thema
+// (rads: 1, 2, 3). Karten, Quizfragen und Trainer finden ihr Thema über die Nummern am Anfang ihrer Gruppe, ihres
+// Teils oder ihrer Quelle («FS 7 bis 9», «Kap. 2 und 3», «Skript 2.4.4, 2.5»), sonst über ihr Kapitel. In der App
+// wählt man damit aus, was man lernt: Karten, Trainer, eigene Prüfung und Wiederholen.
+
+const VOR_NR = '(?:FS|Skript|Kap\\.|Kapitel)\\s*';
+const NR = '\\d+(?:\\.\\d+)*';
+const NR_KOPF = new RegExp(`^(?:${VOR_NR})?(${NR})((?:\\s*(?:,|und|bis)\\s*(?:${VOR_NR})?${NR}(?![\\d/]))*)(?![\\d/])`);
+const NR_WEITER = new RegExp(`(,|und|bis)\\s*(?:${VOR_NR})?(${NR})`, 'g');
+// Nummern der obersten Ebene am Anfang eines Titels: «FS 7 bis 9» gibt 7, 8, 9, «2.4.6 und 2.5» gibt 2
+function nummern(text) {
+  const m = String(text ?? '').trim().match(NR_KOPF);
+  if (!m) return [];
+  const oben = s => +s.split('.')[0];
+  const aus = new Set([oben(m[1])]);
+  let vorher = oben(m[1]);
+  for (const x of m[2].matchAll(NR_WEITER)) {
+    const n = oben(x[2]);
+    if (x[1] === 'bis') for (let i = vorher; i <= n; i++) aus.add(i); else aus.add(n);
+    vorher = n;
+  }
+  return [...aus].sort((a, b) => a - b);
+}
+const ohneNummer = s => { const t = String(s).trim(), m = t.match(NR_KOPF); return m ? t.slice(m[0].length).replace(/^[\s:.,]+/, '') : t; };
+
+const themen = [];
+for (const k of kapitel) {
+  const mitNr = k.abschnitte.map(a => ({ titel: a.titel, n: nummern(a.titel) })).filter(x => x.n.length);
+  const oben = [...new Set(mitNr.flatMap(x => x.n))].sort((a, b) => a - b);
+  const neu = oben.length >= 2
+    ? oben.map(t => {
+      const a = mitNr.find(x => x.n.length === 1 && x.n[0] === t) || mitNr.find(x => x.n.includes(t));
+      return { id: String(t), kurz: /^FS\b/.test(a.titel) ? `FS ${t}` : String(t), name: ohneNummer(a.titel), kapitel: k.nr };
+    })
+    : [{ id: String(oben[0] ?? k.nr), kurz: String(oben[0] ?? k.nr), name: k.titel, kapitel: k.nr }];
+  for (const t of neu) {
+    if (themen.some(x => x.id === t.id)) warn(`Thema ${t.id} gibt es in Kapitel ${t.kapitel} ein zweites Mal`);
+    else themen.push(t);
+  }
+}
+const themenIds = new Set(themen.map(t => t.id));
+// Erste Liste von Nummern, die Themen trifft, sonst die Themen des Kapitels, sonst alle (mit Warnung)
+function themaVon(wo, listen, kap) {
+  for (const n of listen) {
+    const a = n.map(String).filter(i => themenIds.has(i));
+    if (a.length) return a;
+  }
+  const vomKapitel = themen.filter(t => t.kapitel === kap).map(t => t.id);
+  if (vomKapitel.length) return vomKapitel;
+  warn(`${wo}: kein Thema gefunden (keine passende Nummer am Anfang, kein Kapitel ${kap})`);
+  return [...themenIds];
+}
+const inKlammern = s => (String(s).match(/\(([^()]*)\)\s*$/) || [])[1] || '';
+for (const k of karten) k.th = themaVon(`Karte «${k.gruppe}»`, [nummern(k.gruppe)], k.kapitel);
+for (const q of quiz) {
+  for (const f of q.fragen) {
+    f.th = q.id === 'generalprobe'
+      ? themaVon(`Generalprobe F${f.nr}`, [nummern(f.teil), nummern((q.bloecke || [])[f.kap - 1])], f.kap)
+      : themaVon(`Quiz ${q.id} F${f.nr}`, [nummern(inKlammern(f.teil))], q.kapitel);
+  }
+}
+if (trainer) for (const t of trainer.themen) t.th = themaVon(`Trainer ${t.id}`, [nummern(t.skript)], t.kap);
+
 // ---------- Eigene Fallen ----------
 
 const fallenDatei = finde('fallen')[0];
@@ -503,7 +568,7 @@ const daten = {
     titel: startTitel.replace(new RegExp(`^${modulKuerzel}\\s+`, 'i'), ''), datum,
     zeilen: pruefZeilen.filter(r => r[0] !== 'Wann').map(r => [r[0], r[1]]), wann,
   },
-  kapitel, karten, quiz, eigeneFallen, trainer,
+  themen, kapitel, karten, quiz, eigeneFallen, trainer,
 };
 let json = JSON.stringify(daten);
 const bilder = await svgs(diagramme);
@@ -513,7 +578,7 @@ json = ohneNamen(json);
 namenPruefen(json, 'daten.json');
 fs.writeFileSync(path.join(ziel, 'daten.json'), json);
 
-console.log(`Kapitel ${kapitel.length}, Karten ${karten.length}, Quiz ${quiz.map(q => `${q.id} (${q.fragen.length})`).join(', ')}, ` +
+console.log(`Kapitel ${kapitel.length}, Themen ${themen.length}, Karten ${karten.length}, Quiz ${quiz.map(q => `${q.id} (${q.fragen.length})`).join(', ')}, ` +
   `Trainer ${trainer ? `${trainer.themen.length} Themen` : 'nein'}, ` +
   `Diagramme ${diagramme.length}, eigene Fallen ${eigeneFallen.length}, daten.json ${(json.length / 1024).toFixed(0)} KB`);
 for (const w of warnungen) console.log('Warnung: ' + w);

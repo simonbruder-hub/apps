@@ -153,6 +153,10 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
 - Namen der Dozierenden (16.12.2026, Simon): vorerst nicht auf der Website. Die Liste steht im privaten Vault im
   Vorspann von `00_start.md` (`personen`, PR `simonbruder-hub/fhnw-formelsammlungen_overleaf#7`), der Bau der ET-App
   entfernt diese Namen (PR `simonbruder-hub/apps#28`). Wird die Website offiziell, kommen sie wieder dazu.
+- Lernen nicht nur für die Prüfung (16.12.2026, Simon, für alle Lern-Apps): Themen wählen, eigene Prüfung aus den
+  gewählten Themen (Quiz und Generalprobe, Dauer wählbar, Auswertung erst am Schluss), alle Karten und Fehler nach Plan
+  wiederholen (Karten 1 bis 30 Tage, Fehler 1, 3 und 7 Tage, nie über die Prüfung hinaus). Für mündliche Prüfungen
+  reichen die Karten. Offline: jedes Modul beim ersten Öffnen ganz speichern, nicht alle beim Installieren.
 
 ## Aufgaben
 
@@ -223,8 +227,9 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
       Design, Quellen aus dem Study Hub hierher, die Vorlage auf das neue Design umstellen; feste Daten aus den Texten
       nehmen (`a1.js`: «Wie Teil 2 am 17.12.»), eigenes Prüfungsdatum wie in der ET-App; dann A2 und höher, später
       Englisch.
-   6. ET-App: läuft mit RADS und MSEE (Schritt 4). Weiter: Karten für mündliche Prüfungen, Fehler nach Plan wiederholen,
-      Installieren und offline. Zuerst die Module der nächsten Prüfungen (mev, ele und rads mündlich), dann das
+   6. ET-App: läuft mit RADS, MSEE und ELE. Erledigt: Themen wählen, eigene Prüfung und Wiederholen nach Plan (PR
+      `simonbruder-hub/apps#29`, Entscheid oben). Weiter: Installieren und offline (Modul beim Öffnen speichern).
+      Zuerst die Module der nächsten Prüfungen (mev, ele und rads mündlich), dann das
       Blockmodul, danach laufend nach Bedarf. Später PDF-Prüfungen aus LaTeX, Formelbuch, Ablage und das Lernlabor,
       ausgebaut auf das Niveau der Module (Wunsch von Simon).
    7. Lebenslauf-App (Bereich Bewerben): im Formular mit Vorschau ausfüllen oder die LaTeX-Vorlage herunterladen;
