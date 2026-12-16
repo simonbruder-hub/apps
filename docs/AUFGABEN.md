@@ -207,7 +207,7 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
    3. Designsystem und Startseite (erledigt, PR `simonbruder-hub/apps#21`; Entscheide oben unter «Designsystem»).
    4. Fundament für die Lern-Apps (erledigt, PR `simonbruder-hub/apps#23` und `simonbruder-hub/study-hub#22`;
       Entscheid oben unter «Lern-Apps gebaut»). Erledigt am 16.12.2026: Secret `LERNEN_TOKEN` (läuft
-      am 16.12.2027 ab) und Study Hub privat. Semesterplaner als eigene App (PR folgt, Entscheid oben). Offen bei
+      am 16.12.2027 ab) und Study Hub privat. Semesterplaner als eigene App (PR `simonbruder-hub/apps#26`, Entscheid oben). Offen bei
       Simon: Student Developer Pack beantragen. Nach den Prüfungen: Taktwerk-Updates umziehen, `apps` privat, Study Hub als Ordner nach
       `apps`, Adresse der Lern-Apps (GitHub-Organisation oder eigene Domain), Supabase für die Ablage.
    5. Sprachen-App: läuft mit dem Spanisch-Trainer A1 (Schritt 4). Weiter: Quiz A1 und Zusammenfassungen im gleichen
