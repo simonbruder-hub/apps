@@ -185,3 +185,147 @@ test('Kapitel: Merkkern und Formeln', async ({ page }) => {
   await expect(page.locator('#haupt')).toContainText('Ohmsches Gesetz');
   await expect(page.locator('#haupt .katex').first()).toBeVisible();
 });
+
+// Datum in n Tagen als JJJJ-MM-TT, in der Zeitzone des Browsers
+const tagIn = (page, n) => page.evaluate(n => {
+  const d = new Date(); d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}, n);
+const gespeichert = (page, k) => page.evaluate(k => JSON.parse(localStorage.getItem(`lernen-demo-${k}`)), k);
+
+test('Meine Themen: ein Thema wählen, Karten und Trainer nur dazu, zurück zu allen', async ({ page }) => {
+  const fehler = fehlerSammeln(page);
+  await page.goto('demo/');
+  const gruppe = page.getByRole('group', { name: 'Meine Themen' });
+  await expect(gruppe.getByRole('button')).toHaveText(['Alle', '1 Ohmsches Gesetz', '2 Reihenschaltung']);
+  await expect(gruppe.getByRole('button', { name: 'Alle' })).toHaveAttribute('aria-pressed', 'true');
+  await gruppe.getByRole('button', { name: '2 Reihenschaltung' }).click();
+  await expect(gruppe.getByRole('button', { name: '2 Reihenschaltung' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(gruppe.getByRole('button', { name: 'Alle' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(gruppe.getByRole('button', { name: '2 Reihenschaltung' })).toBeFocused();
+  await expect(page.locator('.held .info')).toContainText('1 von 2 Themen gewählt');
+  expect(await gespeichert(page, 'themen')).toEqual(['2']);
+  await pruefen(page, fehler);
+
+  // Karten und Trainer zeigen nur Thema 2, die Wahl bleibt nach dem Neuladen
+  await page.reload();
+  await bereich(page, 'karten').click();
+  await expect(page.locator('[data-filter="alle"] .zahl')).toHaveText('2');
+  await expect(page.locator('.k-gruppe')).toContainText('Kapitel 2');
+  await expect(page.locator('.themen-zeile')).toContainText('1 von 2 Themen gewählt');
+  await bereich(page, 'trainer').click();
+  await expect(page.locator('[data-tthema]')).toHaveCount(1);
+  await page.locator('[data-twahl="alle"]').click();
+  await expect(page.locator('[data-tlos]')).toHaveText(/Los mit 1 Thema/);
+
+  // «Ändern» führt zur Wahl, das letzte Thema abwählen heisst wieder alle
+  await page.getByRole('link', { name: 'Ändern' }).click();
+  await expect(page).toHaveURL(/#start$/);
+  await page.getByRole('group', { name: 'Meine Themen' }).getByRole('button', { name: '2 Reihenschaltung' }).click();
+  await expect(page.getByRole('group', { name: 'Meine Themen' }).getByRole('button', { name: 'Alle' })).toHaveAttribute('aria-pressed', 'true');
+  expect(await gespeichert(page, 'themen')).toBeNull();
+  expect(fehler).toEqual([]);
+});
+
+test('Eigene Prüfung: Dauer wählen, auf Zeit lösen, Auswertung nach Thema, Fehler zur Quelle', async ({ page }) => {
+  const fehler = fehlerSammeln(page);
+  await page.goto('demo/#quiz');
+  await page.locator('.modi [data-qwahl="eigen"]').click();
+  // Die Dauer aus den Notizen (30 Minuten) ist vorgewählt; alle 6 Fragen passen hinein
+  await expect(page.locator('[data-dauer="30"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.regeln')).toContainText('Alle 6 Fragen zu deinen Themen in 25 Minuten');
+  await pruefen(page, fehler);
+  await page.locator('[data-dauer="10"]').click();
+  await expect(page.locator('[data-dauer="10"]')).toHaveAttribute('aria-pressed', 'true');
+  expect(await gespeichert(page, 'dauer')).toBe(10);
+  await expect(page.locator('.regeln')).toContainText(/Fragen aus 2 Themen in 10 Minuten/);
+  await page.locator('[data-eigen]').click();
+  await expect(page.locator('#uhrzeit')).toHaveText(/^(10:00|9:5\d)$/);
+  await expect(page.locator('.tipp-box')).toHaveCount(0);
+  const n = await page.locator('.segmente button').count();
+  expect(n).toBeGreaterThanOrEqual(2);
+  await page.locator(`[data-springe="${n - 1}"]`).click();
+  await page.locator('[data-q="abgeben"]').click();
+  await page.locator('[data-q="jetzt-abgeben"]').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Auswertung');
+  await expect(page.locator('.seitenkopf')).toContainText('Eigene Prüfung · Prüfung');
+  await expect(page.getByRole('heading', { name: 'Nach Thema' })).toBeVisible();
+  await expect(page.locator('.aufteilung')).toContainText('2 Reihenschaltung');
+  await pruefen(page, fehler);
+  // Jede Frage zählt als Fehler in ihrem eigenen Quiz und kommt morgen wieder
+  const morgen = await tagIn(page, 1);
+  const f = await gespeichert(page, 'fehler');
+  expect(f).toHaveLength(n);
+  for (const e of f) {
+    expect(e.key).toMatch(/^quiz:(k1-quiz_1|generalprobe):\d$/);
+    expect(e.f).toBe(morgen);
+  }
+  expect((await gespeichert(page, 'ergebnisse')).eigen).toHaveLength(1);
+  await page.locator('[data-q="neu"]').click();
+  await expect(page.locator('.modi [data-qwahl="eigen"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.zeile')).toContainText(['10 Minuten']);
+});
+
+test('Heute wiederholen: fällige Karte und Frage nach Plan, alter Stand wird übernommen', async ({ page }) => {
+  const fehler = fehlerSammeln(page);
+  await page.goto('demo/');
+  const [gestern, morgen, in3, in7] = [await tagIn(page, -1), await tagIn(page, 1), await tagIn(page, 3), await tagIn(page, 7)];
+  await page.evaluate(([gestern]) => {
+    localStorage.setItem('lernen-demo-boxen', JSON.stringify({
+      'k2-a5ae62a9': { b: 2, t: Date.now() - 2 * 864e5, s: 0, f: gestern },
+      'k1-d05d104e': { b: 4, t: Date.now() },
+    }));
+    localStorage.setItem('lernen-demo-fehler', JSON.stringify([
+      { art: 'quiz', quiz: 'k1-quiz_1', nr: 2, a: 'A', key: 'quiz:k1-quiz_1:2', d: Date.now() - 864e5, s: 0, f: gestern },
+    ]));
+  }, [gestern]);
+  await page.reload();
+  // Stand von vor dem Plan: sehr sichere Karte in 7 Tagen
+  expect((await gespeichert(page, 'boxen'))['k1-d05d104e']).toMatchObject({ s: 2, f: in7 });
+  const heute = page.locator('.held [data-heute]');
+  await expect(heute).toHaveText(/Heute wiederholen\s*2/);
+  await pruefen(page, fehler);
+
+  // Zuerst die Karte
+  await heute.click();
+  await expect(page).toHaveURL(/#karten$/);
+  await expect(page.locator('[data-filter="faellig"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.fortschritt .zahl')).toHaveText('1 von 1');
+  await page.locator('[data-aufdecken]').click();
+  await page.locator('[data-bew="gewusst"]').click();
+  expect((await gespeichert(page, 'boxen'))['k2-a5ae62a9']).toMatchObject({ s: 1, f: in3 });
+
+  // Dann die Frage, im Modus Üben
+  await page.locator('.leer [data-heute="quiz"]').click();
+  await expect(page).toHaveURL(/#quiz$/);
+  await expect(page.locator('.q-kopf')).toContainText('von 1');
+  await page.locator('[data-opt="C"]').click();
+  await page.locator('[data-q="pruefen"]').click();
+  await expect(page.locator('.urteil')).toContainText('Richtig · Lösung C');
+  await page.locator('[data-q="abgeben"]').click();
+  await expect(page.locator('[data-q="neu"]')).toHaveText('Zum Quiz');
+  expect((await gespeichert(page, 'fehler'))[0]).toMatchObject({ key: 'quiz:k1-quiz_1:2', s: 1, f: in3 });
+  expect(await gespeichert(page, 'ergebnisse')).toBeNull();
+
+  // Nichts mehr fällig: der Kopf führt wieder zum Trainer, die Fallen zeigen den nächsten Termin
+  await bereich(page, 'start').click();
+  await expect(page.locator('.held [data-heute]')).toHaveCount(0);
+  await expect(page.locator('.held .knopf').first()).toHaveText(/Trainer/);
+  await bereich(page, 'fallen').click();
+  await expect(page.locator('.fehler')).toContainText('wieder am');
+  expect(morgen).not.toBe(in3);
+  expect(fehler).toEqual([]);
+});
+
+test('Ohne Prüfung: Kopf mit dem Modul, eigene Prüfung statt Generalprobe', async ({ page }) => {
+  await page.goto('demo/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Test 1: Gleichstrom');
+  await expect(page.locator('.held [data-qwahl="generalprobe"]')).toBeVisible();
+  await page.evaluate(() => localStorage.setItem('lernen-demo-pruefung', JSON.stringify({ datum: '' })));
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Gleichstrom (erfunden)');
+  await expect(page.locator('.held .info')).toHaveText('2 Themen · 5 Karten · 6 Quizfragen');
+  await expect(page.locator('.held [data-qwahl="eigen"]')).toHaveText(/Eigene Prüfung/);
+  await bereich(page, 'fallen').click();
+  await expect(page.locator('.seitenkopf p')).toContainText('nach 1, 3 und 7 Tagen');
+});

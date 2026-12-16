@@ -21,6 +21,9 @@ let uhr = null;
 let tp = null;        // Trainer, bleibt gespeichert: Stufe, Themenwahl, Fortschritt, offene Fehler, gesehene Erklärungen
 let tz = null;        // Trainer, nur diese Sitzung: Ansicht, Aufgabe, Warteschlange, Zähler von heute
 let tuhr = null;
+let wahl = null;      // Meine Themen: gewählte Themen-IDs als Set, null heisst alle
+let eigenQ = null;    // eigene Prüfung oder Wiederholung: Fragen aus mehreren Quiz, gebaut aus qlauf.eigen
+let entwurf = null;   // gezogene Fragen der eigenen Prüfung, bis sie startet
 
 const S = {
   schluessel: k => `lernen-${D ? D.modul.kuerzel : 'modul'}-${k}`,
@@ -80,7 +83,9 @@ const datumKurz = ms => new Date(ms).toLocaleDateString('de-CH', { day: 'numeric
 const mischen = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const zahlLi = h => (String(h).match(/<li>/g) || []).length;
 const karte = id => D.karten.find(k => k.id === id);
-const quizVon = id => D.quiz.find(q => q.id === id);
+const quizVon = id => (eigenQ && eigenQ.id === id ? eigenQ : D.quiz.find(q => q.id === id));
+const quizFrage = (qid, nr) => D.quiz.find(q => q.id === qid)?.fragen.find(f => f.nr === nr);
+const quizTitel = id => (id === 'eigen' ? 'Eigene Prüfung' : quizVon(id)?.titel);
 const fach = id => (boxen[id] || {}).b ?? 0;
 const FACH = ['neu', 'nochmal', 'unsicher', 'sicher', 'sehr sicher'];
 function kartenStand(liste = D.karten) {
@@ -98,6 +103,8 @@ const BILD_STAPEL = `<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="22" y
 function merkeFehler(e) {
   e.key = e.art === 'quiz' ? `quiz:${e.quiz}:${e.nr}` : `karte:${e.id}`;
   e.d = Date.now();
+  e.s = 0;
+  e.f = planTag(PLAN_FEHLER[0]);
   fehler = [e, ...fehler.filter(x => x.key !== e.key)];
   S.schreiben('fehler', fehler);
 }
@@ -105,6 +112,157 @@ function vergissFehler(key) {
   const n = fehler.length;
   fehler = fehler.filter(x => x.key !== key);
   if (fehler.length !== n) S.schreiben('fehler', fehler);
+}
+
+// ---------- Themen und Wiederholen ----------
+// Meine Themen (lernen-<kürzel>-themen, ohne Eintrag alle): Karten, Trainer, eigene Prüfung und «Heute» nehmen nur
+// Inhalte dieser Themen. Jede Karte, Frage und Trainer-Aufgabe trägt ihre Themen in th, der Bau leitet sie ab.
+const themen = () => D.themen || [];
+const imThema = x => !wahl || !x?.th || x.th.some(t => wahl.has(t));
+const themaText = id => { const t = themen().find(x => x.id === id); return t ? `${t.kurz} ${t.name}` : ''; };
+const wahlText = () => (wahl ? `${wahl.size} von ${themen().length} Themen` : `Alle ${themen().length} Themen`);
+const themenLink = () => (wahl ? `<p class="themen-zeile">${esc(wahlText())} gewählt · <a href="#start" data-anker="meine-themen">Ändern</a></p>` : '');
+const themenLeer = was => leer(`Keine ${was} zu deinen Themen`, `Gewählt sind ${wahlText()}. Wähle weitere Themen oder alle.`, '<a class="knopf" href="#start" data-anker="meine-themen">Themen wählen</a>');
+function wahlLesen() {
+  const ids = themen().map(t => t.id);
+  const w = S.lesen('themen', null);
+  const g = Array.isArray(w) ? ids.filter(id => w.includes(id)) : [];
+  wahl = g.length && g.length < ids.length ? new Set(g) : null;
+}
+function wahlSetzen(ids) {
+  wahl = ids.length && ids.length < themen().length ? new Set(ids) : null;
+  if (wahl) S.schreiben('themen', [...wahl]); else S.entfernen('themen');
+  lauf = null;
+  entwurf = null;
+  if (tz) tz.queue = [];
+}
+// Ein Thema an oder aus; das letzte gewählte bleibt
+// «Alle» oder ein Thema an und aus. Ohne gewähltes Thema, oder mit allen, gelten alle.
+function themaKlick(id) {
+  const w = new Set(id === 'alle' ? [] : wahl || []);
+  if (id !== 'alle') { if (w.has(id)) w.delete(id); else w.add(id); }
+  wahlSetzen(themen().map(x => x.id).filter(x => w.has(x)));
+  const y = scrollY;
+  start();
+  scrollTo(0, y);
+  document.querySelector(`[data-mthema="${id}"]`)?.focus({ preventScroll: true });
+}
+
+// Wiederholen nach Plan. Karten nach 1, 3, 7, 14 und 30 Tagen: Nochmal und Unsicher morgen, Gewusst eine Stufe weiter
+// (eine neue Karte in 3 Tagen, vor ihrem Termin gewusst bleibt die Stufe). Fehler aus Quiz und Trainer nach 1, 3 und
+// 7 Tagen, danach sitzen sie. f ist der Tag (JJJJ-MM-TT), ab dem etwas fällig ist; kein Abstand reicht über die Prüfung.
+const PLAN_KARTEN = [1, 3, 7, 14, 30];
+const PLAN_FEHLER = [1, 3, 7];
+const isoVon = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const inTagen = (n, von = heute()) => isoVon(new Date(von.getFullYear(), von.getMonth(), von.getDate() + n));
+const faellig = e => !!e?.f && e.f <= isoVon(heute());
+const pruefungAktiv = () => { const t = termin(); return t.datum ? t.datum >= isoVon(heute()) : !t.eigen && !!D.pruefung.titel; };
+function planTag(n) {
+  const f = inTagen(n);
+  const { datum } = termin();
+  if (!datum || datum <= isoVon(heute())) return f;
+  // Spätestens am Tag vor der Prüfung, ist sie schon morgen, am Prüfungstag
+  const grenze = [inTagen(-1, tagAus(datum)), inTagen(1)].sort()[1];
+  return f < grenze ? f : grenze;
+}
+const wannWieder = f => (!f ? '' : f <= isoVon(heute()) ? 'heute fällig' : f === inTagen(1) ? 'morgen wieder'
+  : `wieder am ${tagAus(f).toLocaleDateString('de-CH', { day: 'numeric', month: 'numeric' })}`);
+// Stand von vor dem Plan: Karten nach ihrem Fach ab der letzten Bewertung, Fehler einen Tag nach dem Fehler
+function planNachholen() {
+  let k = 0, f = 0, tr = 0;
+  for (const e of Object.values(boxen)) if (!e.f && e.t) { e.s = e.b >= 4 ? 2 : e.b === 3 ? 1 : 0; e.f = inTagen(PLAN_KARTEN[e.s], new Date(e.t)); k++; }
+  for (const e of fehler) if (!e.f) { e.s = 0; e.f = inTagen(1, new Date(e.d || Date.now())); f++; }
+  for (const e of Object.values(tp.fehler)) if (!e.f) { e.s = 0; e.f = isoVon(heute()); tr++; }
+  if (k) S.schreiben('boxen', boxen);
+  if (f) S.schreiben('fehler', fehler);
+  if (tr) speichereTrainer();
+}
+// Richtig beantwortet: ist der Fehler fällig, rückt er im Plan weiter, nach dem dritten Mal sitzt er
+function fehlerRichtig(key) {
+  const e = fehler.find(x => x.key === key);
+  if (!e || !faellig(e)) return;
+  e.s = (e.s || 0) + 1;
+  if (e.s >= PLAN_FEHLER.length) { vergissFehler(key); return; }
+  e.f = planTag(PLAN_FEHLER[e.s]);
+  S.schreiben('fehler', fehler);
+}
+// Trainer: offen ist ein Aufgabentyp, der heute noch sauber gelöst werden muss (n) oder fällig ist
+const trainerOffen = e => e.n > 0 || faellig(e);
+const trainerFehler = test => (D.trainer ? Object.keys(tp.fehler).filter(g => {
+  const e = tp.fehler[g], th = themaVon(e.thema);
+  return th && imThema(th) && test(e);
+}) : []);
+function heuteFaellig() {
+  const karten = D.karten.filter(k => imThema(k) && faellig(boxen[k.id]));
+  const fragen = fehler.filter(e => { const f = e.art === 'quiz' && faellig(e) && quizFrage(e.quiz, e.nr); return f && imThema(f); });
+  const trainer = trainerFehler(faellig);
+  return { karten, fragen, trainer, n: karten.length + fragen.length + trainer.length };
+}
+const geheZu = h => { if (location.hash === `#${h}`) route(); else location.hash = h; };
+// «Heute wiederholen»: zuerst die fälligen Karten, dann die Fragen, dann der Trainer
+function heuteStarten(art) {
+  const h = heuteFaellig();
+  const was = art || (h.karten.length ? 'karten' : h.fragen.length ? 'quiz' : h.trainer.length ? 'trainer' : '');
+  if (was === 'karten') { neuerDurchgang('faellig'); geheZu('karten'); }
+  else if (was === 'quiz') {
+    if (!(qlauf && !qlauf.ende) && h.fragen.length) starteQuiz('wiederholen', 'ueben', null, { art: 'wiederholen', refs: h.fragen.map(e => [e.quiz, e.nr]) });
+    geheZu('quiz');
+  } else if (was === 'trainer') { tz.starte = true; tz.ansicht = 'start'; geheZu('trainer'); }
+}
+
+// Eigene Prüfung: Fragen aus Quiz und Generalprobe der gewählten Themen, so viele, wie in 85 Prozent der Dauer passen
+// (Zeit pro Frage aus der Generalprobe, sonst Dauer des Quiz durch Anzahl Fragen). Abwechselnd aus jedem Thema
+// gezogen, dann nach Thema und Quelle geordnet. Gespeichert werden nur Verweise [Quiz, Nummer] in qlauf.eigen.
+const DAUERN = [10, 20, 30, 45, 60, 90];
+function dauerWahl() {
+  const g = S.lesen('dauer', null);
+  if (DAUERN.includes(g)) return g;
+  const z = ((D.pruefung.zeilen.find(x => x[0] === 'Dauer') || [])[1] || '');
+  const m = (+(z.match(/\d+/) || [])[0] || 0) * (/stunde/i.test(z) ? 60 : 1);
+  return m ? DAUERN.reduce((a, b) => (Math.abs(b - m) < Math.abs(a - m) ? b : a)) : 30;
+}
+function pruefungZiehen(dauer) {
+  const ordnung = id => themen().findIndex(x => x.id === id);
+  const pool = [];
+  D.quiz.forEach((q, qi) => {
+    const proFrage = q.minuten && q.fragen.length ? q.minuten / q.fragen.length : 2;
+    for (const f of q.fragen) {
+      if (!imThema(f)) continue;
+      const th = (f.th || []).find(x => !wahl || wahl.has(x)) ?? '';
+      pool.push({ ref: [q.id, f.nr], min: f.min || proFrage, th, ord: [ordnung(th), qi, f.nr] });
+    }
+  });
+  const budget = dauer * 0.85;
+  const stapel = new Map();
+  for (const x of mischen(pool)) { if (!stapel.has(x.th)) stapel.set(x.th, []); stapel.get(x.th).push(x); }
+  const gezogen = [];
+  let zeit = 0, voll = false;
+  for (let weiter = true; weiter;) {
+    weiter = false;
+    for (const s of mischen([...stapel.values()])) {
+      const x = s.shift();
+      if (!x) continue;
+      weiter = true;
+      if (gezogen.length && zeit + x.min > budget) { voll = true; continue; }
+      gezogen.push(x);
+      zeit += x.min;
+    }
+  }
+  gezogen.sort((a, b) => a.ord[0] - b.ord[0] || a.ord[1] - b.ord[1] || a.ord[2] - b.ord[2]);
+  // Reichen die Fragen nicht für die Dauer, wird die Zeit kürzer (auf 5 Minuten gerundet)
+  const minuten = voll ? dauer : Math.min(dauer, Math.max(5, Math.ceil(zeit / 0.85 / 5) * 5));
+  return { dauer, minuten, zeit, refs: gezogen.map(x => x.ref), themen: new Set(gezogen.map(x => x.th)).size };
+}
+// Ein Quiz aus Verweisen: eigene Prüfung (mit Zeit, Punkte pro Aufgabe) oder Wiederholen (Üben, ohne Zeit)
+function eigenBauen(def) {
+  const fragen = [];
+  for (const [qid, nr] of def?.refs || []) {
+    const f = quizFrage(qid, nr);
+    if (f) fragen.push({ ...f, nr: fragen.length + 1, quelle: [qid, nr] });
+  }
+  if (!fragen.length) return null;
+  const w = def.art === 'wiederholen';
+  return { id: w ? 'wiederholen' : 'eigen', titel: w ? 'Wiederholen' : 'Eigene Prüfung', minuten: w ? 0 : def.minuten || def.dauer, fragen, gewichtet: !w, zusammen: true };
 }
 
 // ---------- Startseite des Moduls ----------
@@ -187,9 +345,12 @@ ${alt.map((p, i) => `<g class="pol wander" style="--dx:${neu[i][0] - p[0]}px;--d
 
 function start() {
   const p = D.pruefung;
-  const n = D.karten.length;
-  const k = kartenStand();
+  const aktiv = pruefungAktiv();
+  const kl = D.karten.filter(imThema);
+  const n = kl.length;
+  const k = kartenStand(kl);
   const tr = D.trainer;
+  const tth = tr ? tr.themen.filter(imThema) : [];
   const gp = quizVon('generalprobe');
   const q = gp || D.quiz[0];
   const volle = q ? volleLaeufe(q) : [];
@@ -197,13 +358,19 @@ function start() {
   const max = q ? maxPunkte(q.fragen) : 0;
   const letzte = volle.at(-1);
   const tf = tr ? Object.keys(tp.fehler).length : 0;
-  const sitzt = tr ? tr.themen.filter(t => fortVon(t.id, tp.stufe).serie >= 3).length : 0;
-  const geuebt = tr ? tr.themen.filter(t => fortVon(t.id, tp.stufe).n).length : 0;
+  const sitzt = tth.filter(t => fortVon(t.id, tp.stufe).serie >= 3).length;
+  const geuebt = tth.filter(t => fortVon(t.id, tp.stufe).n).length;
+  const h = heuteFaellig();
+  const nt = themen().length;
   const zeile = (href, icon, name, neben, extra = '') => `<li><a class="zeile" href="${href}"${extra}><span class="rund">${ic(icon)}</span><span class="text"><span class="name">${esc(name)}</span><span class="neben">${esc(neben)}</span></span><span class="pfeil">${ic('chevron-right')}</span></a></li>`;
-  // Im Kopf nur kurze Angaben, alles Weitere in der Liste «Die Prüfung»
+  // Im Kopf nur kurze Angaben, alles Weitere in der Liste «Die Prüfung». Ohne anstehende Prüfung: was es zu lernen gibt.
   const kurz = p.zeilen.filter(z => ['Dauer', 'Form', 'Hilfsmittel'].includes(z[0])).map(z => z[1]);
   const t = termin();
-  const fakten = [wannText(t).replace(/\s*\(.*\)/, ''), ...(kurz.every(z => z.length <= 32) ? kurz : [])].filter(Boolean);
+  const nFragen = D.quiz.reduce((s, x) => s + x.fragen.length, 0);
+  const gewaehlt = wahl && `${wahl.size} von ${nt} Themen gewählt`;
+  const fakten = (aktiv
+    ? [wannText(t).replace(/\s*\(.*\)/, ''), ...(kurz.every(z => z.length <= 32) ? kurz : []), gewaehlt]
+    : [gewaehlt || (nt > 1 && `${nt} Themen`), D.karten.length && `${D.karten.length} Karten`, nFragen && `${nFragen} Quizfragen`]).filter(Boolean);
   const fallen = D.kapitel.reduce((s, x) => s + zahlLi(x.fallen), 0);
   const tests = D.kapitel.reduce((s, x) => s + zahlLi(x.schnelltests), 0);
   const laeuft = qlauf && !qlauf.ende && quizVon(qlauf.id);
@@ -212,25 +379,30 @@ function start() {
     : letzte ? `Zuletzt ${fmt(letzte.p)} am ${datumKurz(letzte.d)}, ${volle.length} ${volle.length === 1 ? 'Durchgang' : 'Durchgänge'}.` : q ? `Noch kein Durchgang. ${q.fragen.length} Fragen in ${q.minuten} Minuten.` : '';
   const alleFehler = fehler.length + tf;
   const werte = [
-    tr && `<a class="wert" href="#trainer"><span class="zahl">${sitzt}<small>von ${tr.themen.length}</small></span><b>Themen sitzen</b>
-      <div class="balken" aria-hidden="true"><i class="b-sicher" style="width:${100 * sitzt / tr.themen.length}%"></i></div>
+    tth.length && `<a class="wert" href="#trainer"><span class="zahl">${sitzt}<small>von ${tth.length}</small></span><b>Themen sitzen</b>
+      <div class="balken" aria-hidden="true"><i class="b-sicher" style="width:${100 * sitzt / tth.length}%"></i></div>
       <p>Stufe ${tp.stufe} ${STUFEN[tp.stufe]} · ${geuebt} geübt</p></a>`,
     n && `<a class="wert" href="#karten"><span class="zahl">${k.sicher}<small>von ${n}</small></span><b>Karten sicher</b>
       <div class="balken" aria-hidden="true"><i class="b-sicher" style="width:${100 * k.sicher / n}%"></i><i class="b-unsicher" style="width:${100 * k.unsicher / n}%"></i><i class="b-nochmal" style="width:${100 * k.nochmal / n}%"></i></div>
-      <p>${k.neu} neu · ${k.unsicher} unsicher · ${k.nochmal} nochmal</p></a>`,
+      <p>${h.karten.length ? `${h.karten.length} heute fällig · ` : ''}${k.neu} neu · ${k.unsicher} unsicher · ${k.nochmal} nochmal</p></a>`,
     q && `<a class="wert" href="#quiz" data-qwahl="${esc(q.id)}"><span class="zahl">${best === null ? `${max}<small>Punkte</small>` : `${fmt(best)}<small>von ${max}</small>`}</span><b>${esc(q.titel)}: ${best === null ? 'noch offen' : 'Bestwert'}</b>
       <div class="balken" aria-hidden="true"><i class="b-richtig" style="width:${best === null ? 0 : 100 * best / max}%"></i></div><p>${esc(quizText)}</p></a>`,
     `<a class="wert" href="#fallen"><span class="zahl">${alleFehler}</span><b>Offene Fehler</b>
-      <p>${alleFehler ? `${tf ? `${tf} im Trainer, ${fehler.length} aus Quiz und Karten. ` : ''}Am Prüfungstag zuerst diese, dann die Fallen.` : 'Sie sammeln sich hier aus Trainer, Quiz und Karten.'}</p></a>`,
+      <p>${alleFehler ? `${tf ? `${tf} im Trainer, ${fehler.length} aus Quiz und Karten. ` : ''}${aktiv ? 'Am Prüfungstag zuerst diese, dann die Fallen.' : 'Sie kommen nach 1, 3 und 7 Tagen wieder.'}` : 'Sie sammeln sich hier aus Trainer, Quiz und Karten.'}</p></a>`,
   ].filter(Boolean);
+  // Erster Knopf: was heute fällig ist, sonst Trainer oder Karten. Zweiter: Generalprobe vor der Prüfung, sonst eigene Prüfung.
+  const erster = h.n ? `<button class="knopf" data-heute="">${ic('rotate-ccw')} Heute wiederholen <span class="anzahl">${h.n}<span class="sr-only"> fällig</span></span></button>`
+    : tth.length ? `<a class="knopf" href="#trainer">${ic('dumbbell')} Trainer</a>` : n ? `<a class="knopf" href="#karten">${ic('layers')} Karten lernen</a>` : '';
+  const zweiter = aktiv && gp ? `<a class="knopf zweit" href="#quiz" data-qwahl="generalprobe">${ic('timer')} Generalprobe</a>`
+    : nFragen ? `<a class="knopf zweit" href="#quiz" data-qwahl="eigen">${ic('timer')} Eigene Prüfung</a>` : '';
+  const kuerzel = esc(D.modul.kuerzel.toUpperCase());
   haupt.innerHTML = `
 <section class="held"><div class="wrap">
   <div>
-    <p class="modul">${esc(D.modul.kuerzel.toUpperCase())}${D.modul.name ? ` · ${esc(D.modul.name)}` : ''}</p>
-    <h1>${esc(p.titel || D.modul.name)}</h1>
-    <p class="info"><span>${esc(fakten.join(' · '))}</span></p>
-    <div class="knopfreihe">${tr ? `<a class="knopf" href="#trainer">${ic('dumbbell')} Trainer</a>` : `<a class="knopf" href="#karten">${ic('layers')} Karten lernen</a>`}${gp
-      ? `<a class="knopf zweit" href="#quiz" data-qwahl="generalprobe">${ic('timer')} Generalprobe</a>` : q ? `<a class="knopf zweit" href="#quiz">${ic('list-checks')} Quiz unter Zeit</a>` : ''}</div>
+    <p class="modul">${aktiv && D.modul.name ? `${kuerzel} · ${esc(D.modul.name)}` : kuerzel}</p>
+    <h1>${esc((aktiv && p.titel) || D.modul.name || D.modul.kuerzel.toUpperCase())}</h1>
+    <p class="info"><span>${fakten.map(f => `<span class="fakt">${esc(f)}</span>`).join(' · ')}</span></p>
+    <div class="knopfreihe">${erster}${zweiter}</div>
   </div>
   ${bild()}
 </div></section>
@@ -238,10 +410,19 @@ function start() {
   <h2>Dein Stand</h2>
   <div class="werte${werte.length === 4 ? ' vier' : ''}">${werte.join('')}</div>
 </div></section>
+${nt > 1 ? `<section class="abschnitt" id="meine-themen"><div class="wrap">
+  <h2>Meine Themen</h2>
+  <p class="leise themen-text">Karten, Trainer, eigene Prüfung und «Heute wiederholen» nehmen nur die gewählten Themen. Gilt in diesem Browser.</p>
+  <div class="themen" role="group" aria-label="Meine Themen">
+    <button class="thema" data-mthema="alle" aria-pressed="${!wahl}">${ic('check')}Alle</button>
+    ${themen().map(x => `<button class="thema" data-mthema="${esc(x.id)}" aria-pressed="${!!wahl?.has(x.id)}">${ic('check')}<span class="nr">${esc(x.kurz)}</span> ${esc(x.name)}</button>`).join('')}
+  </div>
+</div></section>` : ''}
 <section class="abschnitt"><div class="wrap zwei">
   <div><h2>Lernen</h2><ul class="liste">
-    ${tr ? zeile('#trainer', 'dumbbell', 'Trainer', `${tr.themen.length} Themen in 3 Stufen · neue Zahlen bei jeder Aufgabe`) : ''}
-    ${n ? zeile('#karten', 'layers', 'Karten', `${n} Karten · ${k.neu + k.nochmal + k.unsicher} zu üben`) : ''}
+    ${tr ? zeile('#trainer', 'dumbbell', 'Trainer', `${tth.length === tr.themen.length ? tr.themen.length : `${tth.length} von ${tr.themen.length}`} Themen in 3 Stufen · neue Zahlen bei jeder Aufgabe`) : ''}
+    ${D.karten.length ? zeile('#karten', 'layers', 'Karten', `${n} Karten · ${h.karten.length ? `${h.karten.length} heute fällig` : `${k.neu + k.nochmal + k.unsicher} zu üben`}`) : ''}
+    ${nFragen ? zeile('#quiz', 'timer', 'Eigene Prüfung', 'Aus Quiz und Generalprobe deiner Themen · Dauer wählbar', ' data-qwahl="eigen"') : ''}
     ${D.quiz.map(x => zeile('#quiz', x.gewichtet ? 'timer' : 'list-checks', x.titel, `${x.fragen.length} Fragen · ${x.minuten} Minuten · ${x.gewichtet ? `${maxPunkte(x.fragen)} Punkte` : 'Einfachauswahl und Kprim'}`, ` data-qwahl="${esc(x.id)}"`)).join('')}
     ${zeile('#fallen', 'triangle-alert', 'Fallen und Schnelltests', `${fallen} Fallen · ${tests} Schnelltests · ${alleFehler} eigene Fehler`)}
   </ul></div>
@@ -254,8 +435,9 @@ function start() {
 // ---------- Karten ----------
 
 function neuerDurchgang(filter) {
-  let liste = D.karten;
+  let liste = D.karten.filter(imThema);
   if (filter === 'schwierig') liste = liste.filter(k => [1, 2].includes(fach(k.id)));
+  else if (filter === 'faellig') liste = liste.filter(k => faellig(boxen[k.id]));
   else if (filter !== 'alle') liste = liste.filter(k => k.gruppe === filter);
   const rang = k => [1, 0, 2, 3, 4][fach(k.id)];
   const reihe = mischen(liste).sort((a, b) => rang(a) - rang(b)).map(k => k.id);
@@ -267,14 +449,20 @@ function zeigeKarten() {
     haupt.innerHTML = `<div class="wrap"><header class="seitenkopf"><h1>Karten</h1></header>${leer('Noch keine Karten', 'Karten entstehen aus den Karten-Dateien im Vault.', '<a class="knopf" href="#start">Zum Start</a>')}</div>`;
     return;
   }
-  if (!lauf) neuerDurchgang('alle');
-  const gruppen = [...new Set(D.karten.map(k => k.gruppe))];
-  const schwierig = D.karten.filter(k => [1, 2].includes(fach(k.id))).length;
-  const chips = [['alle', 'Alle', D.karten.length], ...(schwierig ? [['schwierig', 'Schwierige', schwierig]] : []),
-    ...gruppen.map(g => [g, g, D.karten.filter(k => k.gruppe === g).length])];
+  const basis = D.karten.filter(imThema);
+  if (!basis.length) {
+    haupt.innerHTML = `<div class="wrap"><header class="seitenkopf"><h1>Karten</h1></header>${themenLeer('Karten')}</div>`;
+    return;
+  }
+  const nf = basis.filter(k => faellig(boxen[k.id])).length;
+  if (!lauf) neuerDurchgang(nf ? 'faellig' : 'alle');
+  const gruppen = [...new Set(basis.map(k => k.gruppe))];
+  const schwierig = basis.filter(k => [1, 2].includes(fach(k.id))).length;
+  const chips = [...(nf || lauf.filter === 'faellig' ? [['faellig', 'Heute fällig', nf]] : []), ['alle', 'Alle', basis.length],
+    ...(schwierig ? [['schwierig', 'Schwierige', schwierig]] : []), ...gruppen.map(g => [g, g, basis.filter(k => k.gruppe === g).length])];
   const fertig = lauf.pos >= lauf.reihe.length;
   haupt.innerHTML = `<div class="wrap"><div class="trainer">
-<header class="seitenkopf"><h1>Karten</h1><p>Antwort zuerst im Kopf oder auf Papier, dann aufdecken und ehrlich bewerten.</p></header>
+<header class="seitenkopf"><h1>Karten</h1><p>Antwort zuerst im Kopf oder auf Papier, dann aufdecken und ehrlich bewerten. Gewusste Karten kommen nach 3, 7, 14 und 30 Tagen wieder, die anderen morgen.</p>${themenLink()}</header>
 <div class="chips" role="group" aria-label="Karten auswählen">${chips.map(([w, t, z]) => `<button class="chip" data-filter="${esc(w)}" aria-pressed="${lauf.filter === w}">${esc(t)} <span class="zahl">${z}</span></button>`).join('')}</div>
 ${fertig ? kartenFertig(schwierig) : kartenStapel()}
 </div></div>`;
@@ -306,8 +494,21 @@ function kartenStapel() {
 
 function kartenFertig(schwierig) {
   const z = lauf.zahlen;
-  return leer('Durchgang fertig', `${z.gewusst} gewusst, ${z.unsicher} unsicher, ${z.nochmal}-mal nochmal.`,
-    `${schwierig ? '<button class="knopf" data-filter="schwierig">Schwierige nochmals</button>' : ''}<button class="knopf zweit" data-filter="alle">Alle nochmals</button>${D.quiz.length ? '<a class="knopf zweit" href="#quiz">Zum Quiz</a>' : ''}`);
+  const h = heuteFaellig();
+  const morgen = D.karten.filter(k => imThema(k) && boxen[k.id]?.f === inTagen(1)).length;
+  const leerLauf = !lauf.reihe.length;
+  // Nur der erste Knopf ist hervorgehoben: zuerst, was heute noch fällig ist
+  const knoepfe = [
+    h.karten.length && `<button class="knopf" data-filter="faellig">Fällige Karten <span class="zahl">${h.karten.length}</span></button>`,
+    h.fragen.length && `<button class="knopf" data-heute="quiz">${h.fragen.length} ${h.fragen.length === 1 ? 'Frage' : 'Fragen'} wiederholen</button>`,
+    h.trainer.length && `<button class="knopf" data-heute="trainer">Trainer: ${h.trainer.length} offen</button>`,
+    schwierig && '<button class="knopf" data-filter="schwierig">Schwierige nochmals</button>',
+    '<button class="knopf" data-filter="alle">Alle nochmals</button>',
+    D.quiz.length && '<a class="knopf" href="#quiz">Zum Quiz</a>',
+  ].filter(Boolean).map((x, i) => (i ? x.replace('class="knopf"', 'class="knopf zweit"') : x));
+  const text = (leerLauf ? 'Alle fälligen Karten deiner Themen sind erledigt.' : `${z.gewusst} gewusst, ${z.unsicher} unsicher, ${z.nochmal}-mal nochmal.`)
+    + (morgen ? ` Morgen ${morgen === 1 ? 'kommt 1 Karte' : `kommen ${morgen} Karten`} wieder.` : '');
+  return leer(leerLauf ? 'Heute ist nichts fällig' : 'Durchgang fertig', text, knoepfe.join(''));
 }
 
 function aufdecken() {
@@ -320,8 +521,11 @@ function aufdecken() {
 function bewerte(wie) {
   if (!lauf || !lauf.offen) return;
   const id = lauf.reihe[lauf.pos];
+  const alt = boxen[id];
   const b = fach(id);
-  boxen[id] = { b: wie === 'gewusst' ? Math.min(4, Math.max(3, b + 1)) : wie === 'unsicher' ? 2 : 1, t: Date.now() };
+  // Plan: Nochmal und Unsicher morgen; Gewusst eine Stufe weiter, eine neue Karte in 3 Tagen; vor dem Termin gewusst bleibt die Stufe
+  const s = wie !== 'gewusst' ? 0 : !alt ? 1 : faellig(alt) ? Math.min((alt.s ?? 0) + 1, PLAN_KARTEN.length - 1) : alt.s ?? 1;
+  boxen[id] = { b: wie === 'gewusst' ? Math.min(4, Math.max(3, b + 1)) : wie === 'unsicher' ? 2 : 1, t: Date.now(), s, f: planTag(PLAN_KARTEN[s]) };
   S.schreiben('boxen', boxen);
   lauf.zahlen[wie]++;
   if (wie === 'nochmal') { lauf.reihe.splice(Math.min(lauf.reihe.length, lauf.pos + 4), 0, id); merkeFehler({ art: 'karte', id }); }
@@ -391,13 +595,27 @@ function zeigeQuiz() {
   }
   if (qlauf && !qlauf.ende) return frage();
   if (qlauf && qlauf.ende) return auswertung();
-  const q = quizVon(qwahl) || D.quiz[0];
+  const eigen = qwahl === 'eigen';
+  const q = eigen ? null : quizVon(qwahl) || D.quiz[0];
+  const nf = heuteFaellig().fragen.length;
+  haupt.innerHTML = `<div class="wrap"><div class="trainer q-start">
+<header class="seitenkopf"><h1>Quiz</h1><p>Eine eigene Prüfung aus deinen Themen oder ein Quiz aus den Notizen.</p></header>
+${nf ? `<div class="co co-tip"><p class="co-titel">${nf} ${nf === 1 ? 'Frage' : 'Fragen'} heute fällig</p><p>Falsch beantwortete Fragen kommen nach 1, 3 und 7 Tagen wieder, bis sie dreimal sitzen.</p>
+<div class="knopfreihe"><button class="knopf" data-heute="quiz">${ic('rotate-ccw')} Jetzt wiederholen</button></div></div>` : ''}
+<div class="modi" role="group" aria-label="Quiz">
+  <button class="modus" data-qwahl="eigen" aria-pressed="${eigen}"><b>Eigene Prüfung</b><span>Aus Quiz und Generalprobe deiner Themen · Dauer wählbar</span></button>
+  ${D.quiz.map(x => `<button class="modus" data-qwahl="${esc(x.id)}" aria-pressed="${!eigen && x.id === q.id}"><b>${esc(x.titel)}</b><span>${x.fragen.length} Fragen · ${x.minuten} Minuten${x.gewichtet ? ` · ${maxPunkte(x.fragen)} Punkte` : ''}</span></button>`).join('')}
+</div>
+${eigen ? eigeneStart() : quizStart(q)}
+</div></div>`;
+}
+
+function quizStart(q) {
   const nk = q.fragen.filter(f => f.typ === 'kprim').length;
   const max = maxPunkte(q.fragen);
   const pk = q.fragen.map(f => f.pkt || 1);
   const plan = q.fragen.reduce((s, f) => s + (f.min || 0), 0);
   const bisher = (ergebnisse[q.id] || []).slice(-5).reverse();
-  const mehrere = D.quiz.length > 1;
   const regeln = [
     'Einfachauswahl: genau eine Antwort stimmt.',
     q.gewichtet ? 'Kprim: vier Aussagen, je richtig (R) oder falsch (F). Volle Punkte bei vier richtigen, halbe bei drei.'
@@ -405,28 +623,45 @@ function zeigeQuiz() {
     q.gewichtet && `${max} Punkte, je nach Aufgabe ${Math.min(...pk)} bis ${Math.max(...pk)}. ${q.fragen.length - nk} Einfachauswahl, ${nk} Kprim.`,
     plan && `Geplant sind etwa ${Math.round(plan)} Minuten, der Rest ist Reserve zum Kontrollieren.`,
     q.fragen.some(f => f.tipp) && 'Im Modus Üben gibt es zu jeder Aufgabe einen Tipp.',
-    'Falsche Fragen landen bei den Fallen.',
+    'Falsche Fragen landen bei den Fallen und kommen nach 1, 3 und 7 Tagen wieder.',
   ].filter(Boolean);
-  haupt.innerHTML = `<div class="wrap"><div class="trainer q-start">
-<header class="seitenkopf"><h1>${mehrere ? 'Quiz' : esc(q.titel)}</h1><p>${mehrere ? 'Wähle das Quiz und den Modus.' : `${q.fragen.length} Fragen · ${q.minuten} Minuten · ${q.fragen.length - nk} Einfachauswahl, ${nk} Kprim`}</p></header>
-${mehrere ? `<div class="modi" role="group" aria-label="Quiz">${D.quiz.map(x => `<button class="modus" data-qwahl="${esc(x.id)}" aria-pressed="${x.id === q.id}"><b>${esc(x.titel)}</b><span>${x.fragen.length} Fragen · ${x.minuten} Minuten${x.gewichtet ? ` · ${maxPunkte(x.fragen)} Punkte` : ''}</span></button>`).join('')}</div>
-<h2 class="klein">Modus</h2>` : ''}
+  return `<h2 class="klein">Modus</h2>
 <div class="modi" role="group" aria-label="Modus">
   <button class="modus" data-modus="pruefung" aria-pressed="${qmodus === 'pruefung'}"><b>Prüfung</b><span>Die Zeit läuft, Lösungen erst am Ende. Wie an der Prüfung.</span></button>
   <button class="modus" data-modus="ueben" aria-pressed="${qmodus === 'ueben'}"><b>Üben</b><span>Ohne Zeit. Nach jeder Frage die Lösung mit Erklärung.</span></button>
 </div>
 <ul class="regeln">${regeln.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
 <div class="knopfreihe"><button class="knopf akzent" data-los="${esc(q.id)}">${esc(q.titel)} starten ${ic('arrow-right')}</button></div>
-${bisher.length ? `<section><h2 class="klein">Bisher</h2><ul class="liste">${bisher.map(r => `<li class="zeile" style="min-height:56px"><span class="text"><span>${datumKurz(r.d)} · ${r.modus === 'ueben' ? 'Üben' : 'Prüfung'}${r.max < max ? ' · Auswahl' : ''}</span></span><b class="zahl">${fmt(r.p)} von ${r.max}</b></li>`).join('')}</ul></section>` : ''}
-</div></div>`;
+${bisher.length ? `<section><h2 class="klein">Bisher</h2><ul class="liste">${bisher.map(r => `<li class="zeile" style="min-height:56px"><span class="text"><span>${datumKurz(r.d)} · ${r.modus === 'ueben' ? 'Üben' : 'Prüfung'}${r.max < max ? ' · Auswahl' : ''}</span></span><b class="zahl">${fmt(r.p)} von ${r.max}</b></li>`).join('')}</ul></section>` : ''}`;
 }
 
-function starteQuiz(id, modus, auswahl) {
+function eigeneStart() {
+  const dauer = dauerWahl();
+  if (!entwurf || entwurf.dauer !== dauer) entwurf = pruefungZiehen(dauer);
+  const e = entwurf, n = e.refs.length;
+  if (!n) return themenLeer('Fragen');
+  const bisher = (ergebnisse.eigen || []).slice(-5).reverse();
+  return `<h2 class="klein">Dauer</h2>
+<div class="chips umbruch" role="group" aria-label="Dauer">${DAUERN.map(m => `<button class="chip" data-dauer="${m}" aria-pressed="${m === dauer}">${m} Min.</button>`).join('')}</div>
+<div><ul class="regeln">
+  <li>${e.minuten < e.dauer ? (n === 1 ? 'Die einzige Frage zu deinen Themen' : `Alle ${n} Fragen zu deinen Themen`) : `${n} Fragen aus ${e.themen === 1 ? 'einem Thema' : `${e.themen} Themen`}`} in ${e.minuten} Minuten. Geplant sind etwa ${Math.max(1, Math.round(e.zeit))} Minuten, der Rest ist Reserve zum Kontrollieren.</li>
+  <li>Die Zeit läuft, Lösungen und Punkte erst am Ende. Ohne Tipps.</li>
+  <li>Jede Prüfung wird neu zusammengestellt.</li>
+  <li>Falsche Fragen kommen nach 1, 3 und 7 Tagen wieder.</li>
+</ul>${themenLink()}</div>
+<div class="knopfreihe"><button class="knopf akzent" data-eigen>Prüfung starten ${ic('arrow-right')}</button></div>
+${bisher.length ? `<section><h2 class="klein">Bisher</h2><ul class="liste">${bisher.map(r => `<li class="zeile" style="min-height:56px"><span class="text"><span>${datumKurz(r.d)} · ${r.modus === 'ueben' ? 'Üben' : `${r.dauer} Minuten`}</span></span><b class="zahl">${fmt(r.p)} von ${r.max}</b></li>`).join('')}</ul></section>` : ''}`;
+}
+
+// def: Verweise einer eigenen Prüfung oder Wiederholung; «Falsche nochmals üben» übernimmt sie vom laufenden Quiz
+function starteQuiz(id, modus, auswahl, def) {
+  if (def) { eigenQ = eigenBauen(def); if (!eigenQ) return; entwurf = null; }
   const q = quizVon(id);
-  qwahl = id;
-  S.schreiben('qwahl', qwahl);
+  if (!q) return;
+  const eigen = def || (eigenQ && eigenQ.id === id ? qlauf?.eigen : null);
+  if (id !== 'wiederholen') { qwahl = id; S.schreiben('qwahl', qwahl); }
   const reihe = auswahl || q.fragen.map((f, i) => i);
-  qlauf = { id, modus, reihe, pos: 0, antworten: {}, geprueft: {}, start: Date.now(), ende: null, neu: true };
+  qlauf = { id, modus, reihe, pos: 0, antworten: {}, geprueft: {}, start: Date.now(), ende: null, neu: true, ...(eigen ? { eigen } : {}) };
   speichereLauf();
   frage();
   scrollTo(0, 0);
@@ -460,6 +695,7 @@ function frage() {
   const a = qlauf.antworten[f.nr];
   const offen = qlauf.modus === 'ueben' && qlauf.geprueft[f.nr];
   const letzte = qlauf.pos === qlauf.reihe.length - 1;
+  const ziel = qwahl && qwahl !== qlauf.id && qlauf.id !== 'wiederholen' ? quizTitel(qwahl) : '';
   const ohne = qlauf.reihe.filter(i => !vollstaendig(q.fragen[i], qlauf.antworten[q.fragen[i].nr])).length;
   const seg = qlauf.reihe.map((i, p) => {
     const g = q.fragen[i];
@@ -474,7 +710,7 @@ function frage() {
 <div class="q-kopf"><b>Frage ${qlauf.pos + 1} <span class="leise">von ${qlauf.reihe.length}</span></b>${qlauf.modus === 'pruefung'
     ? `<span class="uhr">${ic('timer')}<span class="zahl" id="uhrzeit">${restText()}</span></span>` : '<span class="pille">Üben</span>'}</div>
 <div class="segmente">${seg}</div>
-${qwahl && qwahl !== qlauf.id && quizVon(qwahl) ? `<p class="hinweis">Hier läuft noch «${esc(q.titel)}». Gib es ab oder brich es unten ab, dann kannst du «${esc(quizVon(qwahl).titel)}» starten.</p>` : ''}
+${ziel ? `<p class="hinweis">Hier läuft noch «${esc(q.titel)}». Gib es ab oder brich es unten ab, dann kannst du «${esc(ziel)}» starten.</p>` : ''}
 <div class="frage${qlauf.neu && bewegung ? ' rein' : ''}">
   <p class="teil">F${f.nr} · ${esc(f.teil)}${f.typ === 'kprim' ? ' · Kprim' : ''}${f.pkt ? ` · ${pktText(f.pkt)}` : ''}</p>
   <div class="stamm">${f.stamm}</div>
@@ -507,12 +743,16 @@ function abgeben(zeitAus) {
   qlauf.zeitAus = !!zeitAus;
   const fr = qlauf.reihe.map(i => q.fragen[i]);
   const p = fr.reduce((s, f) => s + punkte(f, qlauf.antworten[f.nr]), 0);
-  (ergebnisse[q.id] ||= []).push({ d: Date.now(), p, max: maxPunkte(fr), modus: qlauf.modus });
-  S.schreiben('ergebnisse', ergebnisse);
+  if (q.id !== 'wiederholen') {
+    (ergebnisse[q.id] ||= []).push({ d: Date.now(), p, max: maxPunkte(fr), modus: qlauf.modus, ...(q.id === 'eigen' ? { dauer: q.minuten } : {}) });
+    S.schreiben('ergebnisse', ergebnisse);
+  }
+  // Fehler gelten für die Frage in ihrem Quiz; richtig beantwortet rückt ein fälliger Fehler im Plan weiter
   for (const f of fr) {
     const a = qlauf.antworten[f.nr];
-    if (anteil(f, a) < 1) merkeFehler({ art: 'quiz', quiz: q.id, nr: f.nr, a });
-    else vergissFehler(`quiz:${q.id}:${f.nr}`);
+    const [qid, nr] = f.quelle || [q.id, f.nr];
+    if (anteil(f, a) < 1) merkeFehler({ art: 'quiz', quiz: qid, nr, a });
+    else fehlerRichtig(`quiz:${qid}:${nr}`);
   }
   speichereLauf();
   auswertung(true);
@@ -520,16 +760,21 @@ function abgeben(zeitAus) {
 }
 
 // Punkte nach Kapitel und nach Art (Rechnung, Verständnis), wenn das Quiz Punkte pro Aufgabe hat
+// Punkte nach Thema (oder Kapitel) und nach Art (Rechnung, Verständnis), wenn das Quiz Punkte pro Aufgabe hat
+// oder aus mehreren Quellen zusammengestellt ist
 function aufteilung(q, fr, pts) {
   const zeile = (name, idx) => {
     const p = idx.reduce((s, i) => s + pts[i] * (fr[i].pkt || 1), 0), m = idx.reduce((s, i) => s + (fr[i].pkt || 1), 0);
     return m ? `<div class="a-zeile"><span>${esc(name)}</span><span class="balken" aria-hidden="true"><i class="b-richtig" style="width:${100 * p / m}%"></i></span><span class="zahl">${fmt(p)} von ${m}</span></div>` : '';
   };
   const wo = test => fr.map((f, i) => test(f) ? i : -1).filter(i => i >= 0);
+  const th = f => (f.th || []).find(x => !wahl || wahl.has(x)) ?? (f.th || [])[0];
+  const ids = themen().length > 1 ? themen().map(x => x.id).filter(id => fr.some(f => th(f) === id)) : [];
   const kaps = [...new Set(fr.map(f => f.kap).filter(Boolean))].sort((a, b) => a - b);
   const arten = [...new Set(fr.map(f => f.art).filter(Boolean))];
   const teile = [
-    kaps.length > 1 && `<div><h2 class="klein">Nach Kapitel</h2>${kaps.map(k => zeile(q.bloecke?.[k - 1] || `Kapitel ${k}`, wo(f => f.kap === k))).join('')}</div>`,
+    ids.length > 1 ? `<div><h2 class="klein">Nach Thema</h2>${ids.map(id => zeile(themaText(id), wo(f => th(f) === id))).join('')}</div>`
+      : kaps.length > 1 && `<div><h2 class="klein">Nach Kapitel</h2>${kaps.map(k => zeile(q.bloecke?.[k - 1] || `Kapitel ${k}`, wo(f => f.kap === k))).join('')}</div>`,
     arten.length > 1 && `<div><h2 class="klein">Nach Art</h2>${arten.map(a => zeile(a, wo(f => f.art === a))).join('')}</div>`,
   ].filter(Boolean);
   return teile.length ? `<div class="zwei aufteilung">${teile.join('')}</div>` : '';
@@ -551,8 +796,8 @@ function auswertung(zaehlen) {
 <p class="urteil">${n.ok} richtig · ${n.halb} halb · ${n.nein} falsch</p>
 ${q.gewichtet && voll ? `<p class="leise">Note etwa ${note.toFixed(1)}, angenommen ist eine lineare Skala mit 4.0 bei 60 Prozent der Punkte.</p>` : ''}</div>
 <div class="segmente">${fr.map((f, i) => `<button class="${stufe(pts[i])}" data-zu="${f.nr}" aria-label="F${f.nr}"><i></i></button>`).join('')}</div>
-<div class="knopfreihe">${n.ok < fr.length ? '<button class="knopf akzent" data-q="falsche">Falsche nochmals üben</button>' : ''}<button class="knopf zweit" data-q="neu">Neuer Durchgang</button><a class="knopf zweit" href="#fallen">Zu den Fallen</a></div>
-${q.gewichtet ? aufteilung(q, fr, pts) : ''}
+<div class="knopfreihe">${n.ok < fr.length ? '<button class="knopf akzent" data-q="falsche">Falsche nochmals üben</button>' : ''}<button class="knopf zweit" data-q="neu">${q.id === 'wiederholen' ? 'Zum Quiz' : q.id === 'eigen' ? 'Neue Prüfung' : 'Neuer Durchgang'}</button><a class="knopf zweit" href="#fallen">Zu den Fallen</a></div>
+${q.gewichtet || q.zusammen ? aufteilung(q, fr, pts) : ''}
 <h2 style="font-size:28px;margin:40px 0 12px">Alle Fragen</h2>
 <ul class="auswertung">${fr.map((f, i) => `<li id="f-${f.nr}"><details${pts[i] < 1 ? ' open' : ''}><summary><span class="marke-p ${stufe(pts[i])}">${f.nr}</span><span class="kurz">${f.kurz}</span>${ic('chevron-right')}</summary>
   <div class="inhalt"><div class="stamm">${f.stamm}</div>${f.typ === 'kprim' ? aussagenHtml(f, qlauf.antworten[f.nr], true) : optionenHtml(f, qlauf.antworten[f.nr], true)}${erklaerungHtml(f, qlauf.antworten[f.nr])}</div></details></li>`).join('')}</ul>
@@ -571,14 +816,15 @@ function fehlerHtml(e) {
   if (e.art === 'karte') {
     const k = karte(e.id);
     if (!k) return '';
-    return `<li><div><p class="q">Karte · ${esc(k.gruppe)} · ${datumKurz(e.d)}</p><div>${k.frage}</div>
+    const f = boxen[e.id]?.f;
+    return `<li><div><p class="q">Karte · ${esc(k.gruppe)} · ${datumKurz(e.d)}${f ? ` · ${wannWieder(f)}` : ''}</p><div>${k.frage}</div>
 <details><summary>Antwort</summary><div>${k.antwort}</div></details></div><button class="knopf zweit" data-sitzt="${esc(e.key)}">${ic('check')} Sitzt</button></li>`;
   }
   const q = quizVon(e.quiz);
   const f = q && q.fragen.find(x => x.nr === e.nr);
   if (!f) return '';
   const a = !e.a ? 'nichts' : f.typ === 'kprim' ? e.a.map(x => x || '?').join(' ') : e.a;
-  return `<li><div><p class="q">${esc(q.titel)}, F${f.nr} · ${datumKurz(e.d)}</p><div>${f.merke || f.kurz}</div>
+  return `<li><div><p class="q">${esc(q.titel)}, F${f.nr} · ${datumKurz(e.d)}${e.f ? ` · ${wannWieder(e.f)}` : ''}</p><div>${f.merke || f.kurz}</div>
 <p class="leise" style="margin:6px 0 0">Gewählt ${esc(a)}, richtig ${esc(f.typ === 'kprim' ? f.loesung.join(' ') : f.loesung)}</p>
 <details><summary>Frage und Erklärung</summary><div class="stamm">${f.stamm}</div>${f.typ === 'kprim' ? aussagenHtml(f, e.a, true) : optionenHtml(f, e.a, true)}<div class="erklaerung"><div>${f.erklaerung}</div></div></details></div>
 <button class="knopf zweit" data-sitzt="${esc(e.key)}">${ic('check')} Sitzt</button></li>`;
@@ -590,11 +836,13 @@ function zeigeFallen() {
   const mitTests = D.kapitel.filter(k => k.schnelltests);
   const tf = D.trainer ? Object.values(tp.fehler) : [];
   const tfThemen = [...new Set(tf.map(e => e.thema))].map(themaVon).filter(Boolean);
+  const tOffen = trainerFehler(trainerOffen).length;
   haupt.innerHTML = `<div class="wrap">
-<header class="seitenkopf"><h1>Fallen</h1><p>Am Prüfungstag nur noch diese Seite: zuerst deine Fehler, dann die Fallen und Schnelltests aus den Kapiteln.</p></header>
+<header class="seitenkopf"><h1>Fallen</h1><p>${pruefungAktiv() ? 'Am Prüfungstag nur noch diese Seite: zuerst deine Fehler, dann die Fallen und Schnelltests aus den Kapiteln.'
+  : 'Deine Fehler kommen nach 1, 3 und 7 Tagen wieder, bis sie sitzen. Dazu die Fallen und Schnelltests aus den Kapiteln.'}</p></header>
 <section class="abschnitt" style="padding-top:16px"><h2>Deine Fehler <span class="leise zahl">${eigene.length + tf.length}</span></h2>
-${tf.length ? `<div class="co co-danger trainer-fehler"><p class="co-titel">Im Trainer offen: ${tf.length} ${tf.length === 1 ? 'Aufgabentyp' : 'Aufgabentypen'}</p><p>${tfThemen.map(t => t.name).join(', ')}</p>
-<div class="knopfreihe"><a class="knopf" href="#trainer" data-tfehlerstart>${ic('rotate-ccw')} Fehler wiederholen</a></div></div>` : ''}
+${tf.length ? `<div class="co co-danger trainer-fehler"><p class="co-titel">Im Trainer offen: ${tf.length} ${tf.length === 1 ? 'Aufgabentyp' : 'Aufgabentypen'}${tOffen === tf.length ? '' : `, ${tOffen ? `${tOffen} davon heute` : 'heute keiner fällig'}`}</p><p>${tfThemen.map(t => t.name).join(', ')}</p>
+${tOffen ? `<div class="knopfreihe"><a class="knopf" href="#trainer" data-tfehlerstart>${ic('rotate-ccw')} Fehler wiederholen</a></div>` : ''}</div>` : ''}
 ${eigene.length ? `<ul class="fehler">${eigene.join('')}</ul>` : tf.length ? '' : leer('Noch keine Fehler', 'Sie landen hier, wenn du im Trainer oder im Quiz danebenliegst oder eine Karte mit «Nochmal» bewertest.', D.trainer ? '<a class="knopf" href="#trainer">Trainer öffnen</a>' : D.quiz.length ? '<a class="knopf" href="#quiz">Quiz starten</a>' : '')}
 ${D.eigeneFallen.length ? `<div class="scroll"><table><thead><tr><th>Datum</th><th>Quelle</th><th>Was ich gemacht habe</th><th>Richtig ist</th></tr></thead><tbody>${D.eigeneFallen.map(r => `<tr><td>${esc(r.datum)}</td><td>${r.quelle}</td><td>${r.falsch}</td><td>${r.richtig}</td></tr>`).join('')}</tbody></table></div>` : ''}
 </section>
@@ -696,20 +944,27 @@ function themaKnopf(t) {
 
 function trainerStart() {
   const T = D.trainer;
-  const kaps = [...new Set(T.themen.map(t => t.kap))];
-  const nf = Object.keys(tp.fehler).length;
+  const sicht = T.themen.filter(imThema);
+  if (!sicht.length) {
+    haupt.innerHTML = `<div class="wrap"><header class="seitenkopf"><h1>Trainer</h1></header>${themenLeer('Trainer-Aufgaben')}</div>`;
+    return;
+  }
+  const kaps = [...new Set(sicht.map(t => t.kap))];
+  const nf = trainerFehler(trainerOffen).length;
+  const geplant = trainerFehler(e => !trainerOffen(e)).length;
   const gp = quizVon('generalprobe');
-  const w = tp.wahl.length;
-  const heute = tz.heute.sauber + tz.heute.tipp + tz.heute.falsch;
+  const w = tp.wahl.filter(id => sicht.some(t => t.id === id)).length;
+  const heuteN = tz.heute.sauber + tz.heute.tipp + tz.heute.falsch;
   haupt.innerHTML = `<div class="wrap"><div class="trainer t-start">
-<header class="seitenkopf"><h1>Trainer</h1><p>Jede Aufgabe kommt mit neuen Zahlen. Liegst du daneben, siehst du deinen Denkfehler und einen Tipp, dann hast du einen zweiten Versuch.</p></header>
-${nf ? `<div class="co co-danger"><p class="co-titel">${nf} ${nf === 1 ? 'Aufgabentyp' : 'Aufgabentypen'} noch offen</p><p>Aus früheren Durchgängen. Jeder kommt mit neuen Zahlen wieder, bis du ihn ohne Hilfe löst.</p>
-<div class="knopfreihe"><button class="knopf" data-tfehler>${ic('rotate-ccw')} Fehler wiederholen</button></div></div>` : ''}
+<header class="seitenkopf"><h1>Trainer</h1><p>Jede Aufgabe kommt mit neuen Zahlen. Liegst du daneben, siehst du deinen Denkfehler und einen Tipp, dann hast du einen zweiten Versuch.</p>${themenLink()}</header>
+${nf ? `<div class="co co-danger"><p class="co-titel">${nf} ${nf === 1 ? 'Aufgabentyp' : 'Aufgabentypen'} heute offen</p><p>Aus früheren Durchgängen. Jeder kommt mit neuen Zahlen wieder, bis du ihn ohne Hilfe löst, und danach nach 1, 3 und 7 Tagen.</p>
+<div class="knopfreihe"><button class="knopf" data-tfehler>${ic('rotate-ccw')} Fehler wiederholen</button></div></div>`
+    : geplant ? `<p class="leise t-plan">${geplant} ${geplant === 1 ? 'Aufgabentyp kommt' : 'Aufgabentypen kommen'} nach Plan wieder, heute keiner.</p>` : ''}
 <h2 class="klein">Stufe</h2>
 <div class="modi drei" role="group" aria-label="Stufe">${[1, 2, 3].map(s => `<button class="modus" data-tstufe="${s}" aria-pressed="${tp.stufe === s}"><b>${s} ${STUFEN[s]}</b><span>${STUFE_TXT[s]}</span></button>`).join('')}</div>
 <div class="themen-kopf"><h2 class="klein">Themen</h2><div class="knopfreihe"><button class="knopf zweit klein" data-twahl="alle">Alle</button><button class="knopf zweit klein" data-twahl="keine">Keine</button></div></div>
-${kaps.map(k => `<h3 class="kap-titel">${esc(kapName(k))}</h3><div class="themen">${T.themen.filter(t => t.kap === k).map(themaKnopf).join('')}</div>`).join('')}
-<p class="leise t-legende">Die Punkte zeigen, wie oft du ein Thema in dieser Stufe zuletzt ohne Hilfe gelöst hast. Drei in Folge: sitzt.${heute ? ` ${heuteText()}` : ''}</p>
+${kaps.map(k => `<h3 class="kap-titel">${esc(kapName(k))}</h3><div class="themen">${sicht.filter(t => t.kap === k).map(themaKnopf).join('')}</div>`).join('')}
+<p class="leise t-legende">Die Punkte zeigen, wie oft du ein Thema in dieser Stufe zuletzt ohne Hilfe gelöst hast. Drei in Folge: sitzt.${heuteN ? ` ${heuteText()}` : ''}</p>
 <div class="knopfreihe"><button class="knopf zweit" data-tkarten>${ic('book-open')} Erklärkarten lesen</button></div>
 <div class="q-unten rechts"><button class="knopf akzent" data-tlos${w ? '' : ' disabled'}>${w ? `Los mit ${w} ${w === 1 ? 'Thema' : 'Themen'}` : 'Zuerst Themen wählen'} ${ic('arrow-right')}</button></div>
 ${gp ? `<section class="t-probe"><h2 class="klein">Probe</h2><p>Wenn die Themen in Stufe 2 und 3 sitzen: Generalprobe mit ${gp.fragen.length} Aufgaben in ${gp.minuten} Minuten.</p>
@@ -720,10 +975,12 @@ ${gp ? `<section class="t-probe"><h2 class="klein">Probe</h2><p>Wenn die Themen 
 
 function trainerKarten() {
   const T = D.trainer;
-  const liste = tp.wahl.length ? T.themen.filter(t => tp.wahl.includes(t.id)) : T.themen;
+  const sicht = T.themen.filter(imThema);
+  const gew = sicht.filter(t => tp.wahl.includes(t.id));
+  const liste = gew.length ? gew : sicht;
   const n = liste.length;
   haupt.innerHTML = `<div class="wrap"><div class="trainer">
-<div class="q-kopf"><button class="knopf zweit klein" data-tzurueck>${ic('arrow-left')} Themen</button><span class="leise">${n === T.themen.length ? 'Alle Themen' : n === 1 ? '1 gewähltes Thema' : `${n} gewählte Themen`}</span></div>
+<div class="q-kopf"><button class="knopf zweit klein" data-tzurueck>${ic('arrow-left')} Themen</button><span class="leise">${n === T.themen.length ? 'Alle Themen' : n === 1 ? '1 Thema' : `${n} Themen`}</span></div>
 <header class="seitenkopf"><h1>Erklärkarten</h1><p>Pro Thema: worum es geht, das Rezept, ein Beispiel und die typische Falle.</p></header>
 ${liste.map(t => `<section class="erkl-karte"><h2>${t.name} <small>${esc(t.skript)}</small></h2>${karteInhalt(t.id)}</section>`).join('')}
 </div></div>`;
@@ -823,15 +1080,19 @@ function neueAufgabe() {
   for (const g of Object.keys(tp.fehler)) if (!window.DRILL.GEN[g] || !themaVon(tp.fehler[g].thema)) delete tp.fehler[g];
   let gen, thema, st = tz.modus === 'fehler' ? null : tp.stufe;
   tz.ersatz = false;
-  const faellig = tz.queue.findIndex(x => x.in <= 0);
+  const dran = tz.queue.findIndex(x => x.in <= 0);
   if (tz.modus === 'fehler') {
-    const offen = Object.keys(tp.fehler).filter(g => window.DRILL.GEN[g] && themaVon(tp.fehler[g].thema));
+    // Heute offen: noch nicht sauber gelöst oder nach Plan fällig, aus den gewählten Themen
+    const offen = trainerFehler(trainerOffen).filter(g => window.DRILL.GEN[g]);
     if (!offen.length) { tz.modus = 'normal'; tz.ansicht = 'start'; trainerStart(); return; }
     gen = waehle(offen); thema = tp.fehler[gen].thema; st = tp.fehler[gen].stufe;
-  } else if (faellig >= 0) {
-    ({ gen, thema, stufe: st } = tz.queue.splice(faellig, 1)[0]);
+  } else if (dran >= 0) {
+    ({ gen, thema, stufe: st } = tz.queue.splice(dran, 1)[0]);
   } else {
-    thema = waehle(tp.wahl.length ? tp.wahl : T.themen.map(t => t.id));
+    const sicht = T.themen.filter(imThema).map(t => t.id);
+    if (!sicht.length) { tz.ansicht = 'start'; trainerStart(); return; }
+    const gew = tp.wahl.filter(id => sicht.includes(id));
+    thema = waehle(gew.length ? gew : sicht);
     const t = themaVon(thema);
     let liste = t['s' + st];
     if (!liste.length) { liste = t.s2; tz.ersatz = true; }
@@ -865,8 +1126,13 @@ function buchen() {
     if (tz.modus !== 'fehler') tz.queue.push({ gen: tz.gen, thema: tz.thema, stufe: tz.stufe, in: 2 });
     const e = tp.fehler[tz.gen] ||= { thema: tz.thema, stufe: tz.stufe, n: 0 };
     e.n = Math.min(e.n + 1, 3);
+    e.s = 0;
+    e.f = planTag(PLAN_FEHLER[0]);
   } else if (erg === 'sauber' && tp.fehler[tz.gen]) {
-    if (--tp.fehler[tz.gen].n <= 0) delete tp.fehler[tz.gen];
+    // Heute: so oft sauber lösen, wie er falsch war. Danach nach Plan: nach 1, 3 und 7 Tagen, dann sitzt er
+    const e = tp.fehler[tz.gen];
+    if (e.n > 0) e.n--;
+    else if (faellig(e)) { e.s = (e.s || 0) + 1; if (e.s >= PLAN_FEHLER.length) delete tp.fehler[tz.gen]; else e.f = planTag(PLAN_FEHLER[e.s]); }
   }
   tz.t1 = Date.now();
   speichereTrainer();
@@ -897,7 +1163,7 @@ function trainerKlick(d) {
     let fokus;
     if (d.tstufe) { tp.stufe = +d.tstufe; fokus = `[data-tstufe="${d.tstufe}"]`; }
     else if (d.tthema) { const id = d.tthema; tp.wahl = tp.wahl.includes(id) ? tp.wahl.filter(x => x !== id) : [...tp.wahl, id]; fokus = `[data-tthema="${id}"]`; }
-    else if (d.twahl) { tp.wahl = d.twahl === 'alle' ? D.trainer.themen.map(t => t.id) : []; fokus = `[data-twahl="${d.twahl}"]`; }
+    else if (d.twahl) { tp.wahl = d.twahl === 'alle' ? D.trainer.themen.filter(imThema).map(t => t.id) : []; fokus = `[data-twahl="${d.twahl}"]`; }
     else {
       if (tz.loeschen) { tp = trainerLeer(); tz.heute = { sauber: 0, tipp: 0, falsch: 0 }; tz.queue = []; tz.loeschen = false; } else tz.loeschen = true;
       fokus = '[data-treset]';
@@ -995,6 +1261,16 @@ document.addEventListener('click', e => {
     try { trainerKlick(d); } catch (err) { console.error(err); haupt.innerHTML = `<div class="wrap laden">Der Trainer hat einen Fehler: ${esc(err.message)}</div>`; }
     return;
   }
+  if (d.mthema) { themaKlick(d.mthema); return; }
+  if ('heute' in d) { e.preventDefault(); heuteStarten(d.heute); return; }
+  if (d.dauer) {
+    S.schreiben('dauer', +d.dauer);
+    entwurf = null;
+    zeigeQuiz();
+    document.querySelector(`[data-dauer="${d.dauer}"]`)?.focus({ preventScroll: true });
+    return;
+  }
+  if ('eigen' in d) { if (entwurf?.refs.length) starteQuiz('eigen', 'pruefung', null, { art: 'eigen', ...entwurf }); return; }
   if (d.qwahl) {
     // Link oder Knopf mit Quizwahl; ein Link auf #quiz von #quiz aus löst kein hashchange aus
     qwahl = d.qwahl;
@@ -1038,7 +1314,7 @@ document.addEventListener('click', e => {
     } else if (d.q === 'jetzt-abgeben') abgeben(false);
     else if (d.q === 'erste-offene') gehe(qlauf.reihe.findIndex(i => !vollstaendig(q.fragen[i], qlauf.antworten[q.fragen[i].nr])));
     else if (d.q === 'falsche') starteQuiz(qlauf.id, 'ueben', qlauf.reihe.filter(i => anteil(q.fragen[i], qlauf.antworten[q.fragen[i].nr]) < 1));
-    else if (d.q === 'neu') { qwahl = qlauf.id; qlauf = null; speichereLauf(); zeigeQuiz(); scrollTo(0, 0); }
+    else if (d.q === 'neu') { if (qlauf.id !== 'wiederholen') qwahl = qlauf.id; qlauf = null; speichereLauf(); zeigeQuiz(); scrollTo(0, 0); }
     else if (d.q === 'abbrechen') {
       if (!qlauf.abbruch) { qlauf.abbruch = true; frage(); document.querySelector('[data-q="abbrechen"]')?.focus({ preventScroll: true }); }
       else { stopUhr(); qlauf = null; speichereLauf(); zeigeQuiz(); scrollTo(0, 0); }
@@ -1094,17 +1370,20 @@ document.addEventListener('keydown', e => {
 function laden(warm) {
   const fertig = daten => {
     D = daten;
+    wahlLesen();
     boxen = S.lesen('boxen', {});
     fehler = S.lesen('fehler', []);
     ergebnisse = S.lesen('ergebnisse', {});
     qlauf = warm.qlauf ?? S.lesen('quizlauf', null);
+    eigenQ = qlauf?.eigen ? eigenBauen(qlauf.eigen) : null;
     lauf = warm.lauf ?? null;
     if (qlauf && !quizVon(qlauf.id)) qlauf = null;
     if (lauf && lauf.reihe.some(id => !karte(id))) lauf = null;
     qwahl = S.lesen('qwahl', null);
-    if (!quizVon(qwahl)) qwahl = D.quiz[0]?.id ?? null;
+    if (qwahl !== 'eigen' && !quizVon(qwahl)) qwahl = D.quiz[0]?.id ?? null;
     tp = Object.assign(trainerLeer(), S.lesen('trainer', null) || {});
     if (D.trainer) tp.wahl = tp.wahl.filter(id => themaVon(id));
+    planNachholen();
     tz = warm.tz ?? sitzungLeer();
     if (!D.trainer || (tz.item && !themaVon(tz.thema))) tz = sitzungLeer();
     for (const a of document.querySelectorAll('[data-tab="trainer"]')) a.hidden = !D.trainer;

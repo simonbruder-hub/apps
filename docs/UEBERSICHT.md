@@ -39,12 +39,12 @@ danach mündlich mev, rads und ele; dann ein Blockmodul von zwei Wochen.
 | wus: Wärmetransport | nein | 2 Knoten | nein | nein | nein |
 | elmag | nein | nein | nein | nein | Platzhalter |
 | msee | nein | nein | Teil 1 Batterie: Kapitel, Karten, Quiz 1; Lernseite in der ET-App | fertig: Trainer und Generalprobe; Quelle im Vault (`msee/web/`), in der ET-App eingebaut | nein |
-| mev, ele | nein | nein | nein | nein | nein |
+| ele | nein | nein | Teil 1: Kapitel, Karten, Quiz; Lernseite in der ET-App | fertig: Trainer und Generalprobe; Quelle im Vault (`ele/web/`), in der ET-App eingebaut | nein |
+| mev | nein | nein | nein | nein | nein |
 
 - **msee** ist seit dem 16.12.2026 im Vault (PR `simonbruder-hub/fhnw-formelsammlungen_overleaf#4`: Notizen, Trainer
-  und Generalprobe) und steht in der ET-App. **ele** erarbeitet Simon
-  gerade, sein Stoff liegt noch in keinem Repo; am einfachsten kommt er nach `notizen/ele/`, wie bei rads. In der
-  Modulwahl der ET-App stehen mev und ele schon, mit «bald».
+  und Generalprobe) und steht in der ET-App, ebenso **ele** (PR `simonbruder-hub/fhnw-formelsammlungen_overleaf#5`,
+  Teil 1). In der Modulwahl der ET-App steht mev noch mit «bald».
 - **RADS** hat dazu MATLAB- und Simulink-Vorlagen, ein Python-Skript zum Prüfen von Zustandsraum-Rechnungen und eine
   Fallenliste.
 - **Prüfungen als eigene LaTeX-Fassung** gibt es noch für kein Fach (geplant in der ET-App). Eine Probeprüfung steht
@@ -127,11 +127,12 @@ Lernseiten, die Sprachen-App (`sprachen/`) holt den Spanisch-Trainer aus dem Stu
 
 **ET-App** (Lernen, `et/`)
 - Stand: ab PR `simonbruder-hub/apps#23`. Modulwahl in sechs Obergruppen mit der nächsten Prüfung, pro Modul eine
-  Lernseite aus dem Vault: Trainer, Karten, Quiz auf Zeit oder zum Üben, Generalprobe, Fallen, Kapitel. Heute RADS und
-  MSEE, MEV und ELE «bald». Baut jede Nacht neu, für Suchmaschinen gesperrt. Das Prüfungsdatum setzt jede Person
-  selbst (eigene Klasse, verschobene Prüfung). Oben rechts führt «Alle Apps» zurück zu ViaTempo.
+  Lernseite aus dem Vault: Trainer, Karten, Quiz auf Zeit oder zum Üben, Generalprobe, Fallen, Kapitel. Heute RADS,
+  MSEE und ELE, MEV «bald». Baut jede Nacht neu, für Suchmaschinen gesperrt. Das Prüfungsdatum setzt jede Person
+  selbst (eigene Klasse, verschobene Prüfung). Oben rechts führt «Alle Apps» zurück zu ViaTempo. Seit PR
+  `simonbruder-hub/apps#29`: Meine Themen, eigene Prüfung mit wählbarer Dauer, «Heute wiederholen» nach Plan.
 - Token: `LERNEN_TOKEN` läuft am 16.12.2027 ab, dann neu anlegen (sonst zeigt die Website nur die Modulwahl).
-- Offen: installieren und offline, Karten für mündliche Prüfungen, Wiederholen nach Plan, Lernstand über Geräte.
+- Offen: installieren und offline, Lernstand über Geräte.
 - Ideen: Abschnitt «Ideen zum Lernen».
 
 **Sprachen** (Lernen, `sprachen/`)

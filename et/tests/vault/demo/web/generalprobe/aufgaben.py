@@ -1,7 +1,7 @@
 # Generalprobe des erfundenen Moduls demo, im Format der Generalproben im Vault (nur fuer die Tests)
 MINUTEN = 15
-ABSCHNITTE = {"1.1": "Kapitel 1, Abschnitt 1.1 Widerstand"}
-BLOECKE = ["Kapitel 1 Ohmsches Gesetz"]
+ABSCHNITTE = {"1.1": "Kapitel 1, Abschnitt 1.1 Widerstand", "2.1": "Kapitel 2, Abschnitt 2.1 Gesamtwiderstand"}
+BLOECKE = ["Kapitel 1 Ohmsches Gesetz", "Kapitel 2 Reihenschaltung"]
 
 
 def o(text, warum, ok=False):
@@ -28,5 +28,14 @@ FRAGEN = [
                      {"text": "$P = U^2 / R$", "warum": "eingesetzt", "r": True},
                      {"text": "$P$ ist unabhängig von $R$.", "warum": "hängt ab", "r": False}],
         "rechenweg": ["$P = U I$", "$I = U / R$ einsetzen"],
+    },
+    {
+        "id": "g3", "typ": "einfach", "kap": 2, "pkt": 2, "min": 3, "art": "Rechnung", "fs": "FS 2",
+        "thema": "Reihenschaltung", "abschnitt": "2.1", "figtext": "",
+        "frage": "Wie gross ist der Gesamtwiderstand von $3\\,\\Omega$ und $6\\,\\Omega$ in Reihe?",
+        "hinweis": "In Reihe addieren.",
+        "optionen": [o("$9\\,\\Omega$", "$3 + 6 = 9$", True), o("$2\\,\\Omega$", "Parallelschaltung gerechnet"),
+                     o("$18\\,\\Omega$", "Produkt statt Summe"), o("$3\\,\\Omega$", "Differenz statt Summe")],
+        "rechenweg": ["$R = R_1 + R_2$", "$R = 3 + 6 = 9\\,\\Omega$"],
     },
 ]

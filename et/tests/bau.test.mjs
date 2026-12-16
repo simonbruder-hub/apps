@@ -58,20 +58,33 @@ test('«Alle Apps» führt von jeder Seite zu ViaTempo, der Pfeil der Lernseite 
 test('Inhalte aus den Notizen: Karten, Quiz mit Schlüssel, Kapitel, Fallen, Generalprobe, Trainer', () => {
   assert.equal(daten.modul.kuerzel, 'demo');
   assert.equal(daten.pruefung.datum, '2100-01-01');
-  assert.equal(daten.karten.length, 3);
-  assert.deepEqual([...new Set(daten.karten.map(k => k.gruppe))], ['Grundlagen', 'Leistung']);
+  assert.equal(daten.karten.length, 5);
+  assert.deepEqual([...new Set(daten.karten.map(k => k.gruppe))], ['Grundlagen', 'Leistung', '2.1 Gesamtwiderstand', '2.2 Spannungsteiler']);
   const quiz = daten.quiz.find(q => q.id === 'k1-quiz_1');
   assert.equal(quiz.minuten, 10);
   assert.deepEqual(quiz.fragen.map(f => f.loesung), ['B', 'C', ['R', 'F', 'R', 'F']]);
   assert.equal(quiz.fragen[2].typ, 'kprim');
-  assert.ok(daten.quiz.some(q => q.id === 'generalprobe' && q.fragen.length === 2));
+  assert.ok(daten.quiz.some(q => q.id === 'generalprobe' && q.fragen.length === 3));
   const k = daten.kapitel[0];
   assert.equal(k.titel, 'Ohmsches Gesetz');
   assert.ok(k.merkkern && k.fallen && k.schnelltests);
   assert.match(k.html, /class="katex/);
   assert.equal(daten.eigeneFallen.length, 1, 'leere Zeilen der Fallenliste fallen weg');
-  assert.equal(daten.trainer.themen.length, 1);
+  assert.equal(daten.trainer.themen.length, 2);
   assert.doesNotMatch(JSON.stringify(daten), /Nie committen/, 'quellen/ kommt nicht auf die Seite');
+});
+
+test('Themen aus den Nummern der Abschnitte, Karten, Fragen und Trainer gehören zu einem Thema', () => {
+  // Ein Kapitel mit nur einer Nummer (1.1, 1.2) ist ein Thema; die Nummer am Anfang von Gruppe, Teil oder Quelle
+  // ordnet zu, ohne Nummer gilt das Kapitel
+  assert.deepEqual(daten.themen, [
+    { id: '1', kurz: '1', name: 'Ohmsches Gesetz', kapitel: 1 },
+    { id: '2', kurz: '2', name: 'Reihenschaltung', kapitel: 2 },
+  ]);
+  assert.deepEqual(daten.karten.map(k => k.th.join()), ['1', '1', '1', '2', '2']);
+  assert.deepEqual(daten.quiz.find(q => q.id === 'k1-quiz_1').fragen.map(f => f.th.join()), ['1', '1', '1']);
+  assert.deepEqual(daten.quiz.find(q => q.id === 'generalprobe').fragen.map(f => f.th.join()), ['1', '1', '2']);
+  assert.deepEqual(daten.trainer.themen.map(t => t.th.join()), ['1', '2']);
 });
 
 test('Namen aus «personen» kommen nicht auf die Seite, der Text bleibt lesbar', () => {
