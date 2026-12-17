@@ -27,34 +27,86 @@ const warnungen = [];
 const warn = text => warnungen.push(text);
 
 // ---------- Namen der Dozierenden ----------
-// Im Vault stehen sie im Vorspann von 00_start.md: «personen: [N. Name, Name]». Bis die Website offiziell ist, kommen
-// sie nicht auf die Seite (Simon, 16.12.2026). Die Liste bleibt im privaten Vault. Auf GitHub nennen auch die Warnungen
-// keine Namen, denn die Protokolle der Website sind öffentlich.
+// Im Vault stehen sie im Vorspann von 00_start.md: «personen: [N. Name, Name]», weitere unter «namen» in
+// lernportal.json. Bis die Website offiziell ist, kommen sie nicht auf die Seite (Simon, 16.12.2026). Die Listen bleiben
+// im privaten Vault. Auf GitHub nennen auch die Warnungen keine Namen, denn die Protokolle der Website sind öffentlich.
 const github = Boolean(process.env.GITHUB_ACTIONS);
 const startDatei = path.join(quelle, '00_start.md');
-const personen = fs.existsSync(startDatei)
-  ? String(vorspann(fs.readFileSync(startDatei, 'utf8')).daten.personen || '').replace(/^\[|\]$/g, '').split(',')
+// Der Vault: notizen/<kürzel>/ liegt zwei Ebenen tiefer, daneben lernportal.json
+const vaultWurzel = path.resolve(quelle, '..', '..');
+const listeAus = (datei, feld) => fs.existsSync(datei)
+  ? String(vorspann(fs.readFileSync(datei, 'utf8')).daten[feld] || '').replace(/^\[|\]$/g, '').split(',')
     .map(n => n.trim().replace(/^["']|["']$/g, '')).filter(Boolean)
   : [];
+// Weitere Namen stehen unter «namen» in lernportal.json. Ist die Datei kaputt, fehlt das Modul lieber auf der Website, als
+// dass Namen darauf kommen; der Inhalt der Datei kommt dabei nicht ins Protokoll.
+function verzeichnisNamen() {
+  const datei = path.join(vaultWurzel, 'lernportal.json');
+  if (!fs.existsSync(datei)) return [];
+  try {
+    return JSON.parse(fs.readFileSync(datei, 'utf8')).namen || [];
+  } catch {
+    console.error('lernportal.json im Vault ist kein gültiges JSON');
+    process.exit(1);
+  }
+}
+// Dozierende unterrichten oft mehrere Module und kommen auch in anderen Notizen vor: es gelten die Namen aller Module
+const notizenOrdner = path.dirname(path.resolve(quelle));
+const personen = [
+  ...listeAus(startDatei, 'personen'),
+  ...fs.readdirSync(notizenOrdner).flatMap(d => listeAus(path.join(notizenOrdner, d, '00_start.md'), 'personen')),
+  ...verzeichnisNamen().map(n => String(n).trim()).filter(Boolean),
+];
 const reText = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
 const nachLaenge = a => [...new Set(a)].sort((x, y) => y.length - x.length);
-// Zu «N. Name» zählt auch der Nachname allein, aber nur in Klammern oder nach «von»: als freies Wort könnte er ein
-// Fachbegriff sein. Namen ohne Initial gelten überall.
-const namenVoll = nachLaenge(personen);
-const namenAlle = nachLaenge([...personen, ...personen.filter(n => /\.\s*\S+$/.test(n)).map(n => n.split(/\s+/).at(-1))]);
+// Zu «N. Name» zählt auch der Nachname allein, überall («Folien Name», «Skript Name»), wie im Portal des Vaults
+const mitInitial = nachLaenge(personen.filter(n => /\.\s*\S+$/.test(n)));
+const nachnamen = nachLaenge([...personen.filter(n => !mitInitial.includes(n)), ...mitInitial.map(n => n.split(/\s+/).at(-1))]);
+const namenAlle = nachLaenge([...mitInitial, ...nachnamen]);
+// Heisst ein Teil des Moduls nach einer Person («Teil Name»), setzt «ersatz: [Name = Wort]» in 00_start.md des Moduls
+// dort ein neutrales Wort ein («Teil Wort»). Bezüge auf die Person («von Name», Klammern, Listen) fallen trotzdem weg,
+// und ohne Ersatz fällt der Name überall weg.
+const namenErsatz = new Map(listeAus(startDatei, 'ersatz').map(e => e.split('=').map(s => s.trim()))
+  .filter(([n, w]) => n && w).map(([n, w]) => [n.split(/\s+/).at(-1), w]));
 const ODER = a => a.map(reText).join('|');
 // Wortgrenzen auch im JSON-Text, wo ein Zeilenwechsel als \n steht
 const VOR = '(?<=^|[^\\p{L}\\p{N}]|\\\\[nrt])';
 const RAND = '(?![\\p{L}\\p{N}])';
+const N = `(?:${ODER(namenAlle)})`;
+// Listen («N. Name und M. Name») und Klammern verschwinden ganz, ohne leere Klammern oder Kommas zu hinterlassen
 const namenMuster = personen.length ? [
-  new RegExp(`\\s*\\(\\s*(?:${ODER(namenAlle)})\\s*\\)`, 'gu'),
-  new RegExp(`\\s+(?:von|nach|bei)\\s+(?:${ODER(namenAlle)})${RAND}`, 'gu'),
-  new RegExp(`\\s*${VOR}(?:${ODER(namenVoll)})${RAND}`, 'gu'),
+  new RegExp(`\\s*,?\\s*${VOR}${N}(?:\\s*(?:,|und)\\s*${N})+${RAND}`, 'gu'),
+  new RegExp(`\\s*\\(\\s*${N}\\s*\\)`, 'gu'),
+  new RegExp(`(?<=\\()\\s*${N}\\s*,\\s*`, 'gu'),
+  new RegExp(`\\s*,\\s*${N}\\s*(?=\\))`, 'gu'),
+  new RegExp(`\\s+(?:von|nach|bei)\\s+${N}${RAND}`, 'gu'),
+  ...(mitInitial.length ? [new RegExp(`\\s*${VOR}(?:${ODER(mitInitial)})${RAND}`, 'gu')] : []),
 ] : [];
-const ohneNamen = s => namenMuster.reduce((x, re) => x.replace(re, ''), s);
+const ersatzMuster = [...namenErsatz].map(([n, w]) => [new RegExp(`${VOR}${reText(n)}${RAND}`, 'gu'), w]);
+const restMuster = nachnamen.length ? new RegExp(`\\s*${VOR}(?:${ODER(nachnamen)})${RAND}`, 'gu') : null;
+const ohneNamen = s => {
+  const x = ersatzMuster.reduce((t, [re, w]) => t.replace(re, w), namenMuster.reduce((t, re) => t.replace(re, ''), s));
+  return restMuster ? x.replace(restMuster, '') : x;
+};
+// Klein geschrieben stehen Namen in Code, Dateinamen und Ankern («name_beispiele», «k2_name»). Im fertigen Text fallen
+// sie dort weg (oder werden zum Ersatz), aber nur angehängt an «_», «-», «/» oder eine Ziffer: so bleiben gleich lautende
+// Wörter im Text stehen.
+const klein = nachnamen.map(n => n.toLowerCase());
+const kleinMuster = klein.length ? new RegExp(
+  `(?<=[_\\-/\\d])(?:${ODER(klein)})(?![\\p{L}])|(?<![\\p{L}])(?:${ODER(klein)})(?=[_\\-/\\d])`, 'gu') : null;
+const ohneNamenFertig = s => {
+  const x = ohneNamen(s);
+  return kleinMuster ? x.replace(kleinMuster, m => slug([...namenErsatz].find(([n]) => n.toLowerCase() === m)?.[1] || '')) : x;
+};
 // Prüft den fertigen Text: Namen aus der Liste, die stehen geblieben sind, und Formen wie «N. Name» ohne Eintrag
+const SATZANFANG = new Set(['Die', 'Der', 'Das', 'Den', 'Dem', 'Des', 'Ein', 'Eine', 'In', 'Im', 'Am', 'An', 'Auf', 'Aus',
+  'Bei', 'Mit', 'Nach', 'Für', 'Von', 'Zu', 'Es', 'Er', 'Sie', 'Wir', 'Man', 'So', 'Wie', 'Wenn', 'Dann', 'Damit', 'Lektion',
+  'Kapitel', 'Woche', 'Folie', 'Aufgabe', 'Teil', 'Richtig', 'Falsch']);
 function namenPruefen(text, wo) {
-  const rest = namenAlle.length ? text.match(new RegExp(`${VOR}(?:${ODER(namenAlle)})${RAND}`, 'gu')) || [] : [];
+  const rest = [
+    ...(namenAlle.length ? text.match(new RegExp(`${VOR}${N}${RAND}`, 'gu')) || [] : []),
+    ...(kleinMuster ? text.match(kleinMuster) || [] : []),
+  ];
   if (rest.length) warn(`${rest.length}-mal ein Name aus «personen» in ${wo}${github ? '' : ` (${[...new Set(rest)].join(', ')})`}`);
   const sichtbar = text.replace(/\\[nrt]/g, ' ').replace(/<annotation[^>]*>[\s\S]*?<\/annotation>/g, '').replace(/<[^>]+>/g, ' ');
   const fremd = [];
@@ -62,6 +114,8 @@ function namenPruefen(text, wo) {
     const vor = sichtbar.slice(Math.max(0, m.index - 12), m.index);
     // Einheiten am Satzende sind keine Namen: «pro 10 K. Betrieb», «in A. Das», «As/V. Beim», «C-G. Richtig»
     if (/(?:\d\s*|\bin\s)$/u.test(vor) || !/(?:^|[\s(«"„])$/u.test(vor)) continue;
+    // Abkürzungen («z. B. Fehlerquote») und ein neuer Satz nach einer Grösse («B @ A. Die», «über Z. Lektion»)
+    if (/\b\p{Ll}\.\s?$/u.test(vor) || SATZANFANG.has(m[0].replace(/^\p{Lu}\.\s?/u, ''))) continue;
     fremd.push(m[0]);
   }
   const n = new Set(fremd).size;
@@ -544,7 +598,7 @@ if (!geteilt) gemeinsamKopieren(ziel);
 if (trainer) {
   // Der Trainer rechnet im Browser: seine Generatoren liegen neben der Seite, KaTeX bei den gemeinsamen Dateien
   fs.mkdirSync(path.join(ziel, 'trainer'), { recursive: true });
-  const gen = ohneNamen(fs.readFileSync(path.join(trOrdner, 'gen.js'), 'utf8'));
+  const gen = ohneNamenFertig(fs.readFileSync(path.join(trOrdner, 'gen.js'), 'utf8'));
   namenPruefen(gen, 'trainer/gen.js');
   fs.writeFileSync(path.join(ziel, 'trainer', 'gen.js'), gen);
 }
@@ -579,7 +633,7 @@ let json = JSON.stringify(daten);
 const bilder = await svgs(diagramme);
 json = json.replace(/<div class=\\"diagramm scroll\\" data-d=\\"(\d+)\\"><\/div>/g,
   (_, i) => JSON.stringify(`<div class="diagramm scroll">${bilder[i]}</div>`).slice(1, -1));
-json = ohneNamen(json);
+json = ohneNamenFertig(json);
 namenPruefen(json, 'daten.json');
 fs.writeFileSync(path.join(ziel, 'daten.json'), json);
 

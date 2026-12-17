@@ -37,7 +37,7 @@ PW_CHROMIUM=/opt/pw-browsers/chromium npm run icons   # Icons zum Installieren n
 ## Was der Bau liest
 
 - `notizen/<kürzel>/00_start.md`: Titel, Tabelle «Prüfung» (Zeile «Wann» mit Datum), Tabelle «Kapitel» mit Stand,
-  im Vorspann `personen: [N. Name, Name]` (siehe unten).
+  im Vorspann `personen: [N. Name, Name]` und `ersatz: [Name = Wort]` (siehe unten).
 - `k<N>_*.md`: Kapitel, daraus Merkkern, Fallen und Schnelltests (Abschnitte `## Merkkern`, `## Fallen`, `## Schnelltests`).
 - Vorspann `typ: karten`: Karten aus Callouts `> [!question]-`, Gruppen aus `##`.
 - Vorspann `typ: quiz`: Fragen `### F1` in `## Teil ...`, Optionen `- **A**`, Kprim `### F3 (Kprim)` mit `1.` bis `4.`.
@@ -49,11 +49,15 @@ PW_CHROMIUM=/opt/pw-browsers/chromium npm run icons   # Icons zum Installieren n
 Fehlt etwas oder passt der Schlüssel nicht zur Erklärung, meldet der Bau eine Warnung. Scheitert ein Modul, fehlt auf
 der Website nur dieses, die Pages-Seite auf GitHub zeigt den Fehler.
 
-**Namen der Dozierenden** kommen vorerst nicht auf die Website (Simon, 16.12.2026). Der Bau entfernt die Namen aus
-`personen` aus allen Texten und aus `trainer/gen.js`: in Klammern, nach «von», «nach» oder «bei» und frei stehend;
-den Nachnamen allein (zu «N. Name») nur in Klammern und nach diesen Wörtern, als freies Wort könnte er ein Fachbegriff
-sein. Die Liste steht nur im privaten Vault, nie in diesem öffentlichen Repo. Reste und Formen wie «N. Name», die nicht
-in der Liste stehen, meldet der Bau als Warnung, auf GitHub ohne den Namen (die Protokolle dort sind öffentlich).
+**Namen der Dozierenden** kommen vorerst nicht auf die Website (Simon, 16.12.2026). Der Bau entfernt sie aus allen
+Texten und aus `trainer/gen.js`. Es gelten die Namen aus `personen` aller Module (Dozierende unterrichten oft mehrere
+Module) und die Namen unter `namen` in `lernportal.json`. Listen, Klammern und «von», «nach» oder «bei» fallen ganz weg,
+der Nachname allein (zu «N. Name») überall, klein geschrieben auch in Code, Dateinamen und Ankern (`name_beispiele`,
+`k2_name`). Heisst ein Teil eines Moduls nach einer Person («Teil Name»), setzt `ersatz: [Name = Wort]` im Vorspann von
+`00_start.md` dieses Moduls dort ein neutrales Wort ein (zum Beispiel «Teil Batterie»), sonst fällt der Name weg. Die
+Listen stehen nur im privaten Vault, nie in diesem öffentlichen Repo. Reste und Formen wie «N. Name», die in keiner
+Liste stehen, meldet der Bau als Warnung, auf GitHub ohne den Namen (die Protokolle dort sind öffentlich). Ist
+`lernportal.json` kaputt, fehlt das Modul lieber auf der Website, als dass Namen darauf kommen.
 
 ## Themen und Wiederholen
 

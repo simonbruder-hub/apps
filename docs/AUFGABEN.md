@@ -153,7 +153,9 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
   zeigt ET-App (Trainer RADS) und Spanisch-Trainer, Knopf «ET-App öffnen».
 - Namen der Dozierenden (16.12.2026, Simon): vorerst nicht auf der Website. Die Liste steht im privaten Vault im
   Vorspann von `00_start.md` (`personen`, PR `simonbruder-hub/fhnw-formelsammlungen_overleaf#7`), der Bau der ET-App
-  entfernt diese Namen (PR `simonbruder-hub/apps#28`). Wird die Website offiziell, kommen sie wieder dazu.
+  entfernt diese Namen (PR `simonbruder-hub/apps#28`). Wird die Website offiziell, kommen sie wieder dazu. Seit
+  17.12.2026 gelten die Namen aller Module und `namen` in `lernportal.json`, Nachnamen überall, und `ersatz` im Vorspann
+  setzt bei Teilen nach Personen ein neutrales Wort ein (PR `simonbruder-hub/apps#33`).
 - Lernen nicht nur für die Prüfung (16.12.2026, Simon, für alle Lern-Apps): Themen wählen, eigene Prüfung aus den
   gewählten Themen (Quiz und Generalprobe, Dauer wählbar, Auswertung erst am Schluss), alle Karten und Fehler nach Plan
   wiederholen (Karten 1 bis 30 Tage, Fehler 1, 3 und 7 Tage, nie über die Prüfung hinaus). Für mündliche Prüfungen
