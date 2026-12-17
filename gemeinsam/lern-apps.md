@@ -22,13 +22,15 @@ oder neu baut, hält sich an diese Seite.
   Tagen), gewusste Karten nach 3, 7, 14 und 30 Tagen, kein Abstand über die Prüfung hinaus; «Heute wiederholen»
   sammelt, was fällig ist. Stand nur im Browser.
 - **Nicht nur für die Prüfung** (Simon, 16.12.2026): Themen wählen («Meine Themen») und eine eigene Prüfung aus den
-  gewählten Themen mit wählbarer Dauer (auf Zeit, ohne Hilfe, Auswertung erst am Schluss, nach Thema). Ohne anstehende
+  gewählten Themen mit wählbarer Dauer (auf Zeit, ohne Hilfe, Auswertung erst am Schluss, nach Thema). Ohne eingetragene
   Prüfung zeigt der Kopf das Fach statt der Prüfung. Gilt für alle Lern-Apps (ET-App seit PR `simonbruder-hub/apps#29`,
   Sprachen in Schritt 5).
-- **Für alle, nicht nur für Simon:** Termine aus den Notizen sind nur Vorgaben. Andere Klassen schreiben an anderen
-  Tagen, und Prüfungen werden verschoben: jede Person kann ihr Prüfungsdatum im Browser ändern, leer heisst «keine
-  Prüfung» (ET-App: im Modul unter «Die Prüfung», Schlüssel `lernen-<kürzel>-pruefung`). Keine festen Daten in
-  Texten und Aufgaben («wie Teil 2 am 17.12.»), sondern «wie in der Prüfung».
+- **Für alle, nicht nur für Simon:** Lernen geht ohne Prüfung (Simon, 17.12.2026). Eine Prüfung trägt jede Person
+  selbst ein, Termine aus den Notizen sind nur Vorschläge: Andere Klassen schreiben an anderen Tagen, und Prüfungen
+  werden verschoben (ET-App: «Prüfung eintragen» im Kopf oder unter «Die Prüfung», Schlüssel
+  `lernen-<kürzel>-pruefung`). Erst dann kommen Prüfung im Kopf, Countdown und Plan bis zum Prüfungstag. Themen mit
+  «(Labor)» im Titel zählen nur fürs Labor. Keine festen Daten in Texten und Aufgaben («wie Teil 2 am 17.12.»),
+  sondern «wie in der Prüfung».
 - **Website:** `noindex`, keine Anfrage an fremde Server. Weg zurück oben: links der Pfeil eine Ebene zurück, rechts
   «Alle Apps» direkt zu ViaTempo (Symbol mit vier Quadraten wie in Kochbuch und Lohn, auf dem Handy nur das Symbol).
 - **Hell und dunkel:** Schalter oben rechts vor «Alle Apps» aus `gemeinsam/thema.js`, eine Einstellung für ganz

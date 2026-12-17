@@ -111,6 +111,9 @@ main { min-height: 70vh; padding-bottom: 96px; }
 .held .knopf.zweit { background: transparent; color: #EAF6F9; box-shadow: inset 0 0 0 1.5px rgba(234, 246, 249, .55); }
 .held .knopf.zweit:hover { background: rgba(234, 246, 249, .1); }
 .held :focus-visible { outline-color: #EAF6F9; }
+.held .held-termin { margin: 12px 0 0; }
+.held .textknopf { display: inline-flex; align-items: center; gap: 8px; color: var(--flaeche-ink); }
+.held .textknopf:hover { color: var(--flaeche-ink); text-decoration-thickness: 2px; }
 .ebene { margin: 0; }
 .ebene svg { display: block; width: 100%; height: auto; max-height: 360px; }
 .ebene text { font: 13px var(--schrift-text); fill: #EAF6F9; }
@@ -400,6 +403,8 @@ h2.klein { font-size: 24px; margin: 32px 0 12px; }
 #meine-themen .thema svg.icon { display: none; width: 18px; height: 18px; stroke-width: 2.4; }
 #meine-themen .thema[aria-pressed=true] svg.icon { display: block; }
 .thema .nr { font-weight: 700; font-variant-numeric: tabular-nums; }
+.thema .labor { padding: 1px 8px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px currentColor; font-size: 13px; font-weight: 700; }
+.themen-legende { margin: 12px 0 0; max-width: 60ch; font-size: 15px; }
 .themen-zeile { margin: 8px 0 0; color: var(--muted); font-size: 15px; }
 .seitenkopf .themen-zeile { color: var(--muted); font-size: 15px; margin-top: 8px; }
 .held .anzahl { display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 8px; border-radius: 999px; background: #0A3A4C; color: #EAF6F9; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }

@@ -36,20 +36,23 @@ const S = {
 
 const heute = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
 const tagAus = s => { const [j, m, t] = s.split('-').map(Number); return new Date(j, m - 1, t); };
-// Prüfungsdatum: aus den Notizen, oder ein eigenes in diesem Browser (andere Klasse, verschobene Prüfung).
-// Gespeichert unter lernen-<kuerzel>-pruefung als { datum: 'JJJJ-MM-TT' }, leer heisst «keine Prüfung».
+// Prüfung: Lernen geht ohne. Wer eine Prüfung einträgt, bekommt sie im Kopf, den Countdown und einen Plan, der vor
+// dem Prüfungstag endet. Gespeichert nur in diesem Browser unter lernen-<kuerzel>-pruefung als { datum: 'JJJJ-MM-TT' };
+// ohne Eintrag (oder leer, wie früher «keine Prüfung») gibt es keine. Das Datum aus den Notizen ist nur ein Vorschlag.
 // Die Modulwahl (start.js) liest denselben Schlüssel.
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 let terminForm = false;
+let terminVon = 'liste'; // wo das Formular geöffnet wurde: im Kopf («held») oder in der Liste «Die Prüfung»
 function termin() {
   const e = S.lesen('pruefung', null);
-  if (e && typeof e.datum === 'string' && (e.datum === '' || ISO.test(e.datum))) return { datum: e.datum, eigen: true };
-  return { datum: D.pruefung.datum || '', eigen: false };
+  return { datum: e && typeof e.datum === 'string' && ISO.test(e.datum) ? e.datum : '' };
 }
 const datumLang = iso => tagAus(iso).toLocaleDateString('de-CH', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
+// Gleiches Datum wie in den Notizen: deren Angabe (mit Zeit, ohne Kalenderwoche), sonst das Datum
+const ohneKw = s => s.replace(/\s*\(KW \d+\)/, '');
 function wannText(t = termin()) {
-  if (t.eigen) return t.datum ? datumLang(t.datum) : '';
-  return D.pruefung.wann || '';
+  if (!t.datum) return '';
+  return t.datum === D.pruefung.datum && D.pruefung.wann ? ohneKw(D.pruefung.wann) : datumLang(t.datum);
 }
 function countdown() {
   const { datum } = termin();
@@ -66,18 +69,20 @@ function zeigeCountdown() {
   c.hidden = !t;
 }
 function terminZeile(t) {
-  const notizen = D.pruefung.wann ? D.pruefung.wann.replace(/\s*\(KW \d+\)/, '') : '';
+  const notizen = D.pruefung.datum ? ohneKw(D.pruefung.wann || datumLang(D.pruefung.datum)) : '';
   if (terminForm) {
+    // Vorschlag im Feld: das eigene Datum, sonst das aus den Notizen, wenn es noch kommt
+    const wert = t.datum || (D.pruefung.datum && D.pruefung.datum >= isoVon(heute()) ? D.pruefung.datum : '');
     return `<div class="termin offen"><dt><label for="eigen-datum">Wann</label></dt><dd>
       <form class="termin-form" data-form="termin">
-        <input type="date" id="eigen-datum" name="datum" value="${esc(t.datum)}" aria-describedby="termin-hilfe">
+        <input type="date" id="eigen-datum" name="datum" value="${esc(wert)}" required aria-describedby="termin-hilfe">
         <div class="knopfreihe"><button class="knopf klein" type="submit">Speichern</button><button class="knopf klein zweit" type="button" data-termin="abbrechen">Abbrechen</button></div>
-        <p class="leise" id="termin-hilfe">Gilt nur in diesem Browser. Leer speichern, wenn du keine Prüfung hast.${notizen ? ` In den Notizen steht ${esc(notizen)}.` : ''}</p>
-        ${t.eigen ? `<button class="textknopf" type="button" data-termin="zuruecksetzen">${notizen ? 'Datum aus den Notizen nehmen' : 'Eigenes Datum löschen'}</button>` : ''}
+        <p class="leise" id="termin-hilfe">Gilt nur in diesem Browser.${notizen ? ` In den Notizen steht ${esc(notizen)}.` : ''}</p>
+        ${t.datum ? '<button class="textknopf" type="button" data-termin="austragen">Prüfung austragen</button>' : ''}
       </form></dd></div>`;
   }
-  const text = t.eigen ? (t.datum ? datumLang(t.datum) : 'keine Prüfung') : (D.pruefung.wann || 'noch offen');
-  return `<div class="termin"><dt>Wann</dt><dd><span>${esc(text)}</span>${t.eigen ? '<span class="pille">eigenes Datum</span>' : ''}<button class="textknopf" type="button" data-termin="aendern" aria-label="Prüfungsdatum ${t.datum ? 'ändern' : 'eintragen'}">${t.datum ? 'Ändern' : 'Eintragen'}</button></dd></div>`;
+  const text = t.datum ? wannText(t) : notizen ? `${notizen}, nicht eingetragen` : 'nicht eingetragen';
+  return `<div class="termin"><dt>Wann</dt><dd><span>${esc(text)}</span><button class="textknopf" type="button" data-termin="aendern" aria-label="Prüfung ${t.datum ? 'ändern' : 'eintragen'}">${t.datum ? 'Ändern' : 'Eintragen'}</button></dd></div>`;
 }
 const datumKurz = ms => new Date(ms).toLocaleDateString('de-CH', { day: 'numeric', month: 'numeric' });
 const mischen = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -156,7 +161,7 @@ const PLAN_FEHLER = [1, 3, 7];
 const isoVon = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const inTagen = (n, von = heute()) => isoVon(new Date(von.getFullYear(), von.getMonth(), von.getDate() + n));
 const faellig = e => !!e?.f && e.f <= isoVon(heute());
-const pruefungAktiv = () => { const t = termin(); return t.datum ? t.datum >= isoVon(heute()) : !t.eigen && !!D.pruefung.titel; };
+const pruefungAktiv = () => { const { datum } = termin(); return !!datum && datum >= isoVon(heute()); };
 function planTag(n) {
   const f = inTagen(n);
   const { datum } = termin();
@@ -400,9 +405,10 @@ function start() {
 <section class="held"><div class="wrap">
   <div>
     <p class="modul">${aktiv && D.modul.name ? `${kuerzel} · ${esc(D.modul.name)}` : kuerzel}</p>
-    <h1>${esc((aktiv && p.titel) || D.modul.name || D.modul.kuerzel.toUpperCase())}</h1>
+    <h1>${esc(aktiv ? p.titel || 'Prüfung' : D.modul.name || D.modul.kuerzel.toUpperCase())}</h1>
     <p class="info"><span>${fakten.map(f => `<span class="fakt">${esc(f)}</span>`).join(' · ')}</span></p>
     <div class="knopfreihe">${erster}${zweiter}</div>
+    ${aktiv ? '' : `<p class="held-termin"><button class="textknopf" type="button" data-termin="aendern" data-ort="held">${ic('calendar')}Prüfung eintragen</button></p>`}
   </div>
   ${bild()}
 </div></section>
@@ -415,8 +421,9 @@ ${nt > 1 ? `<section class="abschnitt" id="meine-themen"><div class="wrap">
   <p class="leise themen-text">Karten, Trainer, eigene Prüfung und «Heute wiederholen» nehmen nur die gewählten Themen. Gilt in diesem Browser.</p>
   <div class="themen" role="group" aria-label="Meine Themen">
     <button class="thema" data-mthema="alle" aria-pressed="${!wahl}">${ic('check')}Alle</button>
-    ${themen().map(x => `<button class="thema" data-mthema="${esc(x.id)}" aria-pressed="${!!wahl?.has(x.id)}">${ic('check')}<span class="nr">${esc(x.kurz)}</span> ${esc(x.name)}</button>`).join('')}
+    ${themen().map(x => `<button class="thema" data-mthema="${esc(x.id)}" aria-pressed="${!!wahl?.has(x.id)}">${ic('check')}<span class="nr">${esc(x.kurz)}</span> ${esc(x.name)}${x.labor ? ' <span class="labor">Labor</span>' : ''}</button>`).join('')}
   </div>
+  ${themen().some(x => x.labor) ? '<p class="leise themen-legende">«Labor» zählt nur fürs Labor. Trägst du eine Prüfung ein, wählt die App alle anderen Themen.</p>' : ''}
 </div></section>` : ''}
 <section class="abschnitt"><div class="wrap zwei">
   <div><h2>Lernen</h2><ul class="liste">
@@ -1325,7 +1332,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (t.id === 'karte') { aufdecken(); return; }
-  if (d.termin) { terminKlick(d.termin); return; }
+  if (d.termin) { terminKlick(d.termin, d.ort); return; }
   if (T_TASTEN.some(k => k in d)) {
     try { trainerKlick(d); } catch (err) { console.error(err); haupt.innerHTML = `<div class="wrap laden">Der Trainer hat einen Fehler: ${esc(err.message)}</div>`; }
     return;
@@ -1391,26 +1398,44 @@ document.addEventListener('click', e => {
   }
 });
 
-// Eigenes Prüfungsdatum: öffnen, speichern, abbrechen, zurück zum Datum der Notizen
+// Prüfung eintragen, ändern, austragen. Das Formular steht in der Liste «Die Prüfung», auch wenn es im Kopf geöffnet
+// wird; nach «Abbrechen» kommt der Fokus dorthin zurück, wo es geöffnet wurde.
+const TERMIN_KNOPF = { held: '.held [data-termin="aendern"]', liste: '.termin [data-termin="aendern"]' };
 function terminNeu(fokus) {
   start();
   zeigeCountdown();
   document.querySelector(fokus)?.focus({ preventScroll: true });
 }
-function terminKlick(was) {
-  if (was === 'aendern') { terminForm = true; terminNeu('#eigen-datum'); return; }
-  if (was === 'zuruecksetzen') S.entfernen('pruefung');
+function terminKlick(was, ort) {
+  if (was === 'aendern') {
+    terminForm = true;
+    terminVon = ort === 'held' ? 'held' : 'liste';
+    terminNeu('#eigen-datum');
+    document.querySelector('.termin-form')?.scrollIntoView({ block: terminVon === 'held' ? 'center' : 'nearest', behavior: bewegung ? 'smooth' : 'auto' });
+    return;
+  }
+  if (was === 'austragen') S.entfernen('pruefung');
   terminForm = false;
-  terminNeu('[data-termin="aendern"]');
+  const ziel = was === 'abbrechen' ? terminVon : 'liste';
+  terminNeu(TERMIN_KNOPF[ziel]);
+  if (ziel === 'held') document.querySelector(TERMIN_KNOPF.held)?.scrollIntoView({ block: 'nearest', behavior: bewegung ? 'smooth' : 'auto' });
+}
+// Themen mit dem Zeichen «Labor» zählen nicht zur Prüfung: Wer eine Prüfung einträgt und alle Themen hat, lernt danach
+// ohne sie. Eine eigene Auswahl bleibt.
+function laborAus() {
+  const ohne = themen().filter(x => !x.labor).map(x => x.id);
+  if (!wahl && ohne.length && ohne.length < themen().length) wahlSetzen(ohne);
 }
 document.addEventListener('submit', e => {
   if (!e.target.matches('[data-form="termin"]')) return;
   e.preventDefault();
   const v = e.target.elements.datum.value;
-  if (v && !ISO.test(v)) return;
+  if (!ISO.test(v)) return;
+  const neu = !termin().datum;
   S.schreiben('pruefung', { datum: v });
+  if (neu) laborAus();
   terminForm = false;
-  terminNeu('[data-termin="aendern"]');
+  terminNeu(TERMIN_KNOPF.liste);
 });
 
 document.addEventListener('toggle', e => { if (e.target.id === 'erklaert' && tz) tz.karteOffen = e.target.open; }, true);

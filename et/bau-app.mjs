@@ -92,10 +92,11 @@ function zeile(m) {
     m.trainer ? `Trainer mit ${m.trainer} Themen` : '', m.karten ? mehr(m.karten, 'Karte', 'Karten') : '',
     m.quiz ? mehr(m.quiz, 'Quiz', 'Quiz') : '', m.generalprobe ? 'Generalprobe' : '',
   ].filter(Boolean).join(' · ') || mehr(m.kapitel, 'Kapitel', 'Kapitel');
-  // start.js setzt Tage und Datum ein, auch ein eigenes Datum aus diesem Browser (lernen-<kuerzel>-pruefung)
+  // start.js zeigt den Termin nur für eine eingetragene Prüfung (lernen-<kuerzel>-pruefung); das Datum der Notizen
+  // braucht es für deren Angabe mit Zeit
   const daten = ` data-kuerzel="${escH(m.kuerzel)}" data-modul="${escH(kuerzel)}" data-pruefung="${escH(p.titel || 'Prüfung')}"`
     + ` data-datum="${escH(p.datum || '')}" data-wann="${escH(p.datum ? wann : '')}"`;
-  const termin = `<span class="neben termin"${p.datum ? '' : ' hidden'}>${escH(p.titel || 'Prüfung')} · <span class="wann">${escH(p.datum ? wann : '')}</span> · <span class="tage"></span></span>`;
+  const termin = `<span class="neben termin" hidden>${escH(p.titel || 'Prüfung')} · <span class="wann">${escH(p.datum ? wann : '')}</span> · <span class="tage"></span></span>`;
   // Offline (start.js): Haken am Kürzel, wenn alle Dateien des Moduls gespeichert sind; ohne Netz sonst gedämpft
   const offline = ` data-dateien="${escH(m.dateien.join(' '))}"`;
   const haken = '<span class="haken" hidden><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>';

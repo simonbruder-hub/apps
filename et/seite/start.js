@@ -1,16 +1,16 @@
-// Modulwahl der ET-App: Tage bis zu jeder Prüfung und die nächste Prüfung im Band oben, Offline und Installieren.
-// Hat jemand im Modul ein eigenes Datum gespeichert (lernen-<kuerzel>-pruefung, siehe app.js), gilt dieses:
-// eine andere Klasse, eine verschobene Prüfung oder leer für «keine Prüfung».
+// Modulwahl der ET-App: Tage bis zu jeder eingetragenen Prüfung und die nächste im Band oben, Offline und Installieren.
+// Eine Prüfung gibt es nur, wenn sie jemand im Modul eingetragen hat (lernen-<kuerzel>-pruefung, siehe app.js);
+// das Datum aus den Notizen (data-datum) ist nur ein Vorschlag.
 {
   const ISO = /^\d{4}-\d{2}-\d{2}$/;
   const tagAus = iso => { const [j, m, t] = iso.split('-').map(Number); return new Date(j, m - 1, t); };
   const datumLang = iso => tagAus(iso).toLocaleDateString('de-CH', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
   const wort = n => (n === 0 ? 'heute' : n === 1 ? 'morgen' : n > 1 ? `in ${n} Tagen` : 'vorbei');
-  function eigenes(kuerzel) {
+  function eingetragen(kuerzel) {
     try {
       const e = JSON.parse(localStorage.getItem(`lernen-${kuerzel}-pruefung`));
-      return e && typeof e.datum === 'string' && (e.datum === '' || ISO.test(e.datum)) ? e.datum : null;
-    } catch { return null; }
+      return e && typeof e.datum === 'string' && ISO.test(e.datum) ? e.datum : '';
+    } catch { return ''; }
   }
   function zeigen() {
     const jetzt = new Date();
@@ -18,9 +18,9 @@
     let naechste = null;
     for (const zeile of document.querySelectorAll('[data-kuerzel]')) {
       const z = zeile.dataset;
-      const eigen = eigenes(z.kuerzel);
-      const datum = eigen ?? z.datum;
-      const wann = eigen !== null ? (eigen ? `${datumLang(eigen)} (eigenes Datum)` : '') : z.wann;
+      const datum = eingetragen(z.kuerzel);
+      // Gleiches Datum wie in den Notizen: deren Angabe mit Zeit
+      const wann = datum && datum === z.datum && z.wann ? z.wann : datum ? datumLang(datum) : '';
       const feld = zeile.querySelector('.termin');
       if (feld) feld.hidden = !datum;
       if (!datum) continue;
