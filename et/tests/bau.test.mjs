@@ -98,6 +98,33 @@ test('Namen aus «personen» kommen nicht auf die Seite, der Text bleibt lesbar'
   assert.match(gen, /Tests der ET-App \(Skript\), im Format/);
 });
 
+test('Namen aus allen Modulen und aus lernportal.json fallen überall weg, «ersatz» setzt ein neutrales Wort ein', () => {
+  const kopie = fs.mkdtempSync(path.join(os.tmpdir(), 'et-vault-'));
+  fs.cpSync(vault, kopie, { recursive: true });
+  const start = path.join(kopie, 'notizen', 'demo', '00_start.md');
+  fs.writeFileSync(start, fs.readFileSync(start, 'utf8').replace(/^personen: .*$/m, '$&\nersatz: [Testperson = Grundlagen]'));
+  fs.mkdirSync(path.join(kopie, 'notizen', 'anderes'));
+  fs.writeFileSync(path.join(kopie, 'notizen', 'anderes', '00_start.md'), '---\npersonen: [R. Fremdling]\n---\n# anderes\n');
+  fs.writeFileSync(path.join(kopie, 'lernportal.json'), JSON.stringify({ namen: ['Zusatzling'] }));
+  fs.appendFileSync(path.join(kopie, 'notizen', 'demo', 'k1_ohm', 'k1_ohm.md'), '\n## Merkkern Teil Testperson\n\n'
+    + 'Skript Teil Testperson, Folien Probeling, Übung Fremdling und Zusatzling. Siehe `testperson_beispiele` und `probeling_werte`.\n');
+  const r = bauen({ VAULT: kopie });
+  assert.equal(r.status, 0, r.log);
+  assert.doesNotMatch(r.log, /Warnung/);
+  const json = lies(r.aus, 'demo/daten.json');
+  assert.doesNotMatch(json + lies(r.aus, 'demo/trainer/gen.js'), /testperson|probeling|fremdling|zusatzling/i);
+  const html = JSON.parse(json).kapitel[0].html;
+  assert.match(html, /<h2 id="a-merkkern-teil-grundlagen">Merkkern Teil Grundlagen<\/h2>/);
+  assert.match(html, /Skript Teil Grundlagen, Folien, Übung\. Siehe <code>grundlagen_beispiele<\/code> und <code>_werte<\/code>\./);
+  // Ist die Liste kaputt, fehlt das Modul lieber, und ihr Inhalt kommt nicht ins Protokoll
+  fs.writeFileSync(path.join(kopie, 'lernportal.json'), '{"namen": ["Zusatzling",');
+  const kaputt = bauen({ VAULT: kopie });
+  assert.equal(kaputt.status, 0, kaputt.log);
+  assert.ok(!fs.existsSync(path.join(kaputt.aus, 'demo', 'daten.json')));
+  assert.match(kaputt.log, /demo: Bau fehlgeschlagen, das Modul fehlt auf der Website \(lernportal\.json im Vault ist kein gültiges JSON\)/);
+  assert.doesNotMatch(kaputt.log, /Zusatzling/);
+});
+
 test('Eine Form wie «N. Name» ohne Eintrag in «personen» gibt eine Warnung, auf GitHub ohne den Namen', () => {
   const kopie = fs.mkdtempSync(path.join(os.tmpdir(), 'et-vault-'));
   fs.cpSync(vault, kopie, { recursive: true });
