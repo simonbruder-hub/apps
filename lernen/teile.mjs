@@ -18,9 +18,23 @@ export function katalog() {
   const pfad = path.resolve(hier, process.env.KATALOG || 'module.json');
   const k = JSON.parse(fs.readFileSync(pfad, 'utf8'));
   if (!Array.isArray(k.gruppen) || !Array.isArray(k.module)) throw new Error(`${pfad}: "gruppen" und "module" fehlen`);
+  k.studiengaenge ??= [];
+  if (!Array.isArray(k.studiengaenge) || !k.studiengaenge.every(s => /^[a-z0-9]+$/.test(s?.id || '') && s.kurz && s.name)) {
+    throw new Error(`${pfad}: jeder Studiengang braucht id (Kleinbuchstaben und Ziffern), kurz und name`);
+  }
+  const kuerzel = new Set();
   for (const m of k.module) {
     if (!/^[a-z0-9]+$/.test(m.kuerzel || '')) throw new Error(`${pfad}: Kürzel "${m.kuerzel}" nur aus Kleinbuchstaben und Ziffern`);
+    if (kuerzel.has(m.kuerzel)) throw new Error(`${pfad}: Kürzel "${m.kuerzel}" steht zweimal`);
+    kuerzel.add(m.kuerzel);
     if (!k.gruppen.some(g => g.id === m.gruppe)) throw new Error(`${pfad}: Gruppe "${m.gruppe}" von ${m.kuerzel} fehlt`);
+    if (m.studiengaenge !== undefined && !Array.isArray(m.studiengaenge)) throw new Error(`${pfad}: studiengaenge von ${m.kuerzel} als Liste angeben`);
+    for (const id of m.studiengaenge || []) {
+      if (!k.studiengaenge.some(s => s.id === id)) throw new Error(`${pfad}: Studiengang "${id}" von ${m.kuerzel} fehlt in "studiengaenge"`);
+    }
+    // Eigene App ausserhalb des Lernportals: nur relative Adressen auf derselben Website
+    if (m.adresse !== undefined && !/^\.\.?\/[^:\s]*$/.test(m.adresse)) throw new Error(`${pfad}: Adresse von ${m.kuerzel} relativ angeben (mit ./ oder ../)`);
+    if (m.abzeichen !== undefined && !/^[A-Z0-9]{1,4}$/.test(m.abzeichen)) throw new Error(`${pfad}: Abzeichen von ${m.kuerzel} mit 1 bis 4 Grossbuchstaben oder Ziffern`);
   }
   return k;
 }

@@ -40,6 +40,10 @@ for (const schema of ['light', 'dark']) {
     await expect(page.locator('#naechste-was')).toHaveText(/DEMO/);
     await expect(page.locator('a.zeile[href="demo/"] .tage')).toHaveText(/in \d+ Tagen/);
     await expect(page.locator('.zeile.aus')).toHaveCount(2);
+    // Sprache mit eigener App: unter Sprachen, nur verlinkt
+    await expect(page.getByRole('heading', { name: 'Sprachen' })).toBeVisible();
+    await expect(page.locator('a.zeile[data-extern]')).toHaveAttribute('href', '../sprache/');
+    await expect(page.getByLabel('Mein Studiengang')).toHaveValue('');
     await pruefen(page, fehler);
   });
 
@@ -56,6 +60,33 @@ for (const schema of ['light', 'dark']) {
     }
   });
 }
+
+test('Mein Studiengang blendet Module anderer Studiengänge aus und bleibt gespeichert', async ({ page }) => {
+  const fehler = fehlerSammeln(page);
+  await page.goto('./');
+  const wahl = page.getByLabel('Mein Studiengang');
+  const demo = page.locator('a.zeile[href="demo/"]');
+  await wahl.selectOption('bbb');
+  // demo zählt nur für aaa: weg, mit ihm sein Fach und die nächste Prüfung; ohne Angabe bleibt für alle
+  await expect(demo).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Elektrotechnik und Elektronik' })).toBeHidden();
+  await expect(page.locator('#naechste')).toBeHidden();
+  await expect(page.getByText('Modul ohne Notizen')).toBeVisible();
+  await expect(page.getByText('Modul nur mit Login')).toBeVisible();
+  await expect(page.locator('a.zeile[data-extern]')).toBeVisible();
+  await expect(page.locator('#keine-module')).toBeHidden();
+  await page.reload();
+  await expect(wahl).toHaveValue('bbb');
+  await expect(demo).toBeHidden();
+  await wahl.selectOption('aaa');
+  await expect(demo).toBeVisible();
+  await expect(page.getByText('Modul ohne Notizen')).toBeHidden();
+  await expect(page.locator('#naechste-was')).toHaveText(/DEMO/);
+  await wahl.selectOption('');
+  await expect(page.getByText('Modul ohne Notizen')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('lernen-studiengang'))).toBe('');
+  expect(fehler).toEqual([]);
+});
 
 test('Von der Modulwahl ins Modul und zurück, «Alle Apps» führt zu ViaTempo', async ({ page }) => {
   await page.goto('./');

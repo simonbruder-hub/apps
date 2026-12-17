@@ -99,6 +99,11 @@ test('Offline: Modulwahl gleich, Modul nach dem ersten Öffnen ganz, «Ohne Netz
     await expect(zeile.locator('.haken')).toBeHidden();
     await expect(zeile.locator('.offline-text')).toHaveText('Ohne Netz: noch nicht auf diesem Gerät gespeichert');
     await expect(zeile).toHaveClass(/ohne-netz/);
+    // Eine Sprache mit eigener App speichert das Lernportal nicht: ohne Netz gedämpft
+    const sprache = page.locator('a.zeile[data-extern]');
+    await expect(sprache.locator('.offline-text')).toHaveText('Ohne Netz nicht verfügbar');
+    await expect(sprache.locator('.inhalt')).toBeHidden();
+    await expect(sprache).toHaveClass(/ohne-netz/);
     expect(fehler).toEqual([]);
   } finally {
     await context.setOffline(false);

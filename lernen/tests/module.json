@@ -1,13 +1,19 @@
 {
-  "hinweis": "Katalog für die Tests: das erfundene Modul demo und ein Modul ohne Notizen.",
+  "hinweis": "Katalog für die Tests: das erfundene Modul demo, ein Modul ohne Notizen, eines nur mit Login, eine Sprache mit eigener App und zwei erfundene Studiengänge (demo nur aaa, leer nur bbb, die übrigen für alle).",
+  "studiengaenge": [
+    { "id": "aaa", "kurz": "AAA", "name": "Studiengang A (erfunden)" },
+    { "id": "bbb", "kurz": "BBB", "name": "Studiengang B (erfunden)" }
+  ],
   "gruppen": [
     { "id": "elektro", "name": "Elektrotechnik und Elektronik" },
     { "id": "mathematik", "name": "Mathematik" },
-    { "id": "physik", "name": "Physik" }
+    { "id": "physik", "name": "Physik" },
+    { "id": "sprachen", "name": "Sprachen" }
   ],
   "module": [
-    { "kuerzel": "demo", "name": "Gleichstrom (erfunden)", "gruppe": "elektro", "zugang": "offen" },
-    { "kuerzel": "leer", "name": "Modul ohne Notizen", "gruppe": "mathematik", "zugang": "offen" },
-    { "kuerzel": "intern", "name": "Modul nur mit Login", "gruppe": "mathematik", "zugang": "fhnw" }
+    { "kuerzel": "demo", "name": "Gleichstrom (erfunden)", "gruppe": "elektro", "zugang": "offen", "studiengaenge": ["aaa"] },
+    { "kuerzel": "leer", "name": "Modul ohne Notizen", "gruppe": "mathematik", "zugang": "offen", "studiengaenge": ["bbb"] },
+    { "kuerzel": "intern", "name": "Modul nur mit Login", "gruppe": "mathematik", "zugang": "fhnw" },
+    { "kuerzel": "sprache", "name": "Sprache (erfunden)", "gruppe": "sprachen", "zugang": "offen", "adresse": "../sprache/", "abzeichen": "XX", "text": "Trainer mit eigener App" }
   ]
 }

@@ -4,7 +4,8 @@
 //            stehen auf «bald» (so baut die CI, die den privaten Vault nicht sieht)
 //   KATALOG  Modulkatalog, Standard module.json
 //   AUSGABE  Zielordner, Standard dist/app
-// Nur Module aus dem Katalog mit zugang «offen» kommen auf die Website, auch wenn der Vault mehr hat.
+// Nur Module aus dem Katalog mit zugang «offen» kommen auf die Website, auch wenn der Vault mehr hat. Module mit adresse
+// haben eine eigene App ausserhalb des Lernportals (zum Beispiel Spanisch): die Modulwahl verlinkt sie nur.
 // Scheitert ein Modul, fehlt nur dieses: GitHub Pages zeigt den Fehler als Anmerkung, die übrigen Seiten erscheinen.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -49,6 +50,10 @@ for (const m of k.module) {
     eintrag.hinweis = 'später mit Login';
     continue;
   }
+  if (m.adresse) {
+    eintrag.extern = true;
+    continue;
+  }
   const quelle = vault ? path.join(vault, 'notizen', m.kuerzel) : '';
   if (!quelle || !fs.existsSync(path.join(quelle, '00_start.md'))) continue;
   const ziel = path.join(aus, m.kuerzel);
@@ -79,11 +84,22 @@ const mehr = (n, eins, viele) => `${n} ${n === 1 ? eins : viele}`;
 const datumCH = iso => iso.split('-').reverse().join('.');
 const ohneKw = s => String(s || '').replace(/\s*\(KW \d+\)/, '');
 
+// Für welche Studiengänge (Filter «Mein Studiengang» in start.js); leer heisst für alle
+const fuer = m => ` data-studiengaenge="${escH((m.studiengaenge || []).join(' '))}"`;
+
 function zeile(m) {
   const kuerzel = m.kuerzel.toUpperCase();
   const rund = `<span class="rund kuerzel">${escH(kuerzel)}</span>`;
+  if (m.extern) {
+    // Eigene App: ohne Netz nicht da, der Service Worker des Lernportals speichert sie nicht (start.js dämpft die Zeile)
+    return `<li><a class="zeile" href="${escH(m.adresse)}" data-extern${fuer(m)}>`
+      + `<span class="rund kuerzel ${escH(m.gruppe)}">${escH(m.abzeichen || kuerzel)}</span>`
+      + `<span class="text"><span class="name">${escH(m.name)}</span>${m.text ? `<span class="neben inhalt">${escH(m.text)}</span>` : ''}`
+      + '<span class="neben offline-text" hidden>Ohne Netz nicht verfügbar</span></span>'
+      + '<span class="pfeil"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></a></li>';
+  }
   if (!m.da) {
-    return `<li><div class="zeile aus">${rund}<span class="text"><span class="name">${escH(m.name)}</span>`
+    return `<li><div class="zeile aus"${fuer(m)}>${rund}<span class="text"><span class="name">${escH(m.name)}</span>`
       + `<span class="neben">${escH(m.hinweis)}</span></span><span class="pille">bald</span></div></li>`;
   }
   const p = m.pruefung || {};
@@ -99,7 +115,7 @@ function zeile(m) {
   // Offline (start.js): Haken am Kürzel, wenn alle Dateien des Moduls gespeichert sind; ohne Netz sonst gedämpft
   const offline = ` data-dateien="${escH(m.dateien.join(' '))}"`;
   const haken = '<span class="haken" hidden><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>';
-  return `<li><a class="zeile" href="${escH(m.kuerzel)}/"${daten}${offline}><span class="rund kuerzel">${escH(kuerzel)}${haken}</span>`
+  return `<li><a class="zeile" href="${escH(m.kuerzel)}/"${daten}${offline}${fuer(m)}><span class="rund kuerzel">${escH(kuerzel)}${haken}</span>`
     + `<span class="text"><span class="name">${escH(m.name)}</span>`
     + `${termin}<span class="neben inhalt">${escH(inhalt)}</span>`
     + '<span class="neben offline-text" hidden>Ohne Netz: noch nicht auf diesem Gerät gespeichert</span>'
@@ -110,9 +126,13 @@ function zeile(m) {
 const gruppen = k.gruppen.map(g => ({ ...g, module: module.filter(m => m.gruppe === g.id) })).filter(g => g.module.length);
 const teile = gruppen.map(g => `<section class="abschnitt" aria-labelledby="g-${g.id}"><h2 id="g-${g.id}">${escH(g.name)}</h2>`
   + `<ul class="liste">${g.module.map(zeile).join('')}</ul></section>`).join('\n');
+// Filter «Mein Studiengang» erst ab zwei Studiengängen; jedes Modul steht trotzdem nur einmal unter seinem Fach
+const filter = k.studiengaenge.length < 2 ? '' : '<div class="studiengang"><label for="studiengang">Mein Studiengang</label>'
+  + `<select id="studiengang"><option value="">Alle Studiengänge</option>${k.studiengaenge.map(s => `<option value="${escH(s.id)}">${escH(s.name)} (${escH(s.kurz)})</option>`).join('')}</select>`
+  + '<p class="keine" id="keine-module" hidden>Für diesen Studiengang gibt es hier noch keine Module.</p></div>\n';
 const stand = module.map(m => m.stand || '').sort().at(-1);
 fs.writeFileSync(path.join(aus, 'index.html'), fs.readFileSync(path.join(hier, 'seite', 'start.html'), 'utf8')
-  .replace('<!--ZEICHEN-->', zeichenInline()).replace('<!--GRUPPEN-->', teile)
+  .replace('<!--ZEICHEN-->', zeichenInline()).replace('<!--GRUPPEN-->', () => filter + teile)
   .replace('<!--STAND-->', stand ? `Stand der Notizen: ${datumCH(stand)}. ` : ''));
 
 // ---------- Installieren und offline ----------
@@ -123,7 +143,7 @@ for (const f of ['icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.
 }
 const manifest = {
   name: 'Lernportal', short_name: 'Lernportal',
-  description: 'Lernen für die Module der Elektrotechnik an der FHNW: Trainer, Karten, Quiz und Generalprobe pro Modul.',
+  description: 'Lernen für die Module der FHNW, nach Fächern: Trainer, Karten, Quiz und Generalprobe pro Modul.',
   lang: 'de-CH', id: './', start_url: './', scope: './', display: 'standalone',
   background_color: '#FBFAF7', theme_color: '#FBFAF7', categories: ['education'],
   icons: [
@@ -151,8 +171,10 @@ if (!sw.includes(leer)) throw new Error('seite/sw.js: die Zeile mit LISTE fehlt'
 fs.writeFileSync(path.join(aus, 'sw.js'), sw.replace(leer, `const LISTE = ${JSON.stringify(liste)};`));
 
 const gebaut = module.filter(m => m.da).map(m => m.kuerzel);
+const extern = module.filter(m => m.extern).map(m => m.kuerzel);
 console.log(`Lernportal in ${path.relative(hier, aus) || '.'}: ${gebaut.length ? gebaut.join(', ') : 'nur die Modulwahl'}`
-  + `${vault ? '' : ' (ohne VAULT)'}, ${module.length - gebaut.length} Module bald`);
+  + `${vault ? '' : ' (ohne VAULT)'}, ${module.length - gebaut.length - extern.length} Module bald`
+  + `${extern.length ? `, verlinkt: ${extern.join(', ')}` : ''}`);
 if (github && process.env.GITHUB_STEP_SUMMARY) {
   fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Lernportal\n\nGebaut: ${gebaut.join(', ') || 'keine Module'}\n\n`
     + fehler.map(f => `- Fehler: ${f}\n`).join(''));

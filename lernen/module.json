@@ -1,17 +1,22 @@
 {
-  "hinweis": "Modulkatalog der ET-App. Nur Module aus dieser Liste kommen auf die Website, auch wenn der Vault mehr hat. Kürzel wie in der Modultabelle der FHNW (klein), Notizen im Vault unter notizen/<kürzel>/. zugang: offen heisst für alle sichtbar; andere Werte (später fhnw) baut die App noch nicht. Gruppen ohne Modul erscheinen nicht.",
+  "hinweis": "Modulkatalog des Lernportals. Nur Module aus dieser Liste kommen auf die Website, auch wenn der Vault mehr hat. Kürzel wie in der Modultabelle der FHNW (klein), Notizen im Vault unter notizen/<kürzel>/. Gruppen sind die Fächer, jedes Modul steht nur einmal; innerhalb eines Fachs zuerst Grundlagen, dann Vertiefung (Reihenfolge der Liste). Gruppen ohne Modul erscheinen nicht. studiengaenge: für welche Studiengänge ein Modul zählt, ohne Angabe für alle; ab zwei Studiengängen in der Liste oben erscheint der Filter «Mein Studiengang». adresse: Modul mit eigener App ausserhalb des Lernportals, relativ zur Modulwahl, mit abzeichen (statt Kürzel) und text. zugang: offen heisst für alle sichtbar; andere Werte (später fhnw) baut die App noch nicht.",
+  "studiengaenge": [
+    { "id": "eit", "kurz": "EIT", "name": "Elektro- und Informationstechnik" }
+  ],
   "gruppen": [
     { "id": "mathematik", "name": "Mathematik" },
     { "id": "physik", "name": "Physik" },
     { "id": "elektro", "name": "Elektrotechnik und Elektronik" },
     { "id": "regelung", "name": "Signale und Regelung" },
     { "id": "energie", "name": "Energie und Antriebe" },
-    { "id": "informatik", "name": "Informatik" }
+    { "id": "informatik", "name": "Informatik" },
+    { "id": "sprachen", "name": "Sprachen" }
   ],
   "module": [
-    { "kuerzel": "rads", "name": "Reglerauslegung für dynamische Systeme", "gruppe": "regelung", "zugang": "offen" },
-    { "kuerzel": "msee", "name": "Moderne Speichertechnologien für elektrische Energie", "gruppe": "energie", "zugang": "offen" },
-    { "kuerzel": "mev", "name": "Moderne Energieversorgung", "gruppe": "energie", "zugang": "offen" },
-    { "kuerzel": "ele", "name": "Effiziente Leistungselektronik", "gruppe": "energie", "zugang": "offen" }
+    { "kuerzel": "rads", "name": "Reglerauslegung für dynamische Systeme", "gruppe": "regelung", "zugang": "offen", "studiengaenge": ["eit"] },
+    { "kuerzel": "msee", "name": "Moderne Speichertechnologien für elektrische Energie", "gruppe": "energie", "zugang": "offen", "studiengaenge": ["eit"] },
+    { "kuerzel": "mev", "name": "Moderne Energieversorgung", "gruppe": "energie", "zugang": "offen", "studiengaenge": ["eit"] },
+    { "kuerzel": "ele", "name": "Effiziente Leistungselektronik", "gruppe": "energie", "zugang": "offen", "studiengaenge": ["eit"] },
+    { "kuerzel": "spanisch", "name": "Spanisch", "gruppe": "sprachen", "zugang": "offen", "adresse": "../../sprachen/app/", "abzeichen": "ES", "text": "Trainer A1: Heute, Üben, Drill und Probeprüfung" }
   ]
 }

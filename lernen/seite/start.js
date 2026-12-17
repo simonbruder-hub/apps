@@ -1,4 +1,5 @@
-// Modulwahl des Lernportals: Tage bis zu jeder Prüfung und die nächste Prüfung im Band oben, Offline und Installieren.
+// Modulwahl des Lernportals: Tage bis zu jeder Prüfung und die nächste Prüfung im Band oben, Filter «Mein Studiengang»,
+// Offline und Installieren.
 // Hat jemand im Modul ein eigenes Datum gespeichert (lernen-<kuerzel>-pruefung, siehe app.js), gilt dieses:
 // eine andere Klasse, eine verschobene Prüfung oder leer für «keine Prüfung».
 {
@@ -29,7 +30,8 @@
       const tage = zeile.querySelector('.tage');
       tage.textContent = wort(n);
       tage.classList.toggle('bald', n >= 0 && n <= 7);
-      if (n >= 0 && (!naechste || n < naechste.n)) naechste = { n, zeile, wann };
+      // ausgeblendete Module (anderer Studiengang) zählen nicht für die nächste Prüfung
+      if (n >= 0 && !zeile.closest('li').hidden && (!naechste || n < naechste.n)) naechste = { n, zeile, wann };
     }
     const box = document.getElementById('naechste');
     box.hidden = !naechste;
@@ -67,9 +69,42 @@
       zeile.querySelector('.inhalt').hidden = fehlt;
       zeile.classList.toggle('ohne-netz', fehlt);
     }
+    // Module mit eigener App (Spanisch): ohne Netz nicht da
+    for (const zeile of document.querySelectorAll('[data-extern]')) {
+      zeile.querySelector('.offline-text').hidden = !ohneNetz;
+      const inhalt = zeile.querySelector('.inhalt');
+      if (inhalt) inhalt.hidden = ohneNetz;
+      zeile.classList.toggle('ohne-netz', ohneNetz);
+    }
     document.querySelector('.offline-legende').hidden = !da.size;
   }
 
+  // Mein Studiengang (nur ab zwei Studiengängen im Katalog): blendet Module anderer Studiengänge aus, ein Modul ohne
+  // Angabe zählt für alle; Fächer ohne sichtbares Modul verschwinden. Die Wahl bleibt im Browser (lernen-studiengang).
+  const wahl = document.getElementById('studiengang');
+  function filtern() {
+    const sg = wahl ? wahl.value : '';
+    for (const zeile of document.querySelectorAll('.zeile[data-studiengaenge]')) {
+      const liste = zeile.dataset.studiengaenge.split(' ').filter(Boolean);
+      zeile.closest('li').hidden = Boolean(sg) && liste.length > 0 && !liste.includes(sg);
+    }
+    const abschnitte = [...document.querySelectorAll('.abschnitt')];
+    for (const a of abschnitte) a.hidden = !a.querySelector('.liste > li:not([hidden])');
+    const keine = document.getElementById('keine-module');
+    if (keine) keine.hidden = abschnitte.some(a => !a.hidden);
+  }
+  if (wahl) {
+    let gespeichert = '';
+    try { gespeichert = localStorage.getItem('lernen-studiengang') || ''; } catch { /* ohne Speicher: alle */ }
+    if ([...wahl.options].some(o => o.value === gespeichert)) wahl.value = gespeichert;
+    wahl.addEventListener('change', () => {
+      try { localStorage.setItem('lernen-studiengang', wahl.value); } catch { /* ohne Speicher: nur jetzt */ }
+      filtern();
+      zeigen();
+    });
+  }
+
+  filtern();
   zeigen();
   offlineZeigen();
   addEventListener('online', offlineZeigen);
