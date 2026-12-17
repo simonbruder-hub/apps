@@ -134,7 +134,8 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
   verschoben. Termine aus den Notizen sind darum nur Vorschläge. Seit 17.12.2026 (Simon): Lernen geht ohne Prüfung,
   jede Person trägt ihre Prüfung selbst ein (ET-App: «Prüfung eintragen» im Kopf oder unter «Die Prüfung»), erst dann
   kommen Prüfung im Kopf, Countdown und Plan bis zum Prüfungstag. Themen mit «(Labor)» im Titel zählen nur fürs
-  Labor, eine eingetragene Prüfung nimmt die übrigen. Keine festen Daten in Texten; Regel in `gemeinsam/lern-apps.md`.
+  Labor, eine eingetragene Prüfung nimmt die übrigen (PR `simonbruder-hub/apps#35`). Keine festen Daten in Texten;
+  Regel in `gemeinsam/lern-apps.md`.
 - Weg zurück (16.12.2026, Wunsch von Simon): Oben links der Pfeil eine Ebene zurück, oben rechts «Alle Apps» direkt zu
   ViaTempo, in jeder App gleich (Kochbuch, Lohn, ET-App). In der ET-App liegen die Bereiche darum bis 899 px unten
   (vorher bis 759 px), sonst passt der Kopf nicht. Taktwerk hat den Link erst in den Einstellungen, das Lernlabor noch
