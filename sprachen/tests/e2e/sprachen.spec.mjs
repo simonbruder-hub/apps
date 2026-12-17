@@ -22,9 +22,15 @@ for (const schema of ['light', 'dark']) {
   });
 }
 
-test('Weg zurück zu ViaTempo und der Trainer läuft', async ({ page }) => {
+test('«Alle Apps» oben rechts wie in den anderen Apps, und der Trainer läuft', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByRole('navigation', { name: 'ViaTempo' }).getByRole('link', { name: 'Zurück zu ViaTempo' })).toHaveAttribute('href', '../../');
+  const alle = page.getByRole('banner').getByRole('link', { name: 'Alle Apps' });
+  await expect(alle).toHaveAttribute('href', '../../');
+  const kasten = await alle.boundingBox();
+  expect(kasten.width).toBeGreaterThanOrEqual(44);
+  expect(kasten.height).toBeGreaterThanOrEqual(44);
+  expect(kasten.x + kasten.width).toBeGreaterThan(page.viewportSize().width - 24);
+  await expect(page.getByRole('navigation', { name: 'ViaTempo' })).toHaveCount(0);
   await page.getByLabel('Antwort').fill('bien');
   await page.getByRole('button', { name: 'Prüfen' }).click();
   await expect(page.locator('#ergebnis')).toHaveText('Richtig');

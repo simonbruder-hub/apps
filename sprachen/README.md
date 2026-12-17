@@ -9,7 +9,9 @@ auch seine Gestaltung (README, Abschnitt «Gestaltung»). Diese App baut ihn nur
 - holt `faecher/spanisch/luecken.html` aus einem Checkout des Study Hub (`STUDYHUB`),
 - ersetzt Google Fonts durch die Schriften von ViaTempo (`gemeinsam/schriften/`), damit die Seite keinen fremden Server
   fragt,
-- setzt `noindex`, das Zeichen der App und die Zeile «Zurück zu ViaTempo» darüber.
+- setzt `noindex`, das Zeichen der App und im Kopf des Trainers den Knopf «Alle Apps» wie in den anderen Apps
+  (für den Platzhalter `<!--ALLE-APPS-->`, Gestaltung im Trainer; fehlt der Platzhalter, warnt der Bau und setzt die
+  Zeile «Zurück zu ViaTempo» darüber).
 
 ```bash
 npm ci

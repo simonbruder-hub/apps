@@ -23,7 +23,8 @@ test('Trainer aus dem Study Hub: gesperrt für Suchmaschinen, ohne Google Fonts,
   assert.doesNotMatch(log, /Warnung/);
   assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
   assert.doesNotMatch(html, /fonts\.(googleapis|gstatic)\.com/);
-  assert.match(html, /<body>\n<nav class="via-nav" aria-label="ViaTempo"><a href="..\/..\/">Zurück zu ViaTempo<\/a><\/nav>/);
+  assert.match(html, /<h1>Prüfungstrainer Test<\/h1><a class="alle-apps" href="\.\.\/\.\.\/" title="Alle Apps"><svg viewBox="0 0 24 24" aria-hidden="true">/);
+  assert.doesNotMatch(html, /ALLE-APPS|<nav class="via-nav"/);
   assert.match(html, /@font-face\{font-family:"Bricolage Grotesque";src:url\("schriften\/bricolage-grotesque.woff2"\)/);
   for (const f of ['zeichen.svg', 'schriften/bricolage-grotesque.woff2', 'schriften/atkinson-hyperlegible-400.woff2', 'schriften/atkinson-hyperlegible-700.woff2', 'schriften/OFL.txt']) {
     assert.ok(fs.existsSync(path.join(aus, f)), f);
@@ -44,6 +45,15 @@ test('Fehlt der Trainer im Study Hub, warnt der Bau und zeigt «Trainer folgt»'
   assert.equal(status, 0, log);
   assert.match(log, /Warnung: .*luecken.html fehlt/);
   assert.match(html, /kommt mit dem nächsten Bau/);
+});
+
+test('Trainer ohne Platz für «Alle Apps»: Warnung und die Zeile «Zurück zu ViaTempo» darüber', () => {
+  const warnungen = [];
+  const html = einbauen('<html><head></head><body><header>Kopf</header></body></html>', w => warnungen.push(w));
+  assert.match(warnungen.join(), /keinen Platz für «Alle Apps»/);
+  assert.match(html, /<body>\n<nav class="via-nav" aria-label="ViaTempo"><a href="\.\.\/\.\.\/">Zurück zu ViaTempo<\/a><\/nav><header>/);
+  assert.doesNotMatch(html, /class="alle-apps"/);
+  assert.throws(() => einbauen('<html><head></head><body><!--ALLE-APPS--><!--ALLE-APPS--></body></html>'), /höchstens einmal/);
 });
 
 test('Einbau prüft die Hülle und fremde Server', () => {

@@ -3,7 +3,8 @@
 //   STUDYHUB  Ordner des Repos study-hub; ohne STUDYHUB entsteht eine Seite «Trainer folgt» (so baut die CI)
 //   AUSGABE   Zielordner, Standard dist/app
 // Der Trainer bleibt eine Datei (faecher/spanisch/luecken.html, gebaut mit npm run spanisch im Study Hub). Der Bau
-// ersetzt Google Fonts durch die Schriften von ViaTempo, sperrt Suchmaschinen und setzt «Zurück zu ViaTempo» darüber.
+// ersetzt Google Fonts durch die Schriften von ViaTempo, sperrt Suchmaschinen und setzt den Knopf «Alle Apps» in den Kopf
+// des Trainers (Platzhalter <!--ALLE-APPS-->, Gestaltung im Trainer). Ohne Platzhalter steht «Zurück zu ViaTempo» darüber.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,6 +30,11 @@ const KOPF = [
     + '.via-nav a:focus-visible{outline:3px solid var(--sun,#FFCD2E);outline-offset:2px}</style>',
 ].join('\n');
 const NAV = '<nav class="via-nav" aria-label="ViaTempo"><a href="../../">Zurück zu ViaTempo</a></nav>';
+// Gleicher Knopf wie in den anderen Apps: Symbol «grid» von Lucide (ISC-Lizenz), Name für Screenreader und als Tooltip
+const PLATZ = '<!--ALLE-APPS-->';
+export const ALLE_APPS = '<a class="alle-apps" href="../../" title="Alle Apps"><svg viewBox="0 0 24 24" aria-hidden="true">'
+  + '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/>'
+  + '<rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span>Alle Apps</span></a>';
 
 /** Trainer zur Seite von ViaTempo machen; wirft bei einer Datei, die nicht passt */
 export function einbauen(html, warn = () => {}) {
@@ -39,7 +45,12 @@ export function einbauen(html, warn = () => {}) {
   const fremd = [...ohneFonts.matchAll(/<(?:link|script|img|iframe)\b[^>]*\s(?:src|href)="(?:https?:)?\/\/[^"]*"/g)].map(m => m[0]);
   if (fremd.length) throw new Error(`lädt von fremden Servern: ${fremd.join(', ')}`);
   for (const f of ['Lexend']) if (ohneFonts.includes(f)) warn(`Die Schrift ${f} gibt es hier nicht, der Browser nimmt eine Ersatzschrift`);
-  return ohneFonts.replace('</head>', () => `${KOPF}\n</head>`).replace('<body>', () => `<body>\n${NAV}`);
+  const platz = ohneFonts.split(PLATZ).length - 1;
+  if (platz > 1) throw new Error(`${PLATZ} darf höchstens einmal vorkommen`);
+  const mitKopf = ohneFonts.replace('</head>', () => `${KOPF}\n</head>`);
+  if (platz === 1) return mitKopf.replace(PLATZ, () => ALLE_APPS);
+  warn(`Der Trainer hat keinen Platz für «Alle Apps» (${PLATZ} im Kopf), die Seite zeigt darüber «Zurück zu ViaTempo»`);
+  return mitKopf.replace('<body>', () => `<body>\n${NAV}`);
 }
 
 function platzhalter() {
