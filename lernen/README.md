@@ -1,7 +1,8 @@
-# ET-App
+# Lernportal
 
-Elektrotechnik an der FHNW lernen: eine Modulwahl und pro Modul eine Lernseite aus Simons Notizen im privaten Vault
-(`fhnw-formelsammlungen_overleaf`). Auf der Website unter `/apps/et/app/`, für Suchmaschinen gesperrt (`noindex`).
+Die Module der FHNW lernen, nach Fächern: eine Modulwahl und pro Modul eine Lernseite aus Simons Notizen im privaten
+Vault (`fhnw-formelsammlungen_overleaf`). Auf der Website unter `/apps/lernen/app/`, für Suchmaschinen gesperrt
+(`noindex`). Bis 16.12.2026 hiess es ET-App (`/apps/et/app/`, leitet weiter, siehe «Umzug von der ET-App»).
 
 Pro Modul: Start mit Prüfung und Stand, Trainer (Themen, drei Stufen, immer neue Zahlen), Karten im Stapel, Quiz
 (Prüfung auf Zeit oder Üben mit Erklärung), Generalprobe, Fallen mit den eigenen Fehlern, Kapitel zum Nachlesen.
@@ -26,13 +27,30 @@ PW_CHROMIUM=/opt/pw-browsers/chromium npm run icons   # Icons zum Installieren n
 
 | Datei | Inhalt |
 |---|---|
-| `module.json` | Modulkatalog: Obergruppen und Module. Nur Module von hier kommen auf die Website, nur mit `zugang: offen` |
+| `module.json` | Modulkatalog: Studiengänge, Fächer und Module (siehe «Katalog»). Nur Module von hier kommen auf die Website |
 | `bau-app.mjs` | ganze App: Modulwahl (`seite/start.html`, `start.js`) und für jedes Modul mit Notizen `bau.mjs --geteilt` |
 | `bau.mjs` | eine Lernseite: liest den Modulordner im Vault, schreibt `index.html` und `daten.json` |
 | `teile.mjs` | Pfade, Katalog, gemeinsame Dateien (Aussehen, Programm, Schriften, KaTeX), Zeichen |
 | `seite/` | Vorlagen und Programm der Seiten (`app.js`, `app.css`), Service Worker `sw.js`, Icons zum Installieren |
-| `scripts/icons.mjs` | Icons aus dem Zeichen (`gemeinsam/logo/app-et.svg`): rund, maskable und PNGs, eingecheckt in `seite/` |
+| `scripts/icons.mjs` | Icons aus dem Zeichen (`gemeinsam/logo/app-lernen.svg`): rund, maskable und PNGs, eingecheckt in `seite/` |
 | `tests/` | Bau mit dem erfundenen Modul `demo` (`vault/`, `module.json`), Browser-Tests in `e2e/` |
+
+## Katalog
+
+`module.json` hat drei Listen:
+
+- `studiengaenge`: `id`, `kurz` und `name` (heute nur EIT). Ab zwei Studiengängen zeigt die Modulwahl den Filter «Mein
+  Studiengang» (Speicher `lernen-studiengang`, leer heisst alle); Fächer ohne passendes Modul verschwinden.
+- `gruppen`: die Fächer in der Reihenfolge der Modulwahl. Jedes Modul steht nur einmal, auch wenn es in mehreren
+  Studiengängen vorkommt (Mathematik, Physik, Sprachen); im Fach zuerst Grundlagen, dann Vertiefung.
+- `module`: `kuerzel` (klein, wie in der Modultabelle der FHNW), `name`, `gruppe`, `zugang` (`offen` für alle; andere
+  Werte, später `fhnw` mit Login, baut die App noch nicht) und `studiengaenge` (ohne Angabe für alle). Ein Modul mit
+  eigener App bekommt `adresse` (relativ zur Modulwahl, zum Beispiel Spanisch `../../sprachen/app/`), `abzeichen`
+  (bis vier Grossbuchstaben oder Ziffern) und `text`: Die Modulwahl verlinkt es nur, ohne Notizen und ohne Speicher im
+  Lernportal; ohne Netz ist die Zeile gedämpft.
+
+Der Bau bricht ab bei doppeltem Kürzel, unbekanntem Fach oder Studiengang und bei einer Adresse, die nicht relativ ist
+(nie auf einen fremden Server).
 
 ## Was der Bau liest
 
@@ -82,7 +100,7 @@ Prüfung statt der Generalprobe.
 ## Installieren und offline
 
 Die Modulwahl bringt ein Manifest (`manifest.webmanifest`) und einen Service Worker (`sw.js`, Vorlage in
-`seite/sw.js`) für `/apps/et/app/` mit. Er speichert beim ersten Besuch die Modulwahl mit Programm, Aussehen,
+`seite/sw.js`) für `/apps/lernen/app/` mit. Er speichert beim ersten Besuch die Modulwahl mit Programm, Aussehen,
 Schriften und KaTeX (rund 0.85 MB) und jedes Modul beim ersten Öffnen ganz: Seite, `daten.json` und `trainer/gen.js`
 (Stand 16.12.2026: RADS 4.3 MB, MSEE 3 MB, ELE 2.1 MB, über das Netz gepackt deutlich weniger). Hatte die Seite beim
 allerersten Besuch noch keinen Service Worker, bittet sie ihn danach um ihr Modul.
@@ -95,7 +113,7 @@ gespeicherten Module neu. Darum gibt der Bau bei gleichen Notizen genau gleiche 
 `handDrawnSeed`), sonst gäbe es jede Nacht eine neue Fassung.
 
 Die Modulwahl zeigt einen Haken am Kürzel, wenn alle Dateien eines Moduls gespeichert sind (`data-dateien` an der
-Zeile, Speicher `viatempo-et-1` wie in `sw.js`); ohne Netz sind die übrigen gedämpft. «Als App installieren» erscheint
+Zeile, Speicher `viatempo-lernen-1` wie in `sw.js`); ohne Netz sind die übrigen gedämpft. «Als App installieren» erscheint
 unten, wenn der Browser es anbietet (Chrome, Edge, Android); auf iPhone und iPad steht dort ein Hinweis für Safari.
 Die Browsertests laufen ohne Service Worker (`serviceWorkers: 'block'`), nur `tests/e2e/offline.spec.mjs` erlaubt ihn
 und stellt dafür einen eigenen Server ab.
@@ -106,6 +124,17 @@ und stellt dafür einen eigenen Server ab.
 neue Notizen ohne Commit hier erscheinen. Ohne Token entsteht nur die Modulwahl. Neues Modul: Kürzel in `module.json`
 eintragen, Notizen im Vault unter `notizen/<kürzel>/`.
 
+## Umzug von der ET-App
+
+`.github/pages-legacy/et/` liegt auf der Website unter `/apps/et/`: Die Seiten leiten `/apps/et/`, `/apps/et/app/` und
+jedes frühere Modul (rads, msee, mev, ele) an dieselbe Stelle im Lernportal weiter, mit Suche und Anker. `et/app/sw.js`
+ersetzt den Service Worker der ET-App: Er löscht ihren Speicher (`viatempo-et-*`), übernimmt auch Fenster, die eine
+alte Seite aus dem Browser-Cache zeigen (GitHub Pages erlaubt 10 Minuten), schickt sie ins Lernportal und meldet sich
+ab. Lernstand und Prüfungsdaten (`lernen-<kürzel>-…`) bleiben, sie hängen nicht an der Adresse. Geprüft am 17.12.2026
+mit der installierten ET-App (alte Modulwahl und RADS aus dem Browser-Cache, alter Service Worker schon abgemeldet).
+Wer die ET-App installiert hat, entfernt sie und installiert das Lernportal neu; sonst öffnet sie das Lernportal in
+einem Browserfenster.
+
 ## Gestaltung
 
 Wie alle Lernseiten nach `gemeinsam/lern-apps.md`: Akzent Türkisblau (`--akzent`), Band oben in `--flaeche`.
@@ -114,4 +143,4 @@ Fortschritt nur im Browser unter `lernen-<kürzel>-*`.
 Kopf der Lernseite: links der Pfeil zur Modulwahl, dann Modul und Pille mit der Prüfung, rechts «Alle Apps» zu ViaTempo
 (`../../../`; nur im Bau mit `--geteilt`, also nicht im Artifact). Unter 900 px liegen die Bereiche unten in der
 Daumenzone; «Alle Apps» zeigt nur das Symbol, wo der Platz knapp ist (unter 600 px und von 900 bis 1023 px), unter
-420 px fällt das Zeichen der ET-App weg. Die Modulwahl hat oben rechts ebenfalls «Alle Apps» (`../../`).
+420 px fällt das Zeichen des Lernportals weg. Die Modulwahl hat oben rechts ebenfalls «Alle Apps» (`../../`).

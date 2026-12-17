@@ -14,7 +14,7 @@ seines Standardstils.
 | `logo/` | Logo und Zeichen der Apps als SVG, Generator `logo.py`, Übersicht `uebersicht.html` |
 | `basis.css` | Ältere Basis der Apps: Schriften, Farben (`--bg`, `--surface`, `--accent` …), Bausteine |
 | `schriften/` | Atkinson Hyperlegible (Text), Bricolage Grotesque (Titel), Martian Mono (Zahlen); Lizenz `OFL.txt` |
-| `lern-apps.md` | Gemeinsamer Kern der Lern-Apps (ET-App, Sprachen): Schriften, Flächen, Formen, Farbe als Signal, Speicher |
+| `lern-apps.md` | Gemeinsamer Kern der Lern-Apps (Lernportal, Sprachen): Schriften, Flächen, Formen, Farbe als Signal, Speicher |
 
 Die Kontraste aller Farbpaare und die Farben der Zeichen prüft `startseite/test_bau.py`; die Stilseite zeigt alle
 Bausteine. Eine neue App bekommt ihr Zeichen in `logo/logo.py` und ihre Farben in `tokens.css` und `bausteine.css`
@@ -30,7 +30,7 @@ Eine Einstellung für alle Seiten (Wahl von Simon, 16.12.2026): `localStorage` �
 richten sich danach. Der Schalter ist ein runder Knopf oben rechts vor «Alle Apps», das Symbol zeigt die Wahl (Gerät,
 Sonne, Mond), ein Klick wechselt Gerät, hell, dunkel.
 
-- Statische Seiten (Startseite, Stilseite, ET-App): `<script src="…/thema.js"></script>` im `<head>` vor den Stilen,
+- Statische Seiten (Startseite, Stilseite, Lernportal): `<script src="…/thema.js"></script>` im `<head>` vor den Stilen,
   ohne `defer`, dazu `<button type="button" class="thema-knopf" data-thema-schalter aria-label="Farbschema">` mit drei
   Symbolen (`.t-auto`, `.t-light`, `.t-dark`). Bilder in zwei Fassungen: `<source data-dunkel media="(prefers-color-scheme: dark)">`,
   Farbe der Adressleiste: `<meta name="theme-color" data-thema-farbe="light|dark">`; beides führt `thema.js` nach.

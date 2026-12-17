@@ -158,6 +158,19 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
   gewählten Themen (Quiz und Generalprobe, Dauer wählbar, Auswertung erst am Schluss), alle Karten und Fehler nach Plan
   wiederholen (Karten 1 bis 30 Tage, Fehler 1, 3 und 7 Tage, nie über die Prüfung hinaus). Für mündliche Prüfungen
   reichen die Karten. Offline: jedes Modul beim ersten Öffnen ganz speichern, nicht alle beim Installieren.
+- Lernportal (16.12.2026, Wahl von Simon, PR `simonbruder-hub/apps#32`): Die ET-App heisst Lernportal und liegt unter
+  `/apps/lernen/app/` (Ordner `lernen/`), weil auch andere Studiengänge Module teilen (Mathematik, Physik, Sprachen).
+  Oben die Fächer, jedes Modul nur einmal, Grundlagen vor Vertiefung; jedes Modul kennt seine Studiengänge (heute
+  EIT), ab zwei Studiengängen filtert «Mein Studiengang». Sprachen ist ein Fach im Lernportal: Spanisch ist dort zuerst
+  verlinkt und zieht in Schritt 5 ganz hinein (Sonnengelb bleibt). Die alten Adressen `/apps/et/…` leiten weiter, ein
+  letzter Service Worker räumt den Speicher der ET-App; Lernstand und Prüfungsdaten bleiben. Zuerst alles auf der
+  Website, die schon installierbar ist und offline läuft; eine App für die Stores später als Hülle um dieselbe Website
+  (zum Beispiel Capacitor), kein zweiter Code. Zeichen: Doktorhut als Entwurf, Wahl offen.
+- Verzeichnis im Vault (17.12.2026, Simon in einem anderen Chat, PR `simonbruder-hub/fhnw-formelsammlungen_overleaf#14`):
+  `lernportal.json` im Vault ist die einzige Quelle für Ordnung, Pfade und Links aller Module (Stufen Grundlagen und
+  Vertiefungen, Fachgebiete); das Lernportal der Website und das Portal im Vault (`portal/web/`, Artifact mit Suche,
+  Einstufungstest und Lernplan) lesen von dort. Hier noch nicht umgesetzt: `lernen/module.json` listet die Module der
+  Website von Hand (Schritt 6).
 
 ## Aufgaben
 
@@ -224,24 +237,33 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
       am 16.12.2027 ab) und Study Hub privat. Semesterplaner als eigene App (PR `simonbruder-hub/apps#26`, Entscheid oben). Offen bei
       Simon: Student Developer Pack beantragen. Nach den Prüfungen: Taktwerk-Updates umziehen, `apps` privat, Study Hub als Ordner nach
       `apps`, Adresse der Lern-Apps (GitHub-Organisation oder eigene Domain), Supabase für die Ablage.
-   5. Sprachen-App: läuft mit dem Spanisch-Trainer A1 (Schritt 4). Weiter: Quiz A1 und Zusammenfassungen im gleichen
+   5. Spanisch ins Lernportal: Der Trainer A1 läuft heute in der Sprachen-App (Schritt 4) und ist im Lernportal unter
+      Sprachen verlinkt. Weiter: ganz ins Lernportal mit dessen Kern (Themen, eigene Prüfung, Wiederholen nach Plan,
+      eigenes Prüfungsdatum, offline), `/apps/sprachen/` leitet dann weiter; Quiz A1 und Zusammenfassungen im gleichen
       Design, Quellen aus dem Study Hub hierher, die Vorlage auf das neue Design umstellen; feste Daten aus den Texten
-      nehmen (`a1.js`: «Wie Teil 2 am 17.12.»), den Kern der ET-App übernehmen (Themen, eigene Prüfung, Wiederholen
-      nach Plan, eigenes Prüfungsdatum, offline), dann Verbkarte, Vorlesen und Konjugationstabelle (Ideen vom
+      nehmen (`a1.js`: «Wie Teil 2 am 17.12.»), dann Verbkarte, Vorlesen und Konjugationstabelle (Ideen vom
       16.12.2026 in `docs/UEBERSICHT.md`, «Ideen für Sprachen»); dann A2 und höher, später Englisch.
-   6. ET-App: läuft mit RADS, MSEE und ELE. Erledigt: Themen wählen, eigene Prüfung und Wiederholen nach Plan (PR
+   6. Lernportal (bis 16.12.2026 ET-App): läuft mit RADS, MSEE, MEV und ELE. Erledigt: Themen wählen, eigene Prüfung und Wiederholen nach Plan (PR
       `simonbruder-hub/apps#29`, Entscheid oben); installierbar und offline, jedes Modul beim ersten Öffnen ganz (PR
-      `simonbruder-hub/apps#30`, `et/README.md`). Weiter: Zuerst die Module der nächsten Prüfungen (mev, ele und rads mündlich), dann das
-      Blockmodul, danach laufend nach Bedarf. Später PDF-Prüfungen aus LaTeX, Formelbuch, Ablage und das Lernlabor,
+      `simonbruder-hub/apps#30`); Lernportal mit Fächern, Studiengängen und Spanisch verlinkt (PR
+      `simonbruder-hub/apps#32`, `lernen/README.md`). Weiter: `lernportal.json` aus dem Vault lesen, damit die elf
+      Module dort (dazu an, wst, sww, aet, python, mds, qtec) ohne Handarbeit erscheinen; der Bau liest dafür auch
+      Quiz ohne `## Teil`. Dann Suche, Einstufungstest und Lernplan aus dem Vault-Portal übernehmen, die mündlichen
+      Prüfungen (mev, ele und rads), das Blockmodul, danach laufend nach Bedarf. Später PDF-Prüfungen aus LaTeX, Formelbuch, Ablage und das Lernlabor,
       ausgebaut auf das Niveau der Module (Wunsch von Simon).
    7. Lebenslauf-App (Bereich Bewerben): im Formular mit Vorschau ausfüllen oder die LaTeX-Vorlage herunterladen;
       Design, Farben, Foto ja oder nein und seine Form, Sprachen mit Regler; Lebenslauf, Brief, Dossier oder einzelne
       Bausteine. Dazu der Bewerbungs-Tracker.
    8. Qualität, ein Chat pro App (ersetzt «Apps angleichen»): Prüfliste und Stand in `docs/UEBERSICHT.md`; Design aus
       `gemeinsam/` mit eigenem Charakter pro App, Sicherheit, Stabilität, Taktwerk-Spiele aufräumen (wenige, dafür
-      gute), jede App einzeln installierbar.
-   9. Bereit zum Anbieten: Infoseite pro App, Datenschutz, Impressum, Lizenz (heute in keinem Repo), Test mit Kollegen
-      und Bekannten, dann Domain und Markenprüfung (Swissreg).
+      gute), jede App einzeln installierbar. Sicherheit nach OWASP ASVS Stufe 1 (Abgleich vom 17.12.2026 mit den
+      üblichen Standards, siehe Prüfliste): Dependabot in `apps` und `haushaltskasse-app` (der Study Hub hat ihn),
+      Abhängigkeiten von Taktwerk erneuern (`npm audit`: 2 hoch und 6 mittel über `exceljs`, im Browser kaum
+      ausnutzbar), Content Security Policy pro App als `<meta>` (GitHub Pages setzt keine eigenen Kopfzeilen), ESLint,
+      Actions auf feste Versionen, in den Einstellungen Secret Scanning und Push Protection prüfen.
+   9. Bereit zum Anbieten: Infoseite pro App, Datenschutzerklärung nach revDSG (Konten in Taktwerk und Haushalt, Region
+      der Supabase-Datenbank prüfen: Schweiz oder EU), Impressum, Lizenz (heute in keinem Repo), Test mit Kollegen und
+      Bekannten, dann Domain und Markenprüfung (Swissreg).
 
    Funde vom 15.12.2026: Startseite veraltet (Lernlabor vorne, Study Hub fehlt), 5 Akzentfarben mit 5 farbigen
    Hauptknöpfen, auf dem Handy 5300 px lang, Navigation bricht um. In `gemeinsam/basis.css`: Rand der Eingabefelder
@@ -272,7 +294,8 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
 
 ## Technische Hinweise
 
-- In jedem App-Ordner aus `apps.json` (`taktwerk/`, `lernlabor/`, `kochbuch/`, `lohn/`, `vorlage/`, `startseite/`):
+- In jedem App-Ordner aus `apps.json` (`taktwerk/`, `lernen/`, `sprachen/`, `planer/`, `lernlabor/`, `kochbuch/`,
+  `lohn/`, `vorlage/`, `startseite/`):
   `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e`; in `taktwerk/` dazu `npm run build:single`.
   `startseite/` baut mit Python (`python3 bau.py`), Node braucht es nur für die Tests. Im Repo-Ordner
   `node scripts/apps.mjs pruefen` (Liste, Bereiche, Ordner). CI: ein Job pro App aus der Liste, Taktwerk
@@ -288,6 +311,10 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
 - Der E2E-Test «läuft nach dem Neuladen an der richtigen Stelle weiter» (mobile) schlägt lokal fehl, in der CI
   meist nicht (15.12.2026 einmal mit Zeitüberschreitung bei einer Änderung nur in `docs/`).
 - `pkill` immer in einem eigenen Bash-Aufruf.
+- Umzug einer App an eine neue Adresse: die alte in `.github/pages-legacy/<alt>/` weiterleiten (mit Suche und Anker)
+  und einen letzten Service Worker an die alte Stelle legen, der den Speicher löscht, mit `clients.claim()` auch
+  Fenster mit einer alten Seite aus dem Browser-Cache übernimmt, sie weiterschickt und sich abmeldet. Vorbild und
+  Prüfung mit der installierten alten App: `lernen/README.md`, «Umzug von der ET-App».
 - Desktop-App: `npm run build:desktop` baut die eingebaute App nach `dist/desktop`. Rust prüfen im Ordner
   `taktwerk/desktop/src-tauri` mit `cargo check` (Linux braucht `libwebkit2gtk-4.1-dev libasound2-dev`). Die echte App
   läuft in der Cloud unter `Xvfb` (Steuerung mit `xdotool`, Bilder mit `import`), sehr langsam ohne Grafikkarte.
