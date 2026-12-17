@@ -4,7 +4,8 @@ Elektrotechnik an der FHNW lernen: eine Modulwahl und pro Modul eine Lernseite a
 (`fhnw-formelsammlungen_overleaf`). Auf der Website unter `/apps/et/app/`, für Suchmaschinen gesperrt (`noindex`).
 
 Pro Modul: Start mit Prüfung und Stand, Trainer (Themen, drei Stufen, immer neue Zahlen, in Ruhe oder auf Zeit), Karten im Stapel, Quiz
-(Prüfung auf Zeit oder Üben mit Erklärung), Generalprobe, Fallen mit den eigenen Fehlern, Kapitel zum Nachlesen.
+(Prüfung auf Zeit oder Üben mit Erklärung), Generalprobe, Formelsammlung (nachschlagen, als A4 drucken, abfragen),
+Fallen mit den eigenen Fehlern, Kapitel zum Nachlesen.
 Nicht nur für die Prüfung: «Meine Themen» schränkt das Lernen auf einzelne Themen ein, die eigene Prüfung zieht Fragen
 für eine wählbare Dauer, und «Heute wiederholen» bringt Karten und Fehler nach Plan zurück (siehe «Themen und
 Wiederholen»).
@@ -44,6 +45,7 @@ PW_CHROMIUM=/opt/pw-browsers/chromium npm run icons   # Icons zum Installieren n
 - Vorspann `typ: quiz`: Fragen `### F1` in `## Teil ...`, Optionen `- **A**`, Kprim `### F3 (Kprim)` mit `1.` bis `4.`.
   Lösungen in `<name>_loesungen.md` (`typ: loesung`): Tabelle «Schlüssel» und Abschnitte `## F1` mit `**B.**` und `Merke:`.
 - `fallenliste.md`: Tabelle mit den eigenen Fehlern (leere Zeilen fallen weg).
+- `formeln.md`: Formelsammlung des Moduls (siehe «Formelsammlung»).
 - `<kürzel>/web/generalprobe/aufgaben.py` (Python) und `<kürzel>/web/trainer/gen.js` mit `karten.js`, falls vorhanden.
 - `quellen/` nie. Mermaid-Diagramme zeichnet Chromium (Playwright) als SVG; ohne Chromium steht ein Hinweis da.
 
@@ -81,11 +83,11 @@ pro Aufgabentyp die letzten zehn Zeiten (`zeiten` im Stand des Trainers), nur L�
 ohne Tipp, und höchstens 30 Minuten. Die Themen zeigen in der gewählten Stufe den Schnitt der letzten fünf Zeiten und
 «schneller» oder «langsamer» (pro Aufgabentyp die letzten zwei gegen die vier davor, ab zehn Prozent).
 
-**Wiederholen nach Plan:** Karten mit «Nochmal» oder «Unsicher» kommen morgen wieder, mit «Gewusst» eine Stufe weiter
+**Wiederholen nach Plan:** Karten und Formeln mit «Nochmal» oder «Unsicher» kommen morgen wieder, mit «Gewusst» eine Stufe weiter
 (nach 3, 7, 14 und 30 Tagen; vor dem Termin gewusst bleibt die Stufe). Fehler aus Quiz und Trainer kommen nach 1, 3
 und 7 Tagen wieder; richtig gelöst rücken sie weiter, nach dem dritten Mal sitzen sie. Kein Abstand reicht über das
-Prüfungsdatum hinaus. «Heute wiederholen» im Kopf sammelt, was fällig ist: zuerst Karten, dann Fragen (im Modus
-Üben), dann der Trainer. Ältere Stände ohne Plan übernimmt die Seite beim Laden.
+Prüfungsdatum hinaus. «Heute wiederholen» im Kopf sammelt, was fällig ist: zuerst Karten, dann Formeln, dann Fragen (im
+Modus Üben), dann der Trainer. Ältere Stände ohne Plan übernimmt die Seite beim Laden.
 
 **Eigene Prüfung** (`lernen-<kürzel>-dauer`): Fragen aus allen Quiz und der Generalprobe der gewählten Themen,
 abwechselnd aus jedem Thema, bis 85 Prozent der Dauer gefüllt sind (Zeit pro Frage aus der Generalprobe, sonst aus
@@ -93,6 +95,41 @@ dem Quiz). Auf Zeit, ohne Tipps, Auswertung am Schluss nach Thema; ein Fehler z�
 
 Ohne eingetragene Prüfung (oder wenn sie vorbei ist) zeigt der Kopf das Modul statt der Prüfung, die eigene Prüfung
 statt der Generalprobe und darunter «Prüfung eintragen».
+
+## Formelsammlung
+
+`notizen/<kürzel>/formeln.md` (Vorspann `modul` und `stand`, kein `typ`) ergibt den Bereich «Formeln»:
+
+```markdown
+# msee Formelsammlung
+
+Vorzeichen und Bezeichnungen, die überall gelten (wahlweise).
+
+## 3 Elektrochemie
+
+Text vor der ersten Karte steht unter dem Titel (wahlweise).
+
+### Ladung und Stoffmenge
+
+- Faraday: $Q = z\,n\,F$
+- Spezifische Ladung: $q_{th} = \dfrac{z\,F}{M}$
+
+Zeichen: $Q$ Ladung in C; $z$ Elektronen pro Formelumsatz;
+$n$ Stoffmenge in mol
+
+Hinweis: Siehe [Kapitel 3](k3_chemie/k3_chemie.md).
+```
+
+- `##` ist ein Bereich. Seine Nummer ordnet ihn dem Thema mit derselben Nummer zu (wie bei den Karten), «(Labor)» am
+  Ende wie bei den Themen. Ein Bereich ohne Nummer (zum Beispiel Konstanten) ist immer dabei.
+- `###` ist eine Karte mit 1 bis 5 Formeln `- Name: $Formel$`, darunter `Zeichen:` (Semikolon trennt, umbrochene
+  Zeilen gehören dazu) und wahlweise `Hinweis:`. Alles andere, Karten ohne oder mit mehr als 5 Formeln, doppelte Namen
+  und Bereiche mit einer Nummer ohne Thema meldet der Bau als Warnung.
+
+Die Seite zeigt die Bereiche aus «Meine Themen» in zwei Spalten, was man sieht, druckt und fragt man ab. **Drucken**
+ergibt A4 hoch in zwei Spalten, keine Karte über zwei Seiten, immer hell, oben Modul und Stand, unten «Seite 1 von 2»
+(Kopf und Fuss in Chrome und Edge, andere Browser drucken ohne). **Abfragen** zeigt den Namen einer Formel: aufschreiben,
+aufdecken, bewerten wie bei den Karten, mit demselben Plan (`boxen`, Fehler in Fallen als «Formel»).
 
 ## Installieren und offline
 

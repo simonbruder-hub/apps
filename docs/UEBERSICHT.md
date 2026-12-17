@@ -163,9 +163,12 @@ Später:
   `simonbruder-hub/apps#35`). Oben rechts führt «Alle Apps» zurück zu ViaTempo. Seit PR
   `simonbruder-hub/apps#29`: Meine Themen, eigene Prüfung mit wählbarer Dauer, «Heute wiederholen» nach Plan. Seit
   PR `simonbruder-hub/apps#30`: installierbar, Modulwahl offline, jedes Modul nach dem ersten Öffnen ganz (Haken in der
-  Modulwahl).
+  Modulwahl). Seit PR `simonbruder-hub/apps#36`: Formelsammlung pro Modul aus `formeln.md` im Vault (nachschlagen,
+  Auswahl über Meine Themen, Druck als A4, Abfragen nach Plan); die Dateien entstehen Modul für Modul, MSEE zuerst.
 - Token: `LERNEN_TOKEN` läuft am 16.12.2027 ab, dann neu anlegen (sonst zeigt die Website nur die Modulwahl).
-- Offen: am Handy installieren und offline prüfen, Lernstand über Geräte.
+- Offen: am Handy installieren und offline prüfen, Lernstand über Geräte, `formeln.md` für RADS, ELE und MEV.
+- Geplant: Periodensystem als eigene Seite für alle Module (Aufbau, Trends, Bindung und Redox, Element mit
+  Schalenmodell und Orbitalen, Rolle in Batterien).
 - Ideen: Abschnitt «Ideen zum Lernen».
 
 **Sprachen** (Lernen, `sprachen/`)

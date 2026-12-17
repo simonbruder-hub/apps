@@ -13,6 +13,8 @@ let boxen = {};       // Karten-ID: { b: Fach 0 neu, 1 nochmal, 2 unsicher, 3 si
 let fehler = [];      // eigene Fehler aus Quiz und Karten, neueste zuerst
 let ergebnisse = {};  // Quiz-ID: [{ d, p, max, modus }]
 let lauf = null;      // Karten-Durchgang
+let flauf = null;     // Formeln abfragen: Durchgang wie bei den Karten
+let FX = [];          // alle Formeln der Formelsammlung mit Bereich und Karte
 let qlauf = null;     // laufendes oder fertiges Quiz
 let qmodus = 'pruefung';
 let qwahl = null;     // gewähltes Quiz
@@ -106,7 +108,7 @@ const BILD_STAPEL = `<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="22" y
 <path d="M44 44l10 10 22-22" fill="none" stroke="var(--akzent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 function merkeFehler(e) {
-  e.key = e.art === 'quiz' ? `quiz:${e.quiz}:${e.nr}` : `karte:${e.id}`;
+  e.key = e.art === 'quiz' ? `quiz:${e.quiz}:${e.nr}` : `${e.art}:${e.id}`;
   e.d = Date.now();
   e.s = 0;
   e.f = planTag(PLAN_FEHLER[0]);
@@ -138,6 +140,7 @@ function wahlSetzen(ids) {
   wahl = ids.length && ids.length < themen().length ? new Set(ids) : null;
   if (wahl) S.schreiben('themen', [...wahl]); else S.entfernen('themen');
   lauf = null;
+  flauf = null;
   entwurf = null;
   if (tz) tz.queue = [];
 }
@@ -148,7 +151,7 @@ function themaKlick(id) {
   if (id !== 'alle') { if (w.has(id)) w.delete(id); else w.add(id); }
   wahlSetzen(themen().map(x => x.id).filter(x => w.has(x)));
   const y = scrollY;
-  start();
+  (location.hash === '#formeln' ? zeigeFormeln : start)();
   scrollTo(0, y);
   document.querySelector(`[data-mthema="${id}"]`)?.focus({ preventScroll: true });
 }
@@ -199,16 +202,18 @@ const trainerFehler = test => (D.trainer ? Object.keys(tp.fehler).filter(g => {
 }) : []);
 function heuteFaellig() {
   const karten = D.karten.filter(k => imThema(k) && faellig(boxen[k.id]));
+  const formeln = FX.filter(f => imThema(f) && faellig(boxen[f.id]));
   const fragen = fehler.filter(e => { const f = e.art === 'quiz' && faellig(e) && quizFrage(e.quiz, e.nr); return f && imThema(f); });
   const trainer = trainerFehler(faellig);
-  return { karten, fragen, trainer, n: karten.length + fragen.length + trainer.length };
+  return { karten, formeln, fragen, trainer, n: karten.length + formeln.length + fragen.length + trainer.length };
 }
 const geheZu = h => { if (location.hash === `#${h}`) route(); else location.hash = h; };
-// «Heute wiederholen»: zuerst die fälligen Karten, dann die Fragen, dann der Trainer
+// «Heute wiederholen»: zuerst die fälligen Karten, dann die Formeln, dann die Fragen, dann der Trainer
 function heuteStarten(art) {
   const h = heuteFaellig();
-  const was = art || (h.karten.length ? 'karten' : h.fragen.length ? 'quiz' : h.trainer.length ? 'trainer' : '');
+  const was = art || (h.karten.length ? 'karten' : h.formeln.length ? 'formeln' : h.fragen.length ? 'quiz' : h.trainer.length ? 'trainer' : '');
   if (was === 'karten') { neuerDurchgang('faellig'); geheZu('karten'); }
+  else if (was === 'formeln') { neuerDurchgang('faellig', 'formeln'); geheZu('abfragen'); }
   else if (was === 'quiz') {
     if (!(qlauf && !qlauf.ende) && h.fragen.length) starteQuiz('wiederholen', 'ueben', null, { art: 'wiederholen', refs: h.fragen.map(e => [e.quiz, e.nr]) });
     geheZu('quiz');
@@ -271,6 +276,12 @@ function eigenBauen(def) {
 }
 
 // ---------- Startseite des Moduls ----------
+
+// Knöpfe von Meine Themen: auf der Startseite alle Themen, bei den Formeln die Themen mit Formeln
+const themenKnoepfe = liste => `<div class="themen" role="group" aria-label="Meine Themen">
+    <button class="thema" data-mthema="alle" aria-pressed="${!wahl}">${ic('check')}Alle</button>
+    ${liste.map(x => `<button class="thema" data-mthema="${esc(x.id)}" aria-pressed="${!!wahl?.has(x.id)}">${ic('check')}<span class="nr">${esc(x.kurz)}</span> ${esc(x.name)}${x.labor ? ' <span class="labor">Labor</span>' : ''}</button>`).join('')}
+  </div>`;
 
 function bild() {
   const f = { rads: bildRads, msee: bildMsee }[D.modul.kuerzel];
@@ -393,7 +404,7 @@ function start() {
     q && `<a class="wert" href="#quiz" data-qwahl="${esc(q.id)}"><span class="zahl">${best === null ? `${max}<small>Punkte</small>` : `${fmt(best)}<small>von ${max}</small>`}</span><b>${esc(q.titel)}: ${best === null ? 'noch offen' : 'Bestwert'}</b>
       <div class="balken" aria-hidden="true"><i class="b-richtig" style="width:${best === null ? 0 : 100 * best / max}%"></i></div><p>${esc(quizText)}</p></a>`,
     `<a class="wert" href="#fallen"><span class="zahl">${alleFehler}</span><b>Offene Fehler</b>
-      <p>${alleFehler ? `${tf ? `${tf} im Trainer, ${fehler.length} aus Quiz und Karten. ` : ''}${aktiv ? 'Am Prüfungstag zuerst diese, dann die Fallen.' : 'Sie kommen nach 1, 3 und 7 Tagen wieder.'}` : 'Sie sammeln sich hier aus Trainer, Quiz und Karten.'}</p></a>`,
+      <p>${alleFehler ? `${tf ? `${tf} im Trainer, ${fehler.length} aus Quiz und ${FX.length ? 'Karten oder Formeln' : 'Karten'}. ` : ''}${aktiv ? 'Am Prüfungstag zuerst diese, dann die Fallen.' : 'Sie kommen nach 1, 3 und 7 Tagen wieder.'}` : 'Sie sammeln sich hier aus Trainer, Quiz und Karten.'}</p></a>`,
   ].filter(Boolean);
   // Erster Knopf: was heute fällig ist, sonst Trainer oder Karten. Zweiter: Generalprobe vor der Prüfung, sonst eigene Prüfung.
   const erster = h.n ? `<button class="knopf" data-heute="">${ic('rotate-ccw')} Heute wiederholen <span class="anzahl">${h.n}<span class="sr-only"> fällig</span></span></button>`
@@ -418,17 +429,15 @@ function start() {
 </div></section>
 ${nt > 1 ? `<section class="abschnitt" id="meine-themen"><div class="wrap">
   <h2>Meine Themen</h2>
-  <p class="leise themen-text">Karten, Trainer, eigene Prüfung und «Heute wiederholen» nehmen nur die gewählten Themen. Gilt in diesem Browser.</p>
-  <div class="themen" role="group" aria-label="Meine Themen">
-    <button class="thema" data-mthema="alle" aria-pressed="${!wahl}">${ic('check')}Alle</button>
-    ${themen().map(x => `<button class="thema" data-mthema="${esc(x.id)}" aria-pressed="${!!wahl?.has(x.id)}">${ic('check')}<span class="nr">${esc(x.kurz)}</span> ${esc(x.name)}${x.labor ? ' <span class="labor">Labor</span>' : ''}</button>`).join('')}
-  </div>
+  <p class="leise themen-text">Karten, ${FX.length ? 'Formeln, ' : ''}Trainer, eigene Prüfung und «Heute wiederholen» nehmen nur die gewählten Themen. Gilt in diesem Browser.</p>
+  ${themenKnoepfe(themen())}
   ${themen().some(x => x.labor) ? '<p class="leise themen-legende">«Labor» zählt nur fürs Labor. Trägst du eine Prüfung ein, wählt die App alle anderen Themen.</p>' : ''}
 </div></section>` : ''}
 <section class="abschnitt"><div class="wrap zwei">
   <div><h2>Lernen</h2><ul class="liste">
     ${tr ? zeile('#trainer', 'dumbbell', 'Trainer', `${tth.length === tr.themen.length ? tr.themen.length : `${tth.length} von ${tr.themen.length}`} Themen in 3 Stufen · neue Zahlen bei jeder Aufgabe`) : ''}
     ${D.karten.length ? zeile('#karten', 'layers', 'Karten', `${n} Karten · ${h.karten.length ? `${h.karten.length} heute fällig` : `${k.neu + k.nochmal + k.unsicher} zu üben`}`) : ''}
+    ${D.formeln ? zeile('#formeln', 'sigma', 'Formelsammlung', `${FX.filter(imThema).length} Formeln · ${h.formeln.length ? `${h.formeln.length} heute fällig` : 'nachschlagen, drucken, abfragen'}`) : ''}
     ${nFragen ? zeile('#quiz', 'timer', 'Eigene Prüfung', 'Aus Quiz und Generalprobe deiner Themen · Dauer wählbar', ' data-qwahl="eigen"') : ''}
     ${D.quiz.map(x => zeile('#quiz', x.gewichtet ? 'timer' : 'list-checks', x.titel, `${x.fragen.length} Fragen · ${x.minuten} Minuten · ${x.gewichtet ? `${maxPunkte(x.fragen)} Punkte` : 'Einfachauswahl und Kprim'}`, ` data-qwahl="${esc(x.id)}"`)).join('')}
     ${zeile('#fallen', 'triangle-alert', 'Fallen und Schnelltests', `${fallen} Fallen · ${tests} Schnelltests · ${alleFehler} eigene Fehler`)}
@@ -439,112 +448,150 @@ ${nt > 1 ? `<section class="abschnitt" id="meine-themen"><div class="wrap">
 </div></section>`;
 }
 
-// ---------- Karten ----------
+// ---------- Karten und Formeln abfragen ----------
+// Zwei Stapel mit gleichem Ablauf und gleichem Plan: die Karten und die Formeln der Formelsammlung (Name lesen, Formel
+// aufschreiben, aufdecken). Jeder hat seinen eigenen Durchgang, bewertet wird in boxen (IDs «k…» und «f-…»).
+const STAPEL = {
+  karten: {
+    titel: 'Karten', viele: 'Karten', eine: 'Karte', fehler: 'karte', alle: () => D.karten, item: id => karte(id),
+    text: 'Antwort zuerst im Kopf oder auf Papier, dann aufdecken und ehrlich bewerten. Gewusste Karten kommen nach 3, 7, 14 und 30 Tagen wieder, die anderen morgen.',
+    leer: () => leer('Noch keine Karten', 'Karten entstehen aus den Karten-Dateien im Vault.', '<a class="knopf" href="#start">Zum Start</a>'),
+    kopf: k => `Kapitel ${k.kapitel} · ${esc(k.gruppe)}`, frage: k => k.frage, antwort: k => k.antwort,
+  },
+  formeln: {
+    titel: 'Formeln abfragen', viele: 'Formeln', eine: 'Formel', fehler: 'formel', alle: () => FX, item: id => formelVon(id),
+    text: 'Name lesen, Formel im Kopf oder auf Papier aufschreiben, dann aufdecken und ehrlich bewerten. Gewusste Formeln kommen nach 3, 7, 14 und 30 Tagen wieder, die anderen morgen.',
+    leer: () => leer('Noch keine Formeln', 'Formeln entstehen aus formeln.md im Vault.', '<a class="knopf" href="#start">Zum Start</a>'),
+    kopf: f => `${esc(f.gruppe)} · ${esc(f.karte)}`, frage: f => `Formel für<span class="f-name">${esc(f.name)}</span>`,
+    antwort: f => `${f.html}${zeichenHtml(f.k)}${hinweisHtml(f.k)}`,
+  },
+};
+const laufVon = art => (art === 'formeln' ? flauf : lauf);
+const setzeLauf = (art, l) => { if (art === 'formeln') flauf = l; else lauf = l; };
+// Der Stapel, der gerade zu sehen ist
+const stapelArt = () => (location.hash === '#abfragen' ? 'formeln' : 'karten');
 
-function neuerDurchgang(filter) {
-  let liste = D.karten.filter(imThema);
+function neuerDurchgang(filter, art = 'karten') {
+  let liste = STAPEL[art].alle().filter(imThema);
   if (filter === 'schwierig') liste = liste.filter(k => [1, 2].includes(fach(k.id)));
   else if (filter === 'faellig') liste = liste.filter(k => faellig(boxen[k.id]));
   else if (filter !== 'alle') liste = liste.filter(k => k.gruppe === filter);
   const rang = k => [1, 0, 2, 3, 4][fach(k.id)];
   const reihe = mischen(liste).sort((a, b) => rang(a) - rang(b)).map(k => k.id);
-  lauf = { filter, reihe, pos: 0, offen: false, animieren: false, zahlen: { gewusst: 0, unsicher: 0, nochmal: 0 } };
+  setzeLauf(art, { filter, reihe, pos: 0, offen: false, animieren: false, zahlen: { gewusst: 0, unsicher: 0, nochmal: 0 } });
 }
 
-function zeigeKarten() {
-  if (!D.karten.length) {
-    haupt.innerHTML = `<div class="wrap"><header class="seitenkopf"><h1>Karten</h1></header>${leer('Noch keine Karten', 'Karten entstehen aus den Karten-Dateien im Vault.', '<a class="knopf" href="#start">Zum Start</a>')}</div>`;
+const zeigeKarten = () => zeigeStapel('karten');
+const zeigeAbfragen = () => zeigeStapel('formeln');
+function zeigeStapel(art) {
+  const st = STAPEL[art];
+  const kopf = `<header class="seitenkopf">${art === 'formeln' ? `<p class="zurueck-link"><a href="#formeln">${ic('arrow-left')} Formelsammlung</a></p>` : ''}<h1>${st.titel}</h1>`;
+  if (!st.alle().length) {
+    haupt.innerHTML = `<div class="wrap">${kopf}</header>${st.leer()}</div>`;
     return;
   }
-  const basis = D.karten.filter(imThema);
+  const basis = st.alle().filter(imThema);
   if (!basis.length) {
-    haupt.innerHTML = `<div class="wrap"><header class="seitenkopf"><h1>Karten</h1></header>${themenLeer('Karten')}</div>`;
+    haupt.innerHTML = `<div class="wrap">${kopf}</header>${themenLeer(st.viele)}</div>`;
     return;
   }
   const nf = basis.filter(k => faellig(boxen[k.id])).length;
-  if (!lauf) neuerDurchgang(nf ? 'faellig' : 'alle');
+  if (!laufVon(art)) neuerDurchgang(nf ? 'faellig' : 'alle', art);
+  const l = laufVon(art);
   const gruppen = [...new Set(basis.map(k => k.gruppe))];
   const schwierig = basis.filter(k => [1, 2].includes(fach(k.id))).length;
-  const chips = [...(nf || lauf.filter === 'faellig' ? [['faellig', 'Heute fällig', nf]] : []), ['alle', 'Alle', basis.length],
+  const chips = [...(nf || l.filter === 'faellig' ? [['faellig', 'Heute fällig', nf]] : []), ['alle', 'Alle', basis.length],
     ...(schwierig ? [['schwierig', 'Schwierige', schwierig]] : []), ...gruppen.map(g => [g, g, basis.filter(k => k.gruppe === g).length])];
-  const fertig = lauf.pos >= lauf.reihe.length;
+  const fertig = l.pos >= l.reihe.length;
   haupt.innerHTML = `<div class="wrap"><div class="trainer">
-<header class="seitenkopf"><h1>Karten</h1><p>Antwort zuerst im Kopf oder auf Papier, dann aufdecken und ehrlich bewerten. Gewusste Karten kommen nach 3, 7, 14 und 30 Tagen wieder, die anderen morgen.</p>${themenLink()}</header>
-<div class="chips" role="group" aria-label="Karten auswählen">${chips.map(([w, t, z]) => `<button class="chip" data-filter="${esc(w)}" aria-pressed="${lauf.filter === w}">${esc(t)} <span class="zahl">${z}</span></button>`).join('')}</div>
-${fertig ? kartenFertig(schwierig) : kartenStapel()}
+${kopf}<p>${st.text}</p>${themenLink()}</header>
+<div class="chips" role="group" aria-label="${st.viele} auswählen">${chips.map(([w, t, z]) => `<button class="chip" data-filter="${esc(w)}" aria-pressed="${l.filter === w}">${esc(t)} <span class="zahl">${z}</span></button>`).join('')}</div>
+${fertig ? kartenFertig(schwierig, art) : kartenStapel(art)}
 </div></div>`;
   const vorne = document.getElementById('karte');
-  if (vorne && lauf.animieren && bewegung) requestAnimationFrame(() => requestAnimationFrame(() => vorne.classList.remove('neu')));
+  if (vorne && l.animieren && bewegung) requestAnimationFrame(() => requestAnimationFrame(() => vorne.classList.remove('neu')));
   else if (vorne) vorne.classList.remove('neu');
-  lauf.animieren = false;
-  if (vorne) wischen(vorne);
+  l.animieren = false;
+  if (vorne) wischen(vorne, art);
 }
 
-function kartenStapel() {
-  const k = karte(lauf.reihe[lauf.pos]);
-  const rest = lauf.reihe.length - lauf.pos;
-  return `<div class="fortschritt"><span class="zahl">${lauf.pos + 1} von ${lauf.reihe.length}</span><div class="balken" aria-hidden="true"><i class="b-sicher" style="width:${100 * lauf.pos / lauf.reihe.length}%"></i></div></div>
+function kartenStapel(art) {
+  const st = STAPEL[art], l = laufVon(art);
+  const k = st.item(l.reihe[l.pos]);
+  const rest = l.reihe.length - l.pos;
+  return `<div class="fortschritt"><span class="zahl">${l.pos + 1} von ${l.reihe.length}</span><div class="balken" aria-hidden="true"><i class="b-sicher" style="width:${100 * l.pos / l.reihe.length}%"></i></div></div>
 <div class="stapel">
   ${rest > 2 ? '<div class="karte hinten h2" aria-hidden="true"></div>' : ''}${rest > 1 ? '<div class="karte hinten h1" aria-hidden="true"></div>' : ''}
-  <article class="karte vorne neu" id="karte" tabindex="0" aria-label="Karte, ${lauf.offen ? 'aufgedeckt' : 'tippen zum Aufdecken'}">
-    <p class="k-gruppe"><span>Kapitel ${k.kapitel} · ${esc(k.gruppe)}</span><span>${FACH[fach(k.id)]}</span></p>
-    <div class="k-frage">${k.frage}</div>
-    ${lauf.offen ? `<div class="k-antwort">${k.antwort}</div><p class="k-tipp">Wischen: rechts gewusst, links nochmal</p>` : '<p class="k-tipp">Tippen zum Aufdecken</p>'}
+  <article class="karte vorne neu" id="karte" tabindex="0" aria-label="${st.eine}, ${l.offen ? 'aufgedeckt' : 'tippen zum Aufdecken'}">
+    <p class="k-gruppe"><span>${st.kopf(k)}</span><span>${FACH[fach(k.id)]}</span></p>
+    <div class="k-frage">${st.frage(k)}</div>
+    ${l.offen ? `<div class="k-antwort">${st.antwort(k)}</div><p class="k-tipp">Wischen: rechts gewusst, links nochmal</p>` : '<p class="k-tipp">Tippen zum Aufdecken</p>'}
   </article>
 </div>
-<div class="aktionen">${lauf.offen ? `<div class="drei">
+<div class="aktionen">${l.offen ? `<div class="drei">
   <button class="knopf nochmal" data-bew="nochmal">Nochmal <span class="taste">1</span></button>
   <button class="knopf unsicher" data-bew="unsicher">Unsicher <span class="taste">2</span></button>
   <button class="knopf gewusst" data-bew="gewusst">Gewusst <span class="taste">3</span></button></div>`
     : `<button class="knopf" data-aufdecken>${ic('eye')} Aufdecken <span class="taste">Leertaste</span></button>`}</div>`;
 }
 
-function kartenFertig(schwierig) {
-  const z = lauf.zahlen;
+function kartenFertig(schwierig, art) {
+  const st = STAPEL[art], l = laufVon(art);
+  const z = l.zahlen;
   const h = heuteFaellig();
-  const morgen = D.karten.filter(k => imThema(k) && boxen[k.id]?.f === inTagen(1)).length;
-  const leerLauf = !lauf.reihe.length;
+  const morgen = st.alle().filter(k => imThema(k) && boxen[k.id]?.f === inTagen(1)).length;
+  const leerLauf = !l.reihe.length;
+  const andere = art === 'karten' ? 'formeln' : 'karten', ha = h[andere].length;
   // Nur der erste Knopf ist hervorgehoben: zuerst, was heute noch fällig ist
   const knoepfe = [
-    h.karten.length && `<button class="knopf" data-filter="faellig">Fällige Karten <span class="zahl">${h.karten.length}</span></button>`,
+    h[art].length && `<button class="knopf" data-filter="faellig">Fällige ${st.viele} <span class="zahl">${h[art].length}</span></button>`,
+    ha && `<button class="knopf" data-heute="${andere}">${ha} ${ha === 1 ? STAPEL[andere].eine : STAPEL[andere].viele} wiederholen</button>`,
     h.fragen.length && `<button class="knopf" data-heute="quiz">${h.fragen.length} ${h.fragen.length === 1 ? 'Frage' : 'Fragen'} wiederholen</button>`,
     h.trainer.length && `<button class="knopf" data-heute="trainer">Trainer: ${h.trainer.length} offen</button>`,
     schwierig && '<button class="knopf" data-filter="schwierig">Schwierige nochmals</button>',
     '<button class="knopf" data-filter="alle">Alle nochmals</button>',
-    D.quiz.length && '<a class="knopf" href="#quiz">Zum Quiz</a>',
+    art === 'formeln' ? '<a class="knopf" href="#formeln">Zur Formelsammlung</a>' : D.quiz.length && '<a class="knopf" href="#quiz">Zum Quiz</a>',
   ].filter(Boolean).map((x, i) => (i ? x.replace('class="knopf"', 'class="knopf zweit"') : x));
-  const text = (leerLauf ? 'Alle fälligen Karten deiner Themen sind erledigt.' : `${z.gewusst} gewusst, ${z.unsicher} unsicher, ${z.nochmal}-mal nochmal.`)
-    + (morgen ? ` Morgen ${morgen === 1 ? 'kommt 1 Karte' : `kommen ${morgen} Karten`} wieder.` : '');
+  const text = (leerLauf ? `Alle fälligen ${st.viele} deiner Themen sind erledigt.` : `${z.gewusst} gewusst, ${z.unsicher} unsicher, ${z.nochmal}-mal nochmal.`)
+    + (morgen ? ` Morgen ${morgen === 1 ? `kommt 1 ${st.eine}` : `kommen ${morgen} ${st.viele}`} wieder.` : '');
   return leer(leerLauf ? 'Heute ist nichts fällig' : 'Durchgang fertig', text, knoepfe.join(''));
 }
 
-function aufdecken() {
-  if (!lauf || lauf.offen || lauf.pos >= lauf.reihe.length) return;
-  lauf.offen = true;
-  zeigeKarten();
+function aufdecken(art = stapelArt()) {
+  const l = laufVon(art);
+  if (!l || l.offen || l.pos >= l.reihe.length) return;
+  l.offen = true;
+  zeigeStapel(art);
   document.querySelector('[data-bew="gewusst"]')?.focus({ preventScroll: true });
 }
 
-function bewerte(wie) {
-  if (!lauf || !lauf.offen) return;
-  const id = lauf.reihe[lauf.pos];
+function bewerte(wie, art = stapelArt()) {
+  const l = laufVon(art);
+  if (!l || !l.offen) return;
+  const id = l.reihe[l.pos];
   const alt = boxen[id];
   const b = fach(id);
   // Plan: Nochmal und Unsicher morgen; Gewusst eine Stufe weiter, eine neue Karte in 3 Tagen; vor dem Termin gewusst bleibt die Stufe
   const s = wie !== 'gewusst' ? 0 : !alt ? 1 : faellig(alt) ? Math.min((alt.s ?? 0) + 1, PLAN_KARTEN.length - 1) : alt.s ?? 1;
   boxen[id] = { b: wie === 'gewusst' ? Math.min(4, Math.max(3, b + 1)) : wie === 'unsicher' ? 2 : 1, t: Date.now(), s, f: planTag(PLAN_KARTEN[s]) };
   S.schreiben('boxen', boxen);
-  lauf.zahlen[wie]++;
-  if (wie === 'nochmal') { lauf.reihe.splice(Math.min(lauf.reihe.length, lauf.pos + 4), 0, id); merkeFehler({ art: 'karte', id }); }
-  if (wie === 'gewusst') vergissFehler(`karte:${id}`);
+  l.zahlen[wie]++;
+  const fa = STAPEL[art].fehler;
+  if (wie === 'nochmal') { l.reihe.splice(Math.min(l.reihe.length, l.pos + 4), 0, id); merkeFehler({ art: fa, id }); }
+  if (wie === 'gewusst') vergissFehler(`${fa}:${id}`);
   const el = document.getElementById('karte');
-  const weiter = () => { lauf.pos++; lauf.offen = false; lauf.animieren = true; zeigeKarten(); document.getElementById('karte')?.focus({ preventScroll: true }); };
+  const weiter = () => {
+    const jetzt = laufVon(art);
+    if (jetzt) { jetzt.pos++; jetzt.offen = false; jetzt.animieren = true; }
+    zeigeStapel(art);
+    document.getElementById('karte')?.focus({ preventScroll: true });
+  };
   if (bewegung && el) { el.classList.add(wie === 'nochmal' ? 'weg-links' : 'weg-rechts'); setTimeout(weiter, 280); } else weiter();
 }
 
-function wischen(el) {
+function wischen(el, art) {
   let x0 = null, dx = 0;
-  el.addEventListener('pointerdown', e => { if (!lauf.offen || e.button) return; x0 = e.clientX; dx = 0; el.classList.add('zieht'); });
+  el.addEventListener('pointerdown', e => { if (!laufVon(art)?.offen || e.button) return; x0 = e.clientX; dx = 0; el.classList.add('zieht'); });
   el.addEventListener('pointermove', e => {
     if (x0 === null) return;
     dx = e.clientX - x0;
@@ -555,10 +602,69 @@ function wischen(el) {
     x0 = null;
     el.classList.remove('zieht');
     el.style.transform = '';
-    if (Math.abs(dx) > 90) bewerte(dx > 0 ? 'gewusst' : 'nochmal');
+    if (Math.abs(dx) > 90) bewerte(dx > 0 ? 'gewusst' : 'nochmal', art);
   };
   el.addEventListener('pointerup', ende);
   el.addEventListener('pointercancel', ende);
+}
+
+// ---------- Formeln ----------
+// Formelsammlung aus formeln.md: Karten nach Bereichen (Themen) zum Nachschlagen, Drucken über den Druckdialog des
+// Browsers (A4, zwei Spalten, als PDF speichern geht auch offline) und Abfragen nach Plan. Zu sehen und gedruckt sind die
+// Bereiche von Meine Themen, Bereiche ohne Nummer immer.
+function formelnIndex() {
+  FX = [];
+  for (const b of D.formeln?.bereiche || []) {
+    const gruppe = [b.nr, b.titel].filter(Boolean).join(' ');
+    for (const k of b.karten) for (const f of k.formeln) FX.push({ id: f.id, name: f.name, html: f.html, th: b.th, gruppe, karte: k.titel, k });
+  }
+}
+const formelVon = id => FX.find(f => f.id === id);
+const zeichenHtml = k => (k.zeichen.length ? `<dl class="f-zeichen">${k.zeichen.map(z => `<div><dt>${z.z}</dt><dd>${z.t}</dd></div>`).join('')}</dl>` : '');
+const hinweisHtml = k => (k.hinweis ? `<p class="f-hinweis">${ic('lightbulb')}<span><span class="sr-only">Hinweis: </span>${k.hinweis}</span></p>` : '');
+const formelKarte = k => `<article class="f-karte"><h3>${esc(k.titel)}</h3>
+<dl class="f-formeln">${k.formeln.map(f => `<div><dt>${esc(f.name)}</dt><dd>${f.html}</dd></div>`).join('')}</dl>${zeichenHtml(k)}${hinweisHtml(k)}</article>`;
+const stand = iso => (ISO.test(iso || '') ? tagAus(iso).toLocaleDateString('de-CH', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '');
+// Kopf und Fuss jeder Druckseite (Ränder von @page): Modul, Stand und Seitenzahl, nur solange die Formeln zu sehen sind
+function druckRand(an) {
+  let el = document.getElementById('druck-rand');
+  if (!an) { el?.remove(); return; }
+  if (!el) { el = document.createElement('style'); el.id = 'druck-rand'; document.head.append(el); }
+  const css = t => `"${String(t).replace(/[\\"]/g, '\\$&').replace(/\s+/g, ' ')}"`;
+  const st = stand(D.formeln.stand);
+  el.textContent = `@page { @top-left { content: ${css(`${D.modul.kuerzel.toUpperCase()} · Formelsammlung`)}; }
+  ${st ? `@top-right { content: ${css(`Stand ${st}`)}; }` : ''}
+  @bottom-center { content: "Seite " counter(page) " von " counter(pages); } }`;
+}
+
+function zeigeFormeln() {
+  const F = D.formeln;
+  const kopf = '<header class="seitenkopf"><h1>Formelsammlung</h1>';
+  if (!F) {
+    haupt.innerHTML = `<div class="wrap">${kopf}</header>${leer('Noch keine Formelsammlung', 'Sie entsteht aus formeln.md im Vault.', '<a class="knopf" href="#start">Zum Start</a>')}</div>`;
+    return;
+  }
+  const bereiche = F.bereiche.filter(imThema);
+  const n = FX.filter(imThema).length;
+  const nf = FX.filter(f => imThema(f) && faellig(boxen[f.id])).length;
+  const mitFormeln = new Set(F.bereiche.flatMap(b => b.th || []));
+  const liste = themen().filter(t => mitFormeln.has(t.id));
+  const st = stand(F.stand);
+  druckRand(true);
+  haupt.innerHTML = `<div class="wrap formeln">
+${kopf}<p class="f-druckzeile">${esc(D.modul.kuerzel.toUpperCase())}${D.modul.name ? ` · ${esc(D.modul.name)}` : ''}${st ? ` · Stand ${st}` : ''}</p>
+${F.einleitung ? `<div class="f-einleitung">${F.einleitung}</div>` : ''}<p class="f-intro">Zum Nachschlagen, Drucken und Abfragen.</p>${liste.length > 1 ? '' : themenLink()}</header>
+<div class="knopfreihe f-aktionen">
+  ${n ? `<a class="knopf" href="#abfragen">${ic('layers')} Abfragen <span class="anzahl">${nf || n}<span class="sr-only"> ${nf ? 'fällig' : 'Formeln'}</span></span></a>` : ''}
+  <button class="knopf zweit" type="button" data-drucken>${ic('printer')} Drucken</button>
+</div>
+${liste.length > 1 ? `<section class="f-auswahl" aria-labelledby="f-themen"><h2 id="f-themen">Meine Themen</h2>
+  ${themenKnoepfe(liste)}
+  <p class="leise">Die gleiche Wahl wie bei Karten und Quiz. Was hier zu sehen ist, druckst und fragst du ab.${liste.some(t => t.labor) ? ' «Labor» zählt nur fürs Labor.' : ''}</p>
+</section>` : ''}
+${bereiche.length ? bereiche.map(b => `<section class="f-bereich"><h2>${b.nr ? `<span class="nr">${esc(b.nr)}</span> ` : ''}${esc(b.titel)}${b.labor ? ' <span class="labor">Labor</span>' : ''}</h2>
+${b.text ? `<div class="f-text">${b.text}</div>` : ''}<div class="f-karten">${b.karten.map(formelKarte).join('')}</div></section>`).join('') : themenLeer('Formeln')}
+</div>`;
 }
 
 // ---------- Quiz ----------
@@ -820,6 +926,13 @@ ${q.gewichtet || q.zusammen ? aufteilung(q, fr, pts) : ''}
 // ---------- Fallen ----------
 
 function fehlerHtml(e) {
+  if (e.art === 'formel') {
+    const f = formelVon(e.id);
+    if (!f) return '';
+    const w = boxen[e.id]?.f;
+    return `<li><div><p class="q">Formel · ${esc(f.gruppe)} · ${datumKurz(e.d)}${w ? ` · ${wannWieder(w)}` : ''}</p><div>${esc(f.name)} <span class="leise">(${esc(f.karte)})</span></div>
+<details><summary>Formel</summary><div class="f-fehler">${f.html}${zeichenHtml(f.k)}</div></details></div><button class="knopf zweit" data-sitzt="${esc(e.key)}">${ic('check')} Sitzt</button></li>`;
+  }
   if (e.art === 'karte') {
     const k = karte(e.id);
     if (!k) return '';
@@ -1298,7 +1411,7 @@ ${k.abschnitte.length > 1 ? `<nav class="abschnitte" aria-label="Abschnitte"><di
 
 // ---------- Navigation und Eingaben ----------
 
-const TABS = ['start', 'trainer', 'karten', 'quiz', 'fallen'];
+const TABS = ['start', 'trainer', 'karten', 'quiz', 'formeln', 'fallen'];
 function route() {
   const h = location.hash.slice(1) || 'start';
   terminForm = false;
@@ -1306,14 +1419,15 @@ function route() {
   stopUhr();
   stopTUhr();
   if (h !== 'trainer') uhrHalten();
+  druckRand(false);
   try {
     if (m) zeigeKapitel(+m[1]);
-    else ({ trainer: zeigeTrainer, karten: zeigeKarten, quiz: zeigeQuiz, fallen: zeigeFallen }[h] || start)();
+    else ({ trainer: zeigeTrainer, karten: zeigeKarten, quiz: zeigeQuiz, formeln: zeigeFormeln, abfragen: zeigeAbfragen, fallen: zeigeFallen }[h] || start)();
   } catch (e) {
     console.error(e);
     haupt.innerHTML = `<div class="wrap laden">Diese Ansicht hat einen Fehler: ${esc(e.message)}</div>`;
   }
-  const tab = m ? 'start' : TABS.includes(h) ? h : 'start';
+  const tab = m ? 'start' : h === 'abfragen' ? 'formeln' : TABS.includes(h) ? h : 'start';
   for (const a of document.querySelectorAll('[data-tab]')) {
     if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
@@ -1354,7 +1468,8 @@ document.addEventListener('click', e => {
     if (t.tagName === 'BUTTON' || location.hash === '#quiz') { e.preventDefault(); zeigeQuiz(); }
     return;
   }
-  if (d.filter) { neuerDurchgang(d.filter); zeigeKarten(); return; }
+  if (d.filter) { const art = stapelArt(); neuerDurchgang(d.filter, art); zeigeStapel(art); return; }
+  if ('drucken' in d) { print(); return; }
   if ('aufdecken' in d) { aufdecken(); return; }
   if (d.bew) { bewerte(d.bew); return; }
   if (d.modus) { qmodus = d.modus; zeigeQuiz(); return; }
@@ -1444,11 +1559,13 @@ document.addEventListener('keydown', e => {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
   const imKnopf = e.target.closest?.('button, a, input, summary');
   const h = location.hash.slice(1);
-  if (h === 'karten' && lauf) {
-    if ((e.key === ' ' || e.key === 'Enter') && !imKnopf && !lauf.offen) { e.preventDefault(); aufdecken(); }
-    else if (lauf.offen && ['1', 'ArrowLeft'].includes(e.key)) bewerte('nochmal');
-    else if (lauf.offen && e.key === '2') bewerte('unsicher');
-    else if (lauf.offen && ['3', 'ArrowRight'].includes(e.key)) bewerte('gewusst');
+  const art = h === 'karten' ? 'karten' : h === 'abfragen' ? 'formeln' : null;
+  const l = art && laufVon(art);
+  if (l) {
+    if ((e.key === ' ' || e.key === 'Enter') && !imKnopf && !l.offen) { e.preventDefault(); aufdecken(art); }
+    else if (l.offen && ['1', 'ArrowLeft'].includes(e.key)) bewerte('nochmal', art);
+    else if (l.offen && e.key === '2') bewerte('unsicher', art);
+    else if (l.offen && ['3', 'ArrowRight'].includes(e.key)) bewerte('gewusst', art);
   }
   // Trainer: 1 bis 4 oder A bis D wählen eine Antwort, R und F beantworten Richtig oder Falsch
   if (h === 'trainer' && tz?.ansicht === 'aufgabe' && tz.item && !e.target.closest?.('input, textarea, select')) {
@@ -1464,6 +1581,7 @@ document.addEventListener('keydown', e => {
 function laden(warm) {
   const fertig = daten => {
     D = daten;
+    formelnIndex();
     wahlLesen();
     boxen = S.lesen('boxen', {});
     fehler = S.lesen('fehler', []);
@@ -1473,6 +1591,8 @@ function laden(warm) {
     lauf = warm.lauf ?? null;
     if (qlauf && !quizVon(qlauf.id)) qlauf = null;
     if (lauf && lauf.reihe.some(id => !karte(id))) lauf = null;
+    flauf = warm.flauf ?? null;
+    if (flauf && flauf.reihe.some(id => !formelVon(id))) flauf = null;
     qwahl = S.lesen('qwahl', null);
     if (qwahl !== 'eigen' && !quizVon(qwahl)) qwahl = D.quiz[0]?.id ?? null;
     tp = Object.assign(trainerLeer(), S.lesen('trainer', null) || {});
@@ -1481,6 +1601,7 @@ function laden(warm) {
     tz = warm.tz ?? sitzungLeer();
     if (!D.trainer || (tz.item && !themaVon(tz.thema))) tz = sitzungLeer();
     for (const a of document.querySelectorAll('[data-tab="trainer"]')) a.hidden = !D.trainer;
+    for (const a of document.querySelectorAll('[data-tab="formeln"]')) a.hidden = !D.formeln;
     zeigeCountdown();
     addEventListener('hashchange', route);
     route();
@@ -1505,7 +1626,7 @@ function laden(warm) {
   });
 }
 
-window.claude?.hot?.snapshot?.(() => ({ qlauf, lauf, tz }));
+window.claude?.hot?.snapshot?.(() => ({ qlauf, lauf, flauf, tz }));
 if (window.claude?.hot?.ready) window.claude.hot.ready(d => laden(d || {}));
 else laden(window.claude?.hot?.data ?? {});
 }
