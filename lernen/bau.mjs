@@ -377,13 +377,15 @@ const quiz = finde('quiz').map(d => {
       const m = fk.match(/^F(\d+)\s*(\(Kprim\))?/);
       if (!m) continue;
       const nr = m[1];
-      const kprim = !!m[2];
       const koerper = fr.join('\n');
       const optionen = [...koerper.matchAll(/^- \*\*([A-E])\*\*\s+(.+)$/gm)].map(o => [o[1], inline(o[2], env)]);
-      const aussagen = kprim ? [...koerper.matchAll(/^\d\.\s+(.+)$/gm)].map(o => inline(o[1], env)) : [];
+      const nummern = [...koerper.matchAll(/^\d\.\s+(.+)$/gm)];
+      const sch = (schluessel[nr] || '').trim();
+      // Kprim: «### F3 (Kprim)», oder ohne Optionen mit vier nummerierten Aussagen und einem Schlüssel wie «R F R F»
+      const kprim = !!m[2] || (!optionen.length && nummern.length === 4 && /^[RF](?:\s+[RF]){3}$/.test(sch));
+      const aussagen = kprim ? nummern.map(o => inline(o[1], env)) : [];
       const stamm = koerper.split('\n')
         .filter(z => !/^- \*\*[A-E]\*\*/.test(z) && !(kprim && /^\d\.\s/.test(z))).join('\n').trim();
-      const sch = (schluessel[nr] || '').trim();
       const loesung = kprim ? sch.split(/\s+/) : sch;
       const erk = erklaerung[nr] || '';
       const fett = (erk.match(/^\*\*([^*]+?)\.?\*\*/) || [])[1] || '';
