@@ -80,7 +80,8 @@
   }
 
   // Mein Studiengang (nur ab zwei Studiengängen im Katalog): blendet Module anderer Studiengänge aus, ein Modul ohne
-  // Angabe zählt für alle; Fächer ohne sichtbares Modul verschwinden. Die Wahl bleibt im Browser (lernen-studiengang).
+  // Angabe zählt für alle; Fächer und Stufen ohne sichtbares Modul verschwinden. Die Wahl bleibt im Browser
+  // (lernen-studiengang).
   const wahl = document.getElementById('studiengang');
   function filtern() {
     const sg = wahl ? wahl.value : '';
@@ -88,6 +89,8 @@
       const liste = zeile.dataset.studiengaenge.split(' ').filter(Boolean);
       zeile.closest('li').hidden = Boolean(sg) && liste.length > 0 && !liste.includes(sg);
     }
+    // Fächer und Stufen ohne sichtbares Modul verschwinden
+    for (const f of document.querySelectorAll('.fach')) f.hidden = !f.querySelector('.liste > li:not([hidden])');
     const abschnitte = [...document.querySelectorAll('.abschnitt')];
     for (const a of abschnitte) a.hidden = !a.querySelector('.liste > li:not([hidden])');
     const keine = document.getElementById('keine-module');

@@ -4,16 +4,16 @@
 //            stehen auf «bald» (so baut die CI, die den privaten Vault nicht sieht)
 //   KATALOG  Modulkatalog, Standard module.json
 //   AUSGABE  Zielordner, Standard dist/app
-// Nur Module aus dem Katalog mit zugang «offen» kommen auf die Website, auch wenn der Vault mehr hat. Module mit adresse
-// haben eine eigene App ausserhalb des Lernportals (zum Beispiel Spanisch): die Modulwahl verlinkt sie nur.
+// Die Module stehen im Verzeichnis des Vaults (lernportal.json), module.json ergänzt es (teile.mjs, katalog). Nur Module
+// mit zugang «offen» kommen auf die Website. Module mit adresse haben eine eigene App ausserhalb des Lernportals (zum
+// Beispiel Spanisch): die Modulwahl verlinkt sie nur.
 // Scheitert ein Modul, fehlt nur dieses: GitHub Pages zeigt den Fehler als Anmerkung, die übrigen Seiten erscheinen.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { escH, gemeinsamKopieren, hier, katalog, zeichenInline } from './teile.mjs';
+import { escH, gemeinsamKopieren, hier, katalog, markeVon, zeichenInline } from './teile.mjs';
 
-const k = katalog();
 const vault = process.env.VAULT ? path.resolve(process.env.VAULT) : '';
 const aus = path.resolve(hier, process.env.AUSGABE || 'dist/app');
 const github = Boolean(process.env.GITHUB_ACTIONS);
@@ -24,6 +24,9 @@ const melde = (art, text) => {
 };
 
 if (vault && !fs.existsSync(path.join(vault, 'notizen'))) throw new Error(`VAULT=${vault}: der Ordner notizen fehlt`);
+if (vault && !fs.existsSync(path.join(vault, 'lernportal.json'))) throw new Error(`VAULT=${vault}: lernportal.json fehlt`);
+const k = katalog(vault);
+for (const h of k.hinweise) melde('warning', h);
 fs.rmSync(aus, { recursive: true, force: true });
 fs.mkdirSync(aus, { recursive: true });
 gemeinsamKopieren(aus);
@@ -67,7 +70,7 @@ for (const m of k.module) {
     const d = JSON.parse(fs.readFileSync(path.join(ziel, 'daten.json'), 'utf8'));
     Object.assign(eintrag, {
       da: true, stand: d.stand || '', pruefung: d.pruefung, kapitel: d.kapitel.length, karten: d.karten.length,
-      quiz: d.quiz.filter(q => q.id !== 'generalprobe').length, generalprobe: d.quiz.some(q => q.id === 'generalprobe'),
+      quiz: d.quiz.filter(q => !q.gp).length, generalproben: d.quiz.filter(q => q.gp).length,
       trainer: d.trainer ? d.trainer.themen.length : 0, dateien: dateienUnter(ziel),
     });
   } catch (e) {
@@ -87,45 +90,55 @@ const ohneKw = s => String(s || '').replace(/\s*\(KW \d+\)/, '');
 // Für welche Studiengänge (Filter «Mein Studiengang» in start.js); leer heisst für alle
 const fuer = m => ` data-studiengaenge="${escH((m.studiengaenge || []).join(' '))}"`;
 
+// Kurzbeschreibung aus lernportal.json (oder module.json), unter dem Namen
+const beschreibung = m => (m.text ? `<span class="neben beschreibung">${escH(m.text)}</span>` : '');
+
 function zeile(m) {
-  const kuerzel = m.kuerzel.toUpperCase();
-  const rund = `<span class="rund kuerzel">${escH(kuerzel)}</span>`;
+  const rund = `<span class="rund kuerzel ${escH(m.gruppe)}">${escH(m.abzeichen)}</span>`;
   if (m.extern) {
     // Eigene App: ohne Netz nicht da, der Service Worker des Lernportals speichert sie nicht (start.js dämpft die Zeile)
-    return `<li><a class="zeile" href="${escH(m.adresse)}" data-extern${fuer(m)}>`
-      + `<span class="rund kuerzel ${escH(m.gruppe)}">${escH(m.abzeichen || kuerzel)}</span>`
+    return `<li><a class="zeile" href="${escH(m.adresse)}" data-extern${fuer(m)}>${rund}`
       + `<span class="text"><span class="name">${escH(m.name)}</span>${m.text ? `<span class="neben inhalt">${escH(m.text)}</span>` : ''}`
       + '<span class="neben offline-text" hidden>Ohne Netz nicht verfügbar</span></span>'
       + '<span class="pfeil"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></a></li>';
   }
   if (!m.da) {
     return `<li><div class="zeile aus"${fuer(m)}>${rund}<span class="text"><span class="name">${escH(m.name)}</span>`
-      + `<span class="neben">${escH(m.hinweis)}</span></span><span class="pille">bald</span></div></li>`;
+      + `${beschreibung(m)}<span class="neben">${escH(m.hinweis)}</span></span><span class="pille">bald</span></div></li>`;
   }
   const p = m.pruefung || {};
   const wann = ohneKw(p.wann);
   const inhalt = [
     m.trainer ? `Trainer mit ${m.trainer} Themen` : '', m.karten ? mehr(m.karten, 'Karte', 'Karten') : '',
-    m.quiz ? mehr(m.quiz, 'Quiz', 'Quiz') : '', m.generalprobe ? 'Generalprobe' : '',
+    m.quiz ? mehr(m.quiz, 'Quiz', 'Quiz') : '', m.generalproben ? mehr(m.generalproben, 'Generalprobe', 'Generalproben') : '',
   ].filter(Boolean).join(' · ') || mehr(m.kapitel, 'Kapitel', 'Kapitel');
   // start.js setzt Tage und Datum ein, auch ein eigenes Datum aus diesem Browser (lernen-<kuerzel>-pruefung)
-  const daten = ` data-kuerzel="${escH(m.kuerzel)}" data-modul="${escH(kuerzel)}" data-pruefung="${escH(p.titel || 'Prüfung')}"`
+  const daten = ` data-kuerzel="${escH(m.kuerzel)}" data-modul="${escH(markeVon(m))}" data-pruefung="${escH(p.titel || 'Prüfung')}"`
     + ` data-datum="${escH(p.datum || '')}" data-wann="${escH(p.datum ? wann : '')}"`;
   const termin = `<span class="neben termin"${p.datum ? '' : ' hidden'}>${escH(p.titel || 'Prüfung')} · <span class="wann">${escH(p.datum ? wann : '')}</span> · <span class="tage"></span></span>`;
   // Offline (start.js): Haken am Kürzel, wenn alle Dateien des Moduls gespeichert sind; ohne Netz sonst gedämpft
   const offline = ` data-dateien="${escH(m.dateien.join(' '))}"`;
   const haken = '<span class="haken" hidden><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>';
-  return `<li><a class="zeile" href="${escH(m.kuerzel)}/"${daten}${offline}${fuer(m)}><span class="rund kuerzel">${escH(kuerzel)}${haken}</span>`
-    + `<span class="text"><span class="name">${escH(m.name)}</span>`
+  return `<li><a class="zeile" href="${escH(m.kuerzel)}/"${daten}${offline}${fuer(m)}><span class="rund kuerzel ${escH(m.gruppe)}">${escH(m.abzeichen)}${haken}</span>`
+    + `<span class="text"><span class="name">${escH(m.name)}</span>${beschreibung(m)}`
     + `${termin}<span class="neben inhalt">${escH(inhalt)}</span>`
     + '<span class="neben offline-text" hidden>Ohne Netz: noch nicht auf diesem Gerät gespeichert</span>'
     + '<span class="sr-only offline-sr" hidden>, offline gespeichert</span></span>'
     + '<span class="pfeil"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></a></li>';
 }
 
-const gruppen = k.gruppen.map(g => ({ ...g, module: module.filter(m => m.gruppe === g.id) })).filter(g => g.module.length);
-const teile = gruppen.map(g => `<section class="abschnitt" aria-labelledby="g-${g.id}"><h2 id="g-${g.id}">${escH(g.name)}</h2>`
-  + `<ul class="liste">${g.module.map(zeile).join('')}</ul></section>`).join('\n');
+// Stufen (Grundlagen, Vertiefungen, Sprachen) mit ihren Fächern, wie im Vault; leere Fächer und Stufen fehlen. Hat eine
+// Stufe nur ein Fach mit gleichem Namen (Sprachen), steht es ohne eigenen Titel.
+const modulListe = ms => `<ul class="liste">${ms.map(zeile).join('')}</ul>`;
+const teile = k.stufen.map(s => {
+  const faecher = k.gruppen.filter(g => g.stufe === s.id)
+    .map(g => ({ ...g, module: module.filter(m => m.gruppe === g.id) })).filter(g => g.module.length);
+  if (!faecher.length) return '';
+  const rumpf = faecher.length === 1 && faecher[0].name === s.name
+    ? `<div class="fach">${modulListe(faecher[0].module)}</div>`
+    : faecher.map(g => `<section class="fach" aria-labelledby="g-${g.id}"><h3 id="g-${g.id}">${escH(g.name)}</h3>${modulListe(g.module)}</section>`).join('');
+  return `<section class="abschnitt stufe" aria-labelledby="s-${s.id}"><h2 id="s-${s.id}">${escH(s.name)}</h2>${rumpf}</section>`;
+}).filter(Boolean).join('\n');
 // Filter «Mein Studiengang» erst ab zwei Studiengängen; jedes Modul steht trotzdem nur einmal unter seinem Fach
 const filter = k.studiengaenge.length < 2 ? '' : '<div class="studiengang"><label for="studiengang">Mein Studiengang</label>'
   + `<select id="studiengang"><option value="">Alle Studiengänge</option>${k.studiengaenge.map(s => `<option value="${escH(s.id)}">${escH(s.name)} (${escH(s.kurz)})</option>`).join('')}</select>`

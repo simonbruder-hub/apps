@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import MarkdownIt from 'markdown-it';
 import katex from 'katex';
-import { escH, gemeinsamKopieren, katalog, schriftenOrdner, zeichenInline } from './teile.mjs';
+import { escH, gemeinsamKopieren, katalog, markeVon, schriftenOrdner, verzeichnis, zeichenInline } from './teile.mjs';
 
 const hier = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -27,32 +27,47 @@ const warnungen = [];
 const warn = text => warnungen.push(text);
 
 // ---------- Namen der Dozierenden ----------
-// Im Vault stehen sie im Vorspann von 00_start.md: «personen: [N. Name, Name]». Bis die Website offiziell ist, kommen
-// sie nicht auf die Seite (Simon, 16.12.2026). Die Liste bleibt im privaten Vault. Auf GitHub nennen auch die Warnungen
-// keine Namen, denn die Protokolle der Website sind öffentlich.
+// Im Vault stehen sie im Vorspann von 00_start.md: «personen: [N. Name, Name]», weitere unter «namen» in
+// lernportal.json. Bis die Website offiziell ist, kommen sie nicht auf die Seite (Simon, 16.12.2026). Die Listen bleiben
+// im privaten Vault. Auf GitHub nennen auch die Warnungen keine Namen, denn die Protokolle der Website sind öffentlich.
 const github = Boolean(process.env.GITHUB_ACTIONS);
 const startDatei = path.join(quelle, '00_start.md');
-const personen = fs.existsSync(startDatei)
-  ? String(vorspann(fs.readFileSync(startDatei, 'utf8')).daten.personen || '').replace(/^\[|\]$/g, '').split(',')
+// Der Vault: notizen/<kürzel>/ liegt zwei Ebenen tiefer, daneben <kürzel>/web/ und lernportal.json
+const vaultWurzel = path.resolve(quelle, '..', '..');
+const personenAus = datei => fs.existsSync(datei)
+  ? String(vorspann(fs.readFileSync(datei, 'utf8')).daten.personen || '').replace(/^\[|\]$/g, '').split(',')
     .map(n => n.trim().replace(/^["']|["']$/g, '')).filter(Boolean)
   : [];
+// Dozierende unterrichten oft mehrere Module und kommen auch in anderen Notizen vor: es gelten die Namen aller Module
+const notizenOrdner = path.dirname(path.resolve(quelle));
+const personen = [
+  ...personenAus(startDatei),
+  ...fs.readdirSync(notizenOrdner).flatMap(d => personenAus(path.join(notizenOrdner, d, '00_start.md'))),
+  ...(verzeichnis(vaultWurzel)?.namen || []).map(n => String(n).trim()).filter(Boolean),
+];
 const reText = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
 const nachLaenge = a => [...new Set(a)].sort((x, y) => y.length - x.length);
-// Zu «N. Name» zählt auch der Nachname allein, aber nur in Klammern oder nach «von»: als freies Wort könnte er ein
-// Fachbegriff sein. Namen ohne Initial gelten überall.
-const namenVoll = nachLaenge(personen);
+// Zu «N. Name» zählt auch der Nachname allein, überall («Folien Name», «Skript Name»), wie im Portal des Vaults. Listen
+// («N. Name und M. Name») und Klammern verschwinden ganz, ohne leere Klammern oder Kommas zu hinterlassen.
 const namenAlle = nachLaenge([...personen, ...personen.filter(n => /\.\s*\S+$/.test(n)).map(n => n.split(/\s+/).at(-1))]);
 const ODER = a => a.map(reText).join('|');
 // Wortgrenzen auch im JSON-Text, wo ein Zeilenwechsel als \n steht
 const VOR = '(?<=^|[^\\p{L}\\p{N}]|\\\\[nrt])';
 const RAND = '(?![\\p{L}\\p{N}])';
+const N = `(?:${ODER(namenAlle)})`;
 const namenMuster = personen.length ? [
-  new RegExp(`\\s*\\(\\s*(?:${ODER(namenAlle)})\\s*\\)`, 'gu'),
-  new RegExp(`\\s+(?:von|nach|bei)\\s+(?:${ODER(namenAlle)})${RAND}`, 'gu'),
-  new RegExp(`\\s*${VOR}(?:${ODER(namenVoll)})${RAND}`, 'gu'),
+  new RegExp(`\\s*,?\\s*${VOR}${N}(?:\\s*(?:,|und)\\s*${N})+${RAND}`, 'gu'),
+  new RegExp(`\\s*\\(\\s*${N}\\s*\\)`, 'gu'),
+  new RegExp(`(?<=\\()\\s*${N}\\s*,\\s*`, 'gu'),
+  new RegExp(`\\s*,\\s*${N}\\s*(?=\\))`, 'gu'),
+  new RegExp(`\\s+(?:von|nach|bei)\\s+${N}${RAND}`, 'gu'),
+  new RegExp(`\\s*${VOR}${N}${RAND}`, 'gu'),
 ] : [];
 const ohneNamen = s => namenMuster.reduce((x, re) => x.replace(re, ''), s);
 // Prüft den fertigen Text: Namen aus der Liste, die stehen geblieben sind, und Formen wie «N. Name» ohne Eintrag
+const SATZANFANG = new Set(['Die', 'Der', 'Das', 'Den', 'Dem', 'Des', 'Ein', 'Eine', 'In', 'Im', 'Am', 'An', 'Auf', 'Aus',
+  'Bei', 'Mit', 'Nach', 'Für', 'Von', 'Zu', 'Es', 'Er', 'Sie', 'Wir', 'Man', 'So', 'Wie', 'Wenn', 'Dann', 'Damit', 'Lektion',
+  'Kapitel', 'Woche', 'Folie', 'Aufgabe', 'Teil', 'Richtig', 'Falsch']);
 function namenPruefen(text, wo) {
   const rest = namenAlle.length ? text.match(new RegExp(`${VOR}(?:${ODER(namenAlle)})${RAND}`, 'gu')) || [] : [];
   if (rest.length) warn(`${rest.length}-mal ein Name aus «personen» in ${wo}${github ? '' : ` (${[...new Set(rest)].join(', ')})`}`);
@@ -62,6 +77,8 @@ function namenPruefen(text, wo) {
     const vor = sichtbar.slice(Math.max(0, m.index - 12), m.index);
     // Einheiten am Satzende sind keine Namen: «pro 10 K. Betrieb», «in A. Das», «As/V. Beim», «C-G. Richtig»
     if (/(?:\d\s*|\bin\s)$/u.test(vor) || !/(?:^|[\s(«"„])$/u.test(vor)) continue;
+    // Abkürzungen («z. B. Fehlerquote») und ein neuer Satz nach einer Grösse («B @ A. Die», «über Z. Lektion»)
+    if (/\b\p{Ll}\.\s?$/u.test(vor) || SATZANFANG.has(m[0].replace(/^\p{Lu}\.\s?/u, ''))) continue;
     fremd.push(m[0]);
   }
   const n = new Set(fremd).size;
@@ -255,6 +272,8 @@ routen = Object.fromEntries(alle.map(d => [d.name, {
 const start = finde('start')[0];
 const startTitel = (start?.text.match(/^# (.+)$/m) || [])[1] || '';
 const modulKuerzel = start?.daten.modul || path.basename(quelle);
+// Name, Kurzname und Generalproben aus lernportal.json im Vault, ergänzt um module.json (teile.mjs)
+const modulEintrag = katalog(vaultWurzel).module.find(m => m.kuerzel === modulKuerzel);
 const pruefZeilen = tabelle(abschnitt(start?.text || '', 'Prüfung')).filter(r => r[0]);
 const wann = (pruefZeilen.find(r => r[0] === 'Wann') || [])[1] || '';
 const datum = (wann.match(/(\d{2})\.(\d{2})\.(\d{4})/) || []).slice(1).reverse().join('-');
@@ -283,11 +302,17 @@ const kapitel = finde('kapitel').map(d => {
 
 // ---------- Karten ----------
 
-const karten = finde('karten').flatMap(d => {
+// Aus den Kartendateien (typ: karten), sonst aus dem Abschnitt «Karten» des Kapitels (zum Beispiel aet)
+const mitKartenDatei = new Set(finde('karten').map(d => d.kapitel));
+const kartenQuellen = [
+  ...finde('karten').map(d => ({ d, text: ohneKopf(d.text) })),
+  ...finde('kapitel').filter(d => !mitKartenDatei.has(d.kapitel)).map(d => ({ d, text: abschnitt(ohneKopf(d.text), 'Karten') })),
+].filter(q => q.text);
+const karten = kartenQuellen.flatMap(({ d, text }) => {
   const env = { route: 'karten' };
   const liste = [];
   let gruppe = '';
-  for (const b of bloecke(ohneKopf(d.text))) {
+  for (const b of bloecke(text)) {
     if (b.art === 'md') {
       const hs = [...b.text.matchAll(/^##\s+(.+)$/gm)];
       if (hs.length) gruppe = hs.at(-1)[1].trim();
@@ -317,10 +342,12 @@ const quiz = finde('quiz').map(d => {
   const titel = ((d.text.match(/^# (.+)$/m) || [])[1] || '').replace(/:\s*\d+ Fragen$/, '');
   const minuten = +((d.text.match(/(\d+)\s*Minuten/) || [])[1] || 0);
   const fragen = [];
-  for (const t of d.text.split(/^## /m).slice(1)) {
-    const [kopf, ...rest] = t.split('\n');
-    if (!/^Teil/.test(kopf)) continue;
-    for (const f of rest.join('\n').split(/^### /m).slice(1)) {
+  // Teile «## Teil 1: …» mit Fragen «### F1», oder die Fragen direkt unter dem Titel (bis zum nächsten «## »)
+  const teile = d.text.split(/^## /m).slice(1).map(t => t.split('\n')).filter(([kopf]) => /^Teil/.test(kopf))
+    .map(([kopf, ...rest]) => [kopf, rest.join('\n')]);
+  if (!teile.length) teile.push(['', d.text.split(/^## /m)[0]]);
+  for (const [kopf, rumpf] of teile) {
+    for (const f of rumpf.split(/^### /m).slice(1)) {
       const [fk, ...fr] = f.split('\n');
       const m = fk.match(/^F(\d+)\s*(\(Kprim\))?/);
       if (!m) continue;
@@ -347,7 +374,9 @@ const quiz = finde('quiz').map(d => {
       });
     }
   }
-  return { id: `k${d.kapitel}-${d.name.replace(/^k\d+_|\.md$/g, '')}`, kapitel: d.kapitel, titel, minuten, fragen };
+  // Ein Quiz zum ganzen Modul (quiz/quiz_1.md) verlinkt im Kopf die Kapitel, die es abdeckt
+  const kapitelLinks = [...new Set([...d.text.split(/^### /m)[0].matchAll(/\]\((?:\.\.\/)*(?:[\w-]+\/)?k(\d+)_[^)\s]*\.md\)/g)].map(m => +m[1]))];
+  return { id: `k${d.kapitel}-${d.name.replace(/^k\d+_|\.md$/g, '')}`, kapitel: d.kapitel, kapitelLinks, titel, minuten, fragen };
 });
 
 // ---------- Trainer und Generalprobe aus <modul>/web/ (wenn es sie gibt) ----------
@@ -365,38 +394,53 @@ function klartext(s, gross) {
 
 const web = path.resolve(quelle, '..', '..', modulKuerzel, 'web');
 
-// Generalprobe: Aufgaben aus aufgaben.py als weiteres Quiz mit Punkten pro Aufgabe
+// Generalproben: Aufgaben aus aufgaben.py (eine pro Modul) oder aufgaben_<teil>.py (mehrere, zum Beispiel AN 1 bis 3 mit
+// aufgaben_an1.py) als weitere Quiz mit Punkten pro Aufgabe. Eine Generalprobe <teil> gehört zum Kapitel, dessen Datei
+// so heisst (k1_an1.md). Name wie in lernportal.json, wenn dort gleich viele Generalproben stehen.
 const gpOrdner = path.join(web, 'generalprobe');
-if (fs.existsSync(path.join(gpOrdner, 'aufgaben.py'))) {
-  const py = 'import json, sys\nsys.path.insert(0, sys.argv[1])\nimport aufgaben as a\n'
-    + 'print(json.dumps({"fragen": a.FRAGEN, "minuten": a.MINUTEN, "abschnitte": getattr(a, "ABSCHNITTE", {}),'
-    + ' "bloecke": getattr(a, "BLOECKE", [])}, ensure_ascii=False))';
-  const gp = JSON.parse(execFileSync('python3', ['-I', '-c', py, gpOrdner], { encoding: 'utf8' }));
+const gpDateien = fs.existsSync(gpOrdner) ? fs.readdirSync(gpOrdner).filter(f => /^aufgaben(?:_[a-z0-9]+)?\.py$/.test(f)).sort() : [];
+const gpKapitel = new Map();
+if (gpDateien.length) {
+  const py = 'import importlib, json, sys\nsys.path.insert(0, sys.argv[1])\naus = []\nfor n in sys.argv[2:]:\n'
+    + '    a = importlib.import_module(n)\n'
+    + '    aus.append({"fragen": a.FRAGEN, "minuten": a.MINUTEN, "abschnitte": getattr(a, "ABSCHNITTE", {}),'
+    + ' "bloecke": getattr(a, "BLOECKE", []), "titel": getattr(a, "TITEL", "")})\n'
+    + 'print(json.dumps(aus, ensure_ascii=False))';
+  const alleGp = JSON.parse(execFileSync('python3', ['-I', '-c', py, gpOrdner, ...gpDateien.map(f => f.slice(0, -3))], { encoding: 'utf8' }));
+  const imVerzeichnis = modulEintrag?.gp?.length === alleGp.length ? modulEintrag.gp : [];
   const L = 'ABCD';
   const tx = s => klartext(s, true);
-  // Ziel für «Nachlesen»: das Kapitel gleicher Nummer, sonst das einzige Kapitel der Notizen (msee)
-  const kapZiel = nr => kapitel.some(k => k.nr === nr) ? nr : kapitel.length === 1 ? kapitel[0].nr : null;
-  const fragen = gp.fragen.map((q, i) => {
-    const kprim = q.typ === 'kprim';
-    const ok = kprim ? q.aussagen?.length === 4 : q.optionen?.length === 4 && q.optionen.filter(o => o.ok).length === 1;
-    if (!ok) warn(`Generalprobe ${q.id}: Optionen oder Aussagen unvollständig`);
-    const liste = kprim ? q.aussagen : q.optionen;
-    return {
-      nr: i + 1, typ: kprim ? 'kprim' : 'einfach', teil: `${q.fs || `Kapitel ${q.kap}`}, ${q.thema}`, kap: q.kap, pkt: q.pkt, min: q.min, art: q.art,
-      stamm: [q.figtext, q.frage].filter(Boolean).map(s => `<p>${tx(s)}</p>`).join(''),
-      optionen: kprim ? [] : q.optionen.map((o, j) => [L[j], tx(o.text)]),
-      aussagen: kprim ? q.aussagen.map(a => tx(a.text)) : [],
-      loesung: kprim ? q.aussagen.map(a => (a.r ? 'R' : 'F')) : L[q.optionen.findIndex(o => o.ok)],
-      tipp: tx(q.hinweis),
-      erklaerung: `<ul class="warum">${liste.map((o, j) => `<li><b>${kprim ? `${j + 1}. ${o.r ? 'Richtig' : 'Falsch'}` : L[j]}</b> ${tx(o.warum)}</li>`).join('')}</ul>`
-        + `<p class="weg-titel">Rechenweg</p><ol class="weg">${q.rechenweg.map(r => `<li>${tx(r)}</li>`).join('')}</ol>`
-        + (gp.abschnitte[q.abschnitt] ? `<p class="nachlesen">Nachlesen: ${kapZiel(q.kap)
-          ? `<a href="#kapitel-${kapZiel(q.kap)}">${escH(gp.abschnitte[q.abschnitt])}</a>` : escH(gp.abschnitte[q.abschnitt])}</p>` : ''),
-      merke: kprim ? '' : tx(q.optionen.find(o => o.ok).warum),
-      kurz: tx(`${q.thema}: ${q.frage}`),
-    };
+  alleGp.forEach((gp, n) => {
+    const teil = (gpDateien[n].match(/^aufgaben_([a-z0-9]+)\.py$/) || [])[1] || '';
+    const id = teil ? `generalprobe-${teil}` : 'generalprobe';
+    const eigenesKapitel = teil ? (alle.find(x => x.art === 'kapitel' && x.name === `k${x.kapitel}_${teil}.md`) || {}).kapitel : undefined;
+    if (teil && !eigenesKapitel) warn(`Generalprobe ${gpDateien[n]}: kein Kapitel k<n>_${teil}.md, die Themen kommen aus den Blöcken`);
+    if (eigenesKapitel) gpKapitel.set(id, eigenesKapitel);
+    // Ziel für «Nachlesen»: das Kapitel der Generalprobe, sonst das Kapitel gleicher Nummer, sonst das einzige (msee)
+    const kapZiel = nr => eigenesKapitel || (kapitel.some(k => k.nr === nr) ? nr : kapitel.length === 1 ? kapitel[0].nr : null);
+    const fragen = gp.fragen.map((q, i) => {
+      const kprim = q.typ === 'kprim';
+      const ok = kprim ? q.aussagen?.length === 4 : q.optionen?.length === 4 && q.optionen.filter(o => o.ok).length === 1;
+      if (!ok) warn(`Generalprobe ${q.id}: Optionen oder Aussagen unvollständig`);
+      const liste = kprim ? q.aussagen : q.optionen;
+      return {
+        nr: i + 1, typ: kprim ? 'kprim' : 'einfach', teil: `${q.fs || `Kapitel ${q.kap}`}, ${q.thema}`, kap: q.kap, pkt: q.pkt, min: q.min, art: q.art,
+        stamm: [q.figtext, q.frage].filter(Boolean).map(s => `<p>${tx(s)}</p>`).join(''),
+        optionen: kprim ? [] : q.optionen.map((o, j) => [L[j], tx(o.text)]),
+        aussagen: kprim ? q.aussagen.map(a => tx(a.text)) : [],
+        loesung: kprim ? q.aussagen.map(a => (a.r ? 'R' : 'F')) : L[q.optionen.findIndex(o => o.ok)],
+        tipp: tx(q.hinweis),
+        erklaerung: `<ul class="warum">${liste.map((o, j) => `<li><b>${kprim ? `${j + 1}. ${o.r ? 'Richtig' : 'Falsch'}` : L[j]}</b> ${tx(o.warum)}</li>`).join('')}</ul>`
+          + `<p class="weg-titel">Rechenweg</p><ol class="weg">${q.rechenweg.map(r => `<li>${tx(r)}</li>`).join('')}</ol>`
+          + (gp.abschnitte[q.abschnitt] ? `<p class="nachlesen">Nachlesen: ${kapZiel(q.kap)
+            ? `<a href="#kapitel-${kapZiel(q.kap)}">${escH(gp.abschnitte[q.abschnitt])}</a>` : escH(gp.abschnitte[q.abschnitt])}</p>` : ''),
+        merke: kprim ? '' : tx(q.optionen.find(o => o.ok).warum),
+        kurz: tx(`${q.thema}: ${q.frage}`),
+      };
+    });
+    const titel = alleGp.length === 1 ? 'Generalprobe' : imVerzeichnis[n]?.name || gp.titel || `Generalprobe ${teil.toUpperCase()}`;
+    quiz.push({ id, gp: true, kapitel: 0, titel, minuten: gp.minuten, gewichtet: true, bloecke: gp.bloecke, fragen });
   });
-  quiz.push({ id: 'generalprobe', kapitel: 0, titel: 'Generalprobe', minuten: gp.minuten, gewichtet: true, bloecke: gp.bloecke, fragen });
 }
 
 // Trainer: Themen und Erklärkarten aus karten.js, die Aufgaben erzeugt gen.js erst im Browser
@@ -425,9 +469,11 @@ if (fs.existsSync(path.join(trOrdner, 'gen.js')) && fs.existsSync(path.join(trOr
 // ---------- Themen ----------
 // Ein Thema ist eine Nummer der obersten Ebene in den Abschnitten der Kapitel. Hat ein Kapitel Abschnitte mit mehreren
 // solchen Nummern (msee: FS 1 bis 9, ele: 1 bis 7), wird jede Nummer ein Thema, sonst ist das ganze Kapitel ein Thema
-// (rads: 1, 2, 3). Karten, Quizfragen und Trainer finden ihr Thema über die Nummern am Anfang ihrer Gruppe, ihres
-// Teils oder ihrer Quelle («FS 7 bis 9», «Kap. 2 und 3», «Skript 2.4.4, 2.5»), sonst über ihr Kapitel. In der App
-// wählt man damit aus, was man lernt: Karten, Trainer, eigene Prüfung und Wiederholen.
+// (rads: 1, 2, 3). Zählen zwei Kapitel ab 1 (aet: AET 1 und AET 2 je mit Kapiteln des Skripts), heissen die Themen des
+// späteren Kapitels «<Kapitel>-<Nummer>». Karten, Quizfragen und Trainer finden ihr Thema über die Nummern am Anfang
+// ihrer Gruppe, ihres Teils oder ihrer Quelle («FS 7 bis 9», «Kap. 2 und 3», «Skript 2.4.4, 2.5», «aet2 Kap. 3»),
+// zuerst im eigenen Kapitel, sonst über ihr Kapitel (ein Quiz zum ganzen Modul über die Kapitel, die es verlinkt).
+// In der App wählt man damit aus, was man lernt: Karten, Trainer, eigene Prüfung und Wiederholen.
 
 const VOR_NR = '(?:FS|Skript|Kap\\.|Kapitel)\\s*';
 const NR = '\\d+(?:\\.\\d+)*';
@@ -456,36 +502,57 @@ for (const k of kapitel) {
   const neu = oben.length >= 2
     ? oben.map(t => {
       const a = mitNr.find(x => x.n.length === 1 && x.n[0] === t) || mitNr.find(x => x.n.includes(t));
-      return { id: String(t), kurz: /^FS\b/.test(a.titel) ? `FS ${t}` : String(t), name: ohneNummer(a.titel), kapitel: k.nr };
+      return { id: String(t), nr: t, kurz: /^FS\b/.test(a.titel) ? `FS ${t}` : String(t), name: ohneNummer(a.titel), kapitel: k.nr };
     })
-    : [{ id: String(oben[0] ?? k.nr), kurz: String(oben[0] ?? k.nr), name: k.titel, kapitel: k.nr }];
+    : [{ id: String(oben[0] ?? k.nr), nr: oben[0] ?? k.nr, kurz: String(oben[0] ?? k.nr), name: k.titel, kapitel: k.nr }];
   for (const t of neu) {
-    if (themen.some(x => x.id === t.id)) warn(`Thema ${t.id} gibt es in Kapitel ${t.kapitel} ein zweites Mal`);
-    else themen.push(t);
+    if (themen.some(x => x.id === t.id)) t.id = `${t.kapitel}-${t.id}`;
+    themen.push(t);
   }
 }
-const themenIds = new Set(themen.map(t => t.id));
-// Erste Liste von Nummern, die Themen trifft, sonst die Themen des Kapitels, sonst alle (mit Warnung)
-function themaVon(wo, listen, kap) {
+// Themen zu Nummern: zuerst im Kapitel kap, sonst in irgendeinem
+const themenZu = (liste, kap) => [...new Set(liste
+  .map(n => (themen.find(t => t.nr === n && t.kapitel === kap) || themen.find(t => t.nr === n))?.id).filter(Boolean))];
+// Erste Liste von Nummern, die Themen trifft, sonst die Themen der Kapitel, sonst alle (dann mit alle: true)
+function themaVon(listen, kap, kaps = [kap]) {
   for (const n of listen) {
-    const a = n.map(String).filter(i => themenIds.has(i));
-    if (a.length) return a;
+    const th = themenZu(n, kap);
+    if (th.length) return { th };
   }
-  const vomKapitel = themen.filter(t => t.kapitel === kap).map(t => t.id);
-  if (vomKapitel.length) return vomKapitel;
-  warn(`${wo}: kein Thema gefunden (keine passende Nummer am Anfang, kein Kapitel ${kap})`);
-  return [...themenIds];
+  const vomKapitel = themen.filter(t => kaps.includes(t.kapitel)).map(t => t.id);
+  return vomKapitel.length ? { th: vomKapitel } : { th: themen.map(t => t.id), alle: true };
 }
+const ohneThema = (wo, kap) => warn(`${wo}: kein Thema gefunden (keine passende Nummer am Anfang, kein Kapitel ${kap})`);
 const inKlammern = s => (String(s).match(/\(([^()]*)\)\s*$/) || [])[1] || '';
-for (const k of karten) k.th = themaVon(`Karte «${k.gruppe}»`, [nummern(k.gruppe)], k.kapitel);
+// Vor der Nummer ein Wort mit Teil («aet2 Kap. 3», «AN 1, Woche 4»): zweiter Versuch ohne dieses Wort
+const ohneVorsatz = s => String(s ?? '').replace(/^\p{L}+\s?\d*,?\s+/u, '');
+for (const k of karten) {
+  const r = themaVon([nummern(k.gruppe)], k.kapitel);
+  k.th = r.th;
+  if (r.alle) ohneThema(`Karte «${k.gruppe}»`, k.kapitel);
+}
 for (const q of quiz) {
+  const ohne = [];
+  const eigenes = gpKapitel.get(q.id);
+  // Quiz zum ganzen Modul (Kapitel 0): Kapitel aus den Links im Kopf, ohne Links zählt es still zu allen Themen
+  const kaps = q.kapitel ? [q.kapitel] : q.kapitelLinks?.length ? q.kapitelLinks : null;
   for (const f of q.fragen) {
-    f.th = q.id === 'generalprobe'
-      ? themaVon(`Generalprobe F${f.nr}`, [nummern(f.teil), nummern((q.bloecke || [])[f.kap - 1])], f.kap)
-      : themaVon(`Quiz ${q.id} F${f.nr}`, [nummern(inKlammern(f.teil))], q.kapitel);
+    const r = q.gp
+      ? themaVon([nummern(f.teil), nummern((q.bloecke || [])[f.kap - 1])], eigenes ?? f.kap)
+      : themaVon([nummern(inKlammern(f.teil))], q.kapitel, kaps || []);
+    f.th = r.th;
+    if (r.alle && (q.gp || kaps)) ohne.push(`F${f.nr}`);
+  }
+  if (ohne.length) warn(`${q.titel}: ${ohne.length === 1 ? 'Frage' : 'Fragen'} ${ohne.join(', ')} ohne Thema, ${ohne.length === 1 ? 'sie zählt' : 'sie zählen'} zu allen Themen`);
+  delete q.kapitelLinks;
+}
+if (trainer) {
+  for (const t of trainer.themen) {
+    const r = themaVon([nummern(t.skript), nummern(ohneVorsatz(t.skript))], t.kap);
+    t.th = r.th;
+    if (r.alle) ohneThema(`Trainer ${t.id}`, t.kap);
   }
 }
-if (trainer) for (const t of trainer.themen) t.th = themaVon(`Trainer ${t.id}`, [nummern(t.skript)], t.kap);
 
 // ---------- Eigene Fallen ----------
 
@@ -548,10 +615,11 @@ if (trainer) {
   namenPruefen(gen, 'trainer/gen.js');
   fs.writeFileSync(path.join(ziel, 'trainer', 'gen.js'), gen);
 }
-const name = (katalog().module.find(m => m.kuerzel === modulKuerzel) || {}).name || '';
-if (!name) warn(`Modul ${modulKuerzel} fehlt im Modulkatalog (module.json)`);
+const name = modulEintrag?.name || '';
+if (!name) warn(`Modul ${modulKuerzel} fehlt in lernportal.json und in module.json`);
+const marke = markeVon(modulEintrag || { kuerzel: modulKuerzel });
 const ersatz = {
-  TITEL: `${modulKuerzel.toUpperCase()} lernen`, MARKE: modulKuerzel.toUpperCase(), BASIS: geteilt ? '../' : '',
+  TITEL: `${marke} lernen`, MARKE: marke, BASIS: geteilt ? '../' : '',
   BESCHREIBUNG: `Lernseite zum Modul ${name || modulKuerzel}: Karten zum Abrufen im Kartenstapel, ein Quiz im Prüfungsstil mit Einfachauswahl und Kprim, `
     + (trainer ? 'ein Trainer mit Aufgaben in drei Stufen und immer neuen Zahlen, eine Generalprobe unter Zeit, ' : '')
     + 'Fallen, Schnelltests und Kapitel zum Nachlesen. Türkisblaues Band oben, Formeln wie in LaTeX gesetzt. Ähnlich einer Lernkarten-App mit Prüfungsmodus.',
@@ -568,7 +636,7 @@ fs.writeFileSync(path.join(ziel, 'index.html'), fs.readFileSync(path.join(hier, 
 
 const daten = {
   stand: alle.map(d => d.daten.stand || '').sort().at(-1),
-  modul: { kuerzel: modulKuerzel, name },
+  modul: { kuerzel: modulKuerzel, name, marke },
   pruefung: {
     titel: startTitel.replace(new RegExp(`^${modulKuerzel}\\s+`, 'i'), ''), datum,
     zeilen: pruefZeilen.filter(r => r[0] !== 'Wann').map(r => [r[0], r[1]]), wann,

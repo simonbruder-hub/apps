@@ -351,7 +351,9 @@ function start() {
   const k = kartenStand(kl);
   const tr = D.trainer;
   const tth = tr ? tr.themen.filter(imThema) : [];
-  const gp = quizVon('generalprobe');
+  // Generalproben (gp aus dem Bau): meist eine, bei Modulen aus mehreren Teilen eine pro Teil (AN 1 bis 3)
+  const gps = D.quiz.filter(x => x.gp);
+  const gp = gps[0];
   const q = gp || D.quiz[0];
   const volle = q ? volleLaeufe(q) : [];
   const best = volle.length ? Math.max(...volle.map(r => r.p)) : null;
@@ -393,14 +395,14 @@ function start() {
   // Erster Knopf: was heute fällig ist, sonst Trainer oder Karten. Zweiter: Generalprobe vor der Prüfung, sonst eigene Prüfung.
   const erster = h.n ? `<button class="knopf" data-heute="">${ic('rotate-ccw')} Heute wiederholen <span class="anzahl">${h.n}<span class="sr-only"> fällig</span></span></button>`
     : tth.length ? `<a class="knopf" href="#trainer">${ic('dumbbell')} Trainer</a>` : n ? `<a class="knopf" href="#karten">${ic('layers')} Karten lernen</a>` : '';
-  const zweiter = aktiv && gp ? `<a class="knopf zweit" href="#quiz" data-qwahl="generalprobe">${ic('timer')} Generalprobe</a>`
+  const zweiter = aktiv && gp ? `<a class="knopf zweit" href="#quiz" data-qwahl="${esc(gp.id)}">${ic('timer')} ${gps.length > 1 ? esc(gp.titel) : 'Generalprobe'}</a>`
     : nFragen ? `<a class="knopf zweit" href="#quiz" data-qwahl="eigen">${ic('timer')} Eigene Prüfung</a>` : '';
-  const kuerzel = esc(D.modul.kuerzel.toUpperCase());
+  const kuerzel = esc(D.modul.marke || D.modul.kuerzel.toUpperCase());
   haupt.innerHTML = `
 <section class="held"><div class="wrap">
   <div>
     <p class="modul">${aktiv && D.modul.name ? `${kuerzel} · ${esc(D.modul.name)}` : kuerzel}</p>
-    <h1>${esc((aktiv && p.titel) || D.modul.name || D.modul.kuerzel.toUpperCase())}</h1>
+    <h1>${esc((aktiv && p.titel) || D.modul.name || D.modul.marke || D.modul.kuerzel.toUpperCase())}</h1>
     <p class="info"><span>${fakten.map(f => `<span class="fakt">${esc(f)}</span>`).join(' · ')}</span></p>
     <div class="knopfreihe">${erster}${zweiter}</div>
   </div>
@@ -965,7 +967,7 @@ function trainerStart() {
   const kaps = [...new Set(sicht.map(t => t.kap))];
   const nf = trainerFehler(trainerOffen).length;
   const geplant = trainerFehler(e => !trainerOffen(e)).length;
-  const gp = quizVon('generalprobe');
+  const gps = D.quiz.filter(x => x.gp);
   const w = tp.wahl.filter(id => sicht.some(t => t.id === id)).length;
   const heuteN = tz.heute.sauber + tz.heute.tipp + tz.heute.falsch;
   haupt.innerHTML = `<div class="wrap"><div class="trainer t-start">
@@ -980,8 +982,9 @@ ${kaps.map(k => `<h3 class="kap-titel">${esc(kapName(k))}</h3><div class="themen
 <p class="leise t-legende">Die Punkte zeigen, wie oft du ein Thema in dieser Stufe zuletzt ohne Hilfe gelöst hast. Drei in Folge: sitzt.${heuteN ? ` ${heuteText()}` : ''}</p>
 <div class="knopfreihe"><button class="knopf zweit" data-tkarten>${ic('book-open')} Erklärkarten lesen</button></div>
 <div class="q-unten rechts"><button class="knopf akzent" data-tlos${w ? '' : ' disabled'}>${w ? `Los mit ${w} ${w === 1 ? 'Thema' : 'Themen'}` : 'Zuerst Themen wählen'} ${ic('arrow-right')}</button></div>
-${gp ? `<section class="t-probe"><h2 class="klein">Probe</h2><p>Wenn die Themen in Stufe 2 und 3 sitzen: Generalprobe mit ${gp.fragen.length} Aufgaben in ${gp.minuten} Minuten.</p>
-<div class="knopfreihe"><a class="knopf zweit" href="#quiz" data-qwahl="generalprobe">${ic('timer')} Zur Generalprobe</a></div></section>` : ''}
+${gps.length ? `<section class="t-probe"><h2 class="klein">Probe</h2><p>Wenn die Themen in Stufe 2 und 3 sitzen: ${gps.length === 1
+    ? `Generalprobe mit ${gps[0].fragen.length} Aufgaben in ${gps[0].minuten} Minuten.` : `eine Generalprobe pro Teil, unter Zeit wie an der Prüfung.`}</p>
+<div class="knopfreihe">${gps.map(g => `<a class="knopf zweit" href="#quiz" data-qwahl="${esc(g.id)}">${ic('timer')} ${gps.length === 1 ? 'Zur Generalprobe' : esc(g.titel)}</a>`).join('')}</div></section>` : ''}
 <p class="abbruch"><button class="textknopf" data-treset>${tz.loeschen ? 'Wirklich den ganzen Fortschritt im Trainer löschen?' : 'Fortschritt im Trainer löschen'}</button></p>
 </div></div>`;
 }
