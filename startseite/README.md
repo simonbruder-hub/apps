@@ -24,7 +24,7 @@ python3 -m http.server 4180 --directory dist             # ansehen unter http://
 | `farben.py` | liest die Farben aus `../gemeinsam/tokens.css` und rechnet die Kontraste nach WCAG |
 | `startseite.css`, `startseite.js` | Aussehen und Verhalten der Startseite (Suche, Filter, Stapel, Bildwechsel) |
 | `stil.css`, `stil.js` | Aussehen der Stilseite; das Farbschema schaltet `../gemeinsam/thema.js` für alle Seiten |
-| `bilder/` | Bildschirmfotos der Apps, hell und dunkel, nur mit Beispieldaten oder öffentlichen Inhalten. Handy 600 × 1298 px: Kopf mit ET-App (Trainer RADS) und Spanisch-Trainer (aufgenommen mit 360 × 779 Pixeln), im Abschnitt mit stehendem Bild Taktwerk und Lohnrechner (300 × 649); Lernlabor 1280 × 800 |
+| `bilder/` | Bildschirmfotos der Apps, hell und dunkel, nur mit Beispieldaten oder öffentlichen Inhalten. Handy 600 × 1298 px: Kopf mit Lernportal (Trainer RADS) und Spanisch-Trainer (aufgenommen mit 360 × 779 Pixeln), im Abschnitt mit stehendem Bild Taktwerk und Lohnrechner (300 × 649); Lernlabor 1280 × 800 |
 | `test_bau.py`, `tests/e2e/` | Tests ohne und mit Browser |
 
 Gemeinsam mit allen Apps (Ordner `../gemeinsam/`): `tokens.css` (Farben, Abstände, Schrift, Bewegung),

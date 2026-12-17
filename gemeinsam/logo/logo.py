@@ -7,6 +7,8 @@ und FARBEN von hier; die gleichen Farben stehen in gemeinsam/tokens.css (ein Tes
 
 Hauptlogo C (offenes Buch) in Waldgrün (Wahl von Simon), Reserve A (Ranke), dazu ein Zeichen pro App.
 Seit Schritt 3 hat der Haushalt Beere und der Study Hub Türkisblau, damit keine App dem Waldgrün gleicht.
+Seit 16.12.2026 trägt das Lernportal (früher ET-App) den Doktorhut des Study Hub in Türkisblau: Formelbuch und
+Ablage des Study Hub ziehen ins Lernportal, der Blitz passte nicht zu Mathematik und Sprachen.
 Ausnahme seit 16.12.2026: der Semesterplaner trägt das Waldgrün (Wahl von Simon, wie sein Design «Wald»).
 Regel der Familie: offenes Sechseck in der dunklen Farbe, Symbol in zwei Tönen (mittel und dunkel),
 darüber die Spirale im hellen Ton (Weg und Zeit). Jede App behält ihre Farbe.
@@ -109,7 +111,7 @@ def kolben(c):  # Lernlabor
     return rahmen(c) + luecke(glas + fluessig) + oben(c)
 
 
-def hut(c):  # Study Hub
+def hut(c):  # Lernportal (früher Study Hub)
     basis = f'<path d="M40,72 L80,72 L80,86 Q60,95 40,86 Z" fill="{c["d"]}"/>'
     dach = poly([(60, 50), (94, 63), (60, 76), (26, 63)], c['m'])
     quaste = (f'<polyline points="60,63 86,66 86,80" fill="none" stroke="{c["l"]}" stroke-width="3" '
@@ -143,12 +145,6 @@ def flieger(c):  # Bewerben: Papierflieger
     return rahmen(c) + luecke(k) + oben(c)
 
 
-def blitz(c):  # ET-App: Blitz, oberer Arm im mittleren, unterer im dunklen Ton
-    arm_oben = poly([(60, 48), (78, 48), (68, 66), (58, 78), (38, 78)], c['m'])
-    arm_unten = poly([(68, 66), (84, 66), (54, 98), (58, 78)], c['d'])
-    return rahmen(c) + luecke(arm_oben + arm_unten) + oben(c)
-
-
 def kalender(c):  # Semesterplaner: Kalenderblatt, ein Feld im hellen Ton ist ein Modul im Plan
     kopf = f'<path d="M36,61 V58 Q36,53 41,53 H79 Q84,53 84,58 V61 Z" fill="{c["d"]}"/>'
     blatt = f'<path d="M36,64 H84 V87 Q84,92 79,92 H41 Q36,92 36,87 Z" fill="{c["m"]}"/>'
@@ -180,12 +176,11 @@ def blasen(c):  # Sprachen: zwei Sprechblasen, ein Gespräch
 HAUPT = [('waldgruen', 'Waldgrün', dict(d='#173F2C', m='#2E7550', l='#7CC795'))]
 APPS = [('taktwerk', 'Taktwerk', 'Metronom', metronom, dict(d='#7A1E14', m='#C63A29', l='#F08A78')),
         ('lernlabor', 'Lernlabor', 'Kolben', kolben, dict(d='#13306F', m='#2456C9', l='#7FA6F2')),
-        ('studyhub', 'Study Hub', 'Doktorhut', hut, dict(d='#0A3A4C', m='#0E6F8A', l='#68C6E0')),
         ('kochbuch', 'Kochbuch', 'Topf mit Dampf', topf, dict(d='#6E3410', m='#B9581B', l='#F0A060')),
         ('haushalt', 'Haushalt', 'Haus', haus, dict(d='#5C1838', m='#A33266', l='#F28CBA')),
         ('lohnrechner', 'Lohnrechner', 'Banknoten', noten, dict(d='#3A2378', m='#6A46C9', l='#B39CF2')),
         ('bewerben', 'Bewerben', 'Papierflieger', flieger, dict(d='#5C4510', m='#A57A12', l='#E9C35B')),
-        ('et', 'ET-App', 'Blitz', blitz, dict(d='#0A3A4C', m='#0E6F8A', l='#68C6E0')),
+        ('lernen', 'Lernportal', 'Doktorhut', hut, dict(d='#0A3A4C', m='#0E6F8A', l='#68C6E0')),
         ('sprachen', 'Sprachen', 'Sprechblasen', blasen, dict(d='#4D3A00', m='#9A7200', l='#FFCD2E')),
         ('planer', 'Semesterplaner', 'Kalender', kalender, dict(d='#173F2C', m='#2E7550', l='#7CC795'))]
 

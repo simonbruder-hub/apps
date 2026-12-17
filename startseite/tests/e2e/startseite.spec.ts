@@ -65,7 +65,7 @@ test.describe('Startbildschirm am Handy', () => {
     await page.goto('./');
     const suche = page.getByRole('searchbox', { name: 'Apps durchsuchen' });
     const namen = page.locator('#raster li:visible b');
-    await expect(namen).toHaveCount(10);
+    await expect(namen).toHaveCount(9);
     await suche.fill('lohn');
     await expect(namen).toHaveText(['Lohnrechner']);
     await expect(page.locator('#anzahl')).toHaveText('1 App');
@@ -75,7 +75,7 @@ test.describe('Startbildschirm am Handy', () => {
     await suche.fill('spanisch');
     await expect(namen).toHaveText(['Sprachen']);
     await suche.fill('rads');
-    await expect(namen).toHaveText(['ET-App']);
+    await expect(namen).toHaveText(['Lernportal']);
     await suche.fill('stundenplan');
     await expect(namen).toHaveText(['Semesterplaner']);
   });
@@ -101,7 +101,7 @@ test.describe('Startbildschirm am Handy', () => {
     await expect(page.getByText('Nichts gefunden')).toBeHidden();
     await expect(suche).toHaveValue('');
     await expect(suche).toBeFocused();
-    await expect(page.locator('#raster li:visible')).toHaveCount(10);
+    await expect(page.locator('#raster li:visible')).toHaveCount(9);
     await expect(page.getByRole('button', { name: 'Alle', exact: true })).toHaveAttribute('aria-pressed', 'true');
   });
 

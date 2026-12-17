@@ -13,7 +13,7 @@ HELD = ('Werkzeuge für Studium, Arbeit und Alltag.',
         'Kleine Apps, die ich für mich gebaut habe und gerne teile. Kostenlos und ohne Werbung, '
         'die meisten laufen auch offline.')
 # Bilder im Kopf: Lernen kommt zuerst, wie bei den Bereichen
-HELD_BILDER = ('ET-App auf dem Handy: Trainer für RADS mit kurzer Erklärung und Rezept zu den Nullstellen',
+HELD_BILDER = ('Lernportal auf dem Handy: Trainer für RADS mit kurzer Erklärung und Rezept zu den Nullstellen',
                'Spanisch-Trainer auf dem Handy: Plan für heute mit der ersten Leseaufgabe')
 QUELLE = 'https://github.com/simonbruder-hub/apps'
 
@@ -53,16 +53,16 @@ def marke(href='#start'):
 
 
 def held(d):
-    et = d['alle']['et']
+    lernen = d['alle']['lernen']
     return f'''<section class="held nur-gross" aria-labelledby="h-held">
 <div class="wrap held-raster">
 <div>
 <h1 id="h-held">{HELD[0]}</h1>
 <p class="lead">{HELD[1]}</p>
-<div class="aktionen"><a class="knopf" href="#bereiche">Apps ansehen</a><a class="knopf zweit" href="{et["ordner"]}/app/">ET-App öffnen</a></div>
+<div class="aktionen"><a class="knopf" href="#bereiche">Apps ansehen</a><a class="knopf zweit" href="{lernen["ordner"]}/app/">Lernportal öffnen</a></div>
 </div>
 <div class="bilder">
-<div class="telefon t1">{bild('et', 'telefon', HELD_BILDER[0], faul=False)}</div>
+<div class="telefon t1">{bild('lernen', 'telefon', HELD_BILDER[0], faul=False)}</div>
 <div class="telefon t2">{bild('sprachen', 'telefon', HELD_BILDER[1], faul=False)}</div>
 </div>
 </div>
@@ -160,7 +160,7 @@ def schluss(d):
     return f'''<section class="schluss" aria-labelledby="h-neu">
 <div class="wrap schluss-raster">
 <h2 id="h-neu">Neue Apps kommen dazu.</h2>
-<p>Als Nächstes mehr Module in der ET-App und Spanisch ab A2, danach eine App für Lebenslauf und Bewerbung. Alles bleibt kostenlos und ohne Werbung.</p>
+<p>Als Nächstes mehr Module und Spanisch ab A2 im Lernportal, danach eine App für Lebenslauf und Bewerbung. Alles bleibt kostenlos und ohne Werbung.</p>
 </div>
 <footer class="wrap fuss"><nav aria-label="Weitere Links">{links}</nav><p>Gebaut von Simon, 2026</p></footer>
 <div class="riesig" aria-hidden="true">ViaTempo</div>

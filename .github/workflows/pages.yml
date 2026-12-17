@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # Jede Nacht neu: neue Notizen im Vault (ET-App), Änderungen am Spanisch-Trainer und neue Stundenpläne
+  # Jede Nacht neu: neue Notizen im Vault (Lernportal), Änderungen am Spanisch-Trainer und neue Stundenpläne
   # (Semesterplaner) erscheinen ohne Commit hier
   schedule:
     - cron: '17 2 * * *'
@@ -40,7 +40,7 @@ jobs:
       - name: App-Liste prüfen (apps.json)
         run: node scripts/apps.mjs pruefen
       # Lerninhalte aus anderen Repos, nur zum Lesen. LERNEN_TOKEN ist ein Fine-grained Token von Simon (Contents: Read
-      # für fhnw-formelsammlungen_overleaf und study-hub). Ohne Token zeigt die ET-App nur die Modulwahl; der Study Hub
+      # für fhnw-formelsammlungen_overleaf und study-hub). Ohne Token zeigt das Lernportal nur die Modulwahl; der Study Hub
       # kommt ohne Token, solange er öffentlich ist. Scheitert ein Holen, erscheint die Website trotzdem.
       - name: Zugang zu den Lerninhalten
         id: lernen
@@ -48,7 +48,7 @@ jobs:
           LERNEN_TOKEN: ${{ secrets.LERNEN_TOKEN }}
         run: |
           if [ -n "$LERNEN_TOKEN" ]; then echo "token=ja" >> "$GITHUB_OUTPUT"
-          else echo "token=nein" >> "$GITHUB_OUTPUT"; echo "::notice::Ohne LERNEN_TOKEN: die ET-App zeigt nur die Modulwahl"; fi
+          else echo "token=nein" >> "$GITHUB_OUTPUT"; echo "::notice::Ohne LERNEN_TOKEN: das Lernportal zeigt nur die Modulwahl"; fi
       - name: Notizen holen (Vault fhnw-formelsammlungen_overleaf)
         id: vault
         if: steps.lernen.outputs.token == 'ja'
@@ -69,9 +69,9 @@ jobs:
           path: _inhalte/studyhub
           sparse-checkout: faecher/spanisch
           persist-credentials: false
-      - name: Chromium für die Diagramme der ET-App
+      - name: Chromium für die Diagramme des Lernportals
         if: steps.vault.outcome == 'success'
-        working-directory: et
+        working-directory: lernen
         run: npm ci && npx playwright install --with-deps chromium
       # Die Modulplaner-API erlaubt keine Abrufe von fremden Seiten, darum liegen die Stundenpläne als Dateien neben
       # dem Semesterplaner. Unveränderte Versionen kommen von der laufenden Seite; fällt die API aus, bleiben deren Daten.

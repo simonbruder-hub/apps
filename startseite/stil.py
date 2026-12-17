@@ -106,8 +106,9 @@ def bewegungteil(w):
 
 def bausteinteil(d):
     lernlabor = next(z for b in d['bereiche'] for z in b['zeilen'] if z['app'] == 'lernlabor')
-    studyhub = next(z for b in d['bereiche'] for z in b['zeilen'] if z['app'] == 'studyhub')
-    beispiel = [dict(lernlabor, link='#bausteine', neben=[('Nebenlink', '#bausteine')]), dict(studyhub)]
+    # Zweites Beispiel: eine angekündigte App (status bald oder geplant)
+    angekuendigt = next(z for b in d['bereiche'] for z in b['zeilen'] if z['status'])
+    beispiel = [dict(lernlabor, link='#bausteine', neben=[('Nebenlink', '#bausteine')]), dict(angekuendigt)]
     filter_ = ''.join(f'<button type="button" aria-pressed="{str(i == 0).lower()}">{n}</button>'
                       for i, n in enumerate(('Alle', 'Lernen', 'Arbeiten')))
     return f'''<section id="bausteine" class="teil" aria-labelledby="h-bausteine">

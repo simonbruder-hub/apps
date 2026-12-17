@@ -7,10 +7,9 @@
       "icon": "book-open",
       "titel": "Module üben, das Semester planen, Spanisch trainieren und Schaltungen ausprobieren.",
       "zeilen": [
-        { "app": "et", "text": "Elektrotechnik an der FHNW: Trainer, Karten, Quiz und Generalprobe pro Modul." },
+        { "app": "lernen", "text": "Module nach Fächern: Trainer, Karten, Quiz und Generalprobe. Später Formelbuch und Ablage." },
         { "app": "sprachen", "text": "Spanisch mit Tagesplan, Drill ohne Ende und Probeprüfung." },
         { "app": "planer", "text": "Module suchen, den Stundenplan fürs Semester zusammenstellen und Konflikte sehen." },
-        { "app": "studyhub", "text": "Formelbuch zum Nachschlagen, später eine Ablage für alte Prüfungen." },
         { "app": "taktwerk", "text": "Pomodoro mit Projekten pro Fach und einer Auswertung deiner Lernzeit." },
         {
           "app": "lernlabor",
@@ -75,12 +74,12 @@
       "schnellstart": { "text": "Fokus starten", "link": "taktwerk/app/#fokus" }
     },
     {
-      "id": "et",
-      "name": "ET-App",
-      "ordner": "et",
+      "id": "lernen",
+      "name": "Lernportal",
+      "ordner": "lernen",
       "website": true,
-      "suchwoerter": "elektrotechnik fhnw modul lernen karten quiz trainer generalprobe prüfung regelung speicher energie rads msee mev ele",
-      "schnellstart": { "text": "Modul wählen", "link": "et/app/" }
+      "suchwoerter": "lernportal lernen studium fhnw modul fach studiengang karten quiz trainer generalprobe prüfung elektrotechnik regelung speicher energie rads msee mev ele formelbuch ablage",
+      "schnellstart": { "text": "Modul wählen", "link": "lernen/app/" }
     },
     {
       "id": "sprachen",
@@ -97,13 +96,6 @@
       "website": true,
       "suchwoerter": "semester stundenplan module planer fhnw technik konflikte ects kalender export",
       "schnellstart": { "text": "Plan öffnen", "link": "planer/app/" }
-    },
-    {
-      "id": "studyhub",
-      "name": "Study Hub",
-      "repo": "simonbruder-hub/study-hub",
-      "status": "bald",
-      "suchwoerter": "formel formelbuch formelsammlung ablage alte prüfungen"
     },
     {
       "id": "lernlabor",

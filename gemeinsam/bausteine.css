@@ -117,14 +117,13 @@ a:active .pfeil, .zeile.offen:active .pfeil { transform: scale(.94); }
 .i-via { --app-d: var(--app-via-d); --app-m: var(--app-via-m); --app-l: var(--app-via-l); }
 .i-taktwerk { --app-d: var(--app-taktwerk-d); --app-m: var(--app-taktwerk-m); --app-l: var(--app-taktwerk-l); }
 .i-lernlabor { --app-d: var(--app-lernlabor-d); --app-m: var(--app-lernlabor-m); --app-l: var(--app-lernlabor-l); }
-.i-studyhub { --app-d: var(--app-studyhub-d); --app-m: var(--app-studyhub-m); --app-l: var(--app-studyhub-l); }
 .i-kochbuch { --app-d: var(--app-kochbuch-d); --app-m: var(--app-kochbuch-m); --app-l: var(--app-kochbuch-l); }
 .i-haushalt { --app-d: var(--app-haushalt-d); --app-m: var(--app-haushalt-m); --app-l: var(--app-haushalt-l); }
 .i-lohnrechner { --app-d: var(--app-lohnrechner-d); --app-m: var(--app-lohnrechner-m); --app-l: var(--app-lohnrechner-l); }
 .i-bewerben { --app-d: var(--app-bewerben-d); --app-m: var(--app-bewerben-m); --app-l: var(--app-bewerben-l); }
-.i-et { --app-d: var(--app-et-d); --app-m: var(--app-et-m); --app-l: var(--app-et-l); }
+.i-lernen { --app-d: var(--app-lernen-d); --app-m: var(--app-lernen-m); --app-l: var(--app-lernen-l); }
 .i-sprachen { --app-d: var(--app-sprachen-d); --app-m: var(--app-sprachen-m); --app-l: var(--app-sprachen-l); }
-.i-via, .i-taktwerk, .i-lernlabor, .i-studyhub, .i-kochbuch, .i-haushalt, .i-lohnrechner, .i-bewerben, .i-et, .i-sprachen {
+.i-via, .i-taktwerk, .i-lernlabor, .i-kochbuch, .i-haushalt, .i-lohnrechner, .i-bewerben, .i-lernen, .i-sprachen {
   --d: light-dark(var(--app-d), var(--app-l));
   --m: var(--app-m);
   --l: light-dark(var(--app-l), color-mix(in srgb, var(--app-l), #FFFFFF 50%));
