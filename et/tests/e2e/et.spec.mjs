@@ -32,6 +32,8 @@ for (const schema of ['light', 'dark']) {
   test(`Modulwahl ${wie}: axe, Gruppen und nächste Prüfung`, async ({ page }) => {
     const fehler = fehlerSammeln(page);
     await page.emulateMedia({ colorScheme: schema });
+    // Eingetragene Prüfung: Band mit der nächsten Prüfung, Tage in der Zeile des Moduls
+    await page.addInitScript(() => localStorage.setItem('lernen-demo-pruefung', JSON.stringify({ datum: '2100-01-01' })));
     await page.goto('./');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Modul wählen');
     await expect(page.getByRole('heading', { name: 'Elektrotechnik und Elektronik' })).toBeVisible();
@@ -87,7 +89,7 @@ test('Hell oder dunkel: Schalter im Kopf, die Wahl gilt auch in der Modulwahl', 
   await expect(html).not.toHaveAttribute('data-theme');
 });
 
-test('Eigenes Prüfungsdatum: ändern, keine Prüfung, zurück zu den Notizen', async ({ page }) => {
+test('Prüfung eintragen: ohne lernen, Vorschlag aus den Notizen, eigenes Datum, Labor, austragen', async ({ page }) => {
   const fehler = fehlerSammeln(page);
   // in 10 Tagen, als JJJJ-MM-TT in der Zeitzone des Browsers
   const iso = await page.evaluate(() => {
@@ -96,44 +98,66 @@ test('Eigenes Prüfungsdatum: ändern, keine Prüfung, zurück zu den Notizen', 
   });
   await page.goto('demo/');
   const pille = page.locator('#countdown');
-  await expect(pille).toHaveText(/Prüfung in \d+ Tagen/);
-  await page.getByRole('button', { name: 'Prüfungsdatum ändern' }).click();
+  const imKopf = page.locator('.held').getByRole('button', { name: 'Prüfung eintragen' });
+  const gruppe = page.getByRole('group', { name: 'Meine Themen' });
+
+  // Ohne Eintrag: das Modul im Kopf, kein Countdown, eigene Prüfung statt Generalprobe
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Gleichstrom (erfunden)');
+  await expect(page.locator('.held .info')).toHaveText('2 Themen · 5 Karten · 6 Quizfragen');
+  await expect(page.locator('.held [data-qwahl="eigen"]')).toHaveText(/Eigene Prüfung/);
+  await expect(pille).toBeHidden();
+  await expect(page.locator('.termin')).toContainText('Freitag, 01.01.2100, nicht eingetragen');
+  await expect(gruppe.getByRole('button')).toHaveText(['Alle', '1 Ohmsches Gesetz', '2 Reihenschaltung Labor']);
+
+  // Im Kopf öffnen: das Datum aus den Notizen als Vorschlag; Abbrechen führt in den Kopf zurück
+  await imKopf.click();
   const feld = page.getByLabel('Wann');
   await expect(feld).toBeFocused();
   await expect(feld).toHaveValue('2100-01-01');
   await expect(page.getByText('In den Notizen steht Freitag, 01.01.2100.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Prüfung austragen' })).toHaveCount(0);
   await pruefen(page, fehler);
-  await feld.fill(iso);
+  await page.getByRole('button', { name: 'Abbrechen' }).click();
+  await expect(imKopf).toBeFocused();
+
+  // Mit dem Vorschlag eintragen: die Prüfung im Kopf, Countdown, Generalprobe, Labor-Thema abgewählt
+  await imKopf.click();
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Test 1: Gleichstrom');
+  await expect(pille).toHaveText(/Prüfung in \d+ Tagen/);
+  await expect(page.locator('.held [data-qwahl="generalprobe"]')).toBeVisible();
+  await expect(imKopf).toHaveCount(0);
+  await expect(page.locator('.termin')).toHaveText(/Freitag, 01\.01\.2100\s*Ändern/);
+  await expect(page.getByRole('button', { name: 'Prüfung ändern' })).toBeFocused();
+  await expect(gruppe.getByRole('button', { name: '1 Ohmsches Gesetz' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(gruppe.getByRole('button', { name: '2 Reihenschaltung' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.themen-legende')).toContainText('«Labor» zählt nur fürs Labor');
+  await pruefen(page, fehler);
+
+  // Eigenes Datum
+  await page.getByRole('button', { name: 'Prüfung ändern' }).click();
+  await page.getByLabel('Wann').fill(iso);
   await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(pille).toHaveText('Prüfung in 10 Tagen');
-  await expect(page.locator('.termin')).toContainText('eigenes Datum');
-  await expect(page.getByRole('button', { name: 'Prüfungsdatum ändern' })).toBeFocused();
   expect(await page.evaluate(() => localStorage.getItem('lernen-demo-pruefung'))).toBe(JSON.stringify({ datum: iso }));
 
-  // Die Modulwahl rechnet mit dem eigenen Datum, auch nach «Zurück» im Browser
+  // Die Modulwahl rechnet mit dem eingetragenen Datum, auch nach «Zurück» im Browser
   await page.getByRole('link', { name: 'Alle Module' }).click();
   await expect(page.locator('a.zeile[href="demo/"] .tage')).toHaveText('in 10 Tagen');
-  await expect(page.locator('a.zeile[href="demo/"] .termin')).toContainText('(eigenes Datum)');
   await expect(page.locator('#naechste-wann')).toContainText('in 10 Tagen');
 
-  // Leer speichern: keine Prüfung, kein Countdown, keine nächste Prüfung
+  // Austragen: wieder ohne Prüfung, die gewählten Themen bleiben
   await page.goBack();
-  await page.getByRole('button', { name: 'Prüfungsdatum ändern' }).click();
-  await page.getByLabel('Wann').fill('');
-  await page.getByRole('button', { name: 'Speichern' }).click();
+  await page.getByRole('button', { name: 'Prüfung ändern' }).click();
+  await page.getByRole('button', { name: 'Prüfung austragen' }).click();
   await expect(pille).toBeHidden();
-  await expect(page.locator('.termin')).toContainText('keine Prüfung');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Gleichstrom (erfunden)');
+  await expect(page.locator('.termin').getByRole('button', { name: 'Prüfung eintragen' })).toBeFocused();
+  await expect(gruppe.getByRole('button', { name: '2 Reihenschaltung' })).toHaveAttribute('aria-pressed', 'false');
+  expect(await page.evaluate(() => localStorage.getItem('lernen-demo-pruefung'))).toBeNull();
   await page.goto('./');
   await expect(page.locator('a.zeile[href="demo/"] .termin')).toBeHidden();
   await expect(page.locator('#naechste')).toBeHidden();
-
-  // Zurück zum Datum aus den Notizen
-  await page.goto('demo/');
-  await page.getByRole('button', { name: 'Prüfungsdatum eintragen' }).click();
-  await page.getByRole('button', { name: 'Datum aus den Notizen nehmen' }).click();
-  await expect(pille).toHaveText(/Prüfung in \d+ Tagen/);
-  await expect(page.locator('.termin')).not.toContainText('eigenes Datum');
-  expect(await page.evaluate(() => localStorage.getItem('lernen-demo-pruefung'))).toBeNull();
   expect(fehler).toEqual([]);
 });
 
@@ -201,7 +225,7 @@ test('Meine Themen: ein Thema wählen, Karten und Trainer nur dazu, zurück zu a
   const fehler = fehlerSammeln(page);
   await page.goto('demo/');
   const gruppe = page.getByRole('group', { name: 'Meine Themen' });
-  await expect(gruppe.getByRole('button')).toHaveText(['Alle', '1 Ohmsches Gesetz', '2 Reihenschaltung']);
+  await expect(gruppe.getByRole('button')).toHaveText(['Alle', '1 Ohmsches Gesetz', '2 Reihenschaltung Labor']);
   await expect(gruppe.getByRole('button', { name: 'Alle' })).toHaveAttribute('aria-pressed', 'true');
   await gruppe.getByRole('button', { name: '2 Reihenschaltung' }).click();
   await expect(gruppe.getByRole('button', { name: '2 Reihenschaltung' })).toHaveAttribute('aria-pressed', 'true');
@@ -321,15 +345,18 @@ test('Heute wiederholen: fällige Karte und Frage nach Plan, alter Stand wird ü
   expect(fehler).toEqual([]);
 });
 
-test('Ohne Prüfung: Kopf mit dem Modul, eigene Prüfung statt Generalprobe', async ({ page }) => {
+test('Frühere Einträge: «keine Prüfung» bleibt ohne, eine vergangene Prüfung zeigt das Modul', async ({ page }) => {
   await page.goto('demo/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Test 1: Gleichstrom');
-  await expect(page.locator('.held [data-qwahl="generalprobe"]')).toBeVisible();
   await page.evaluate(() => localStorage.setItem('lernen-demo-pruefung', JSON.stringify({ datum: '' })));
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Gleichstrom (erfunden)');
-  await expect(page.locator('.held .info')).toHaveText('2 Themen · 5 Karten · 6 Quizfragen');
-  await expect(page.locator('.held [data-qwahl="eigen"]')).toHaveText(/Eigene Prüfung/);
+  await expect(page.locator('#countdown')).toBeHidden();
+  await page.evaluate(() => localStorage.setItem('lernen-demo-pruefung', JSON.stringify({ datum: '2020-01-06' })));
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Gleichstrom (erfunden)');
+  await expect(page.locator('#countdown')).toHaveText('Prüfung vorbei');
+  await expect(page.locator('.held').getByRole('button', { name: 'Prüfung eintragen' })).toBeVisible();
+  await expect(page.locator('.termin')).toContainText('Montag, 06.01.2020');
   await bereich(page, 'fallen').click();
   await expect(page.locator('.seitenkopf p')).toContainText('nach 1, 3 und 7 Tagen');
 });

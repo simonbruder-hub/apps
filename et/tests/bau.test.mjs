@@ -76,10 +76,10 @@ test('Inhalte aus den Notizen: Karten, Quiz mit Schlüssel, Kapitel, Fallen, Gen
 
 test('Themen aus den Nummern der Abschnitte, Karten, Fragen und Trainer gehören zu einem Thema', () => {
   // Ein Kapitel mit nur einer Nummer (1.1, 1.2) ist ein Thema; die Nummer am Anfang von Gruppe, Teil oder Quelle
-  // ordnet zu, ohne Nummer gilt das Kapitel
+  // ordnet zu, ohne Nummer gilt das Kapitel. «(Labor)» am Ende des Titels: zählt nur fürs Labor
   assert.deepEqual(daten.themen, [
     { id: '1', kurz: '1', name: 'Ohmsches Gesetz', kapitel: 1 },
-    { id: '2', kurz: '2', name: 'Reihenschaltung', kapitel: 2 },
+    { id: '2', kurz: '2', name: 'Reihenschaltung', kapitel: 2, labor: true },
   ]);
   assert.deepEqual(daten.karten.map(k => k.th.join()), ['1', '1', '1', '2', '2']);
   assert.deepEqual(daten.quiz.find(q => q.id === 'k1-quiz_1').fragen.map(f => f.th.join()), ['1', '1', '1']);
@@ -184,6 +184,7 @@ test('Fassung des Service Workers: gleicher Inhalt gleich, neue Notizen neu', ()
 test('Modulwahl: Gruppen mit Modulen, Termin, bald und Login', () => {
   const h = lies(voll.aus, 'index.html');
   assert.match(h, /href="demo\/"[^>]*data-kuerzel="demo"[^>]*data-datum="2100-01-01"/);
+  assert.match(h, /<span class="neben termin" hidden>Test 1: Gleichstrom · /, 'Termin erst, wenn jemand die Prüfung einträgt');
   assert.match(h, />Elektrotechnik und Elektronik</);
   assert.match(h, />Mathematik</);
   assert.doesNotMatch(h, />Physik</, 'Gruppe ohne Modul erscheint nicht');

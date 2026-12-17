@@ -4,7 +4,7 @@ kapitel: 2
 stand: 2026-12-01
 ---
 
-# Kapitel 2: Reihenschaltung
+# Kapitel 2: Reihenschaltung (Labor)
 
 [Start](../00_start.md) · [Karten](k2_karten.md)
 

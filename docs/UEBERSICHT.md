@@ -158,8 +158,8 @@ Später:
 **ET-App** (Lernen, `et/`)
 - Stand: ab PR `simonbruder-hub/apps#23`. Modulwahl in sechs Obergruppen mit der nächsten Prüfung, pro Modul eine
   Lernseite aus dem Vault: Trainer, Karten, Quiz auf Zeit oder zum Üben, Generalprobe, Fallen, Kapitel. Heute RADS,
-  MSEE und ELE, MEV «bald». Baut jede Nacht neu, für Suchmaschinen gesperrt. Das Prüfungsdatum setzt jede Person
-  selbst (eigene Klasse, verschobene Prüfung). Oben rechts führt «Alle Apps» zurück zu ViaTempo. Seit PR
+  MSEE und ELE, MEV «bald». Baut jede Nacht neu, für Suchmaschinen gesperrt. Lernen geht ohne Prüfung, wer will,
+  trägt seine Prüfung ein (Datum der Notizen als Vorschlag), dann kommen Countdown und Plan. Oben rechts führt «Alle Apps» zurück zu ViaTempo. Seit PR
   `simonbruder-hub/apps#29`: Meine Themen, eigene Prüfung mit wählbarer Dauer, «Heute wiederholen» nach Plan. Seit
   PR `simonbruder-hub/apps#30`: installierbar, Modulwahl offline, jedes Modul nach dem ersten Öffnen ganz (Haken in der
   Modulwahl).

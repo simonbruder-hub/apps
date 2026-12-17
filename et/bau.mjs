@@ -502,6 +502,10 @@ function nummern(text) {
   return [...aus].sort((a, b) => a - b);
 }
 const ohneNummer = s => { const t = String(s).trim(), m = t.match(NR_KOPF); return m ? t.slice(m[0].length).replace(/^[\s:.,]+/, '') : t; };
+// Zeichen «(Labor)» am Ende eines Abschnitts mit Nummer (oder des Kapitels mit nur einem Thema): zählt nur fürs Labor,
+// nicht zur Prüfung. Die App zeigt es an den Themen; wer eine Prüfung einträgt, lernt ohne diese Themen.
+const LABOR = /\s*\(Labor\)\s*$/i;
+const neuesThema = (id, kurz, titel, kapitel) => ({ id, kurz, name: titel.replace(LABOR, ''), kapitel, ...(LABOR.test(titel) ? { labor: true } : {}) });
 
 const themen = [];
 for (const k of kapitel) {
@@ -510,9 +514,9 @@ for (const k of kapitel) {
   const neu = oben.length >= 2
     ? oben.map(t => {
       const a = mitNr.find(x => x.n.length === 1 && x.n[0] === t) || mitNr.find(x => x.n.includes(t));
-      return { id: String(t), kurz: /^FS\b/.test(a.titel) ? `FS ${t}` : String(t), name: ohneNummer(a.titel), kapitel: k.nr };
+      return neuesThema(String(t), /^FS\b/.test(a.titel) ? `FS ${t}` : String(t), ohneNummer(a.titel), k.nr);
     })
-    : [{ id: String(oben[0] ?? k.nr), kurz: String(oben[0] ?? k.nr), name: k.titel, kapitel: k.nr }];
+    : [neuesThema(String(oben[0] ?? k.nr), String(oben[0] ?? k.nr), k.titel, k.nr)];
   for (const t of neu) {
     if (themen.some(x => x.id === t.id)) warn(`Thema ${t.id} gibt es in Kapitel ${t.kapitel} ein zweites Mal`);
     else themen.push(t);

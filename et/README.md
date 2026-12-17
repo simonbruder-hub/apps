@@ -8,8 +8,9 @@ Pro Modul: Start mit Prüfung und Stand, Trainer (Themen, drei Stufen, immer neu
 Nicht nur für die Prüfung: «Meine Themen» schränkt das Lernen auf einzelne Themen ein, die eigene Prüfung zieht Fragen
 für eine wählbare Dauer, und «Heute wiederholen» bringt Karten und Fehler nach Plan zurück (siehe «Themen und
 Wiederholen»).
-Das Prüfungsdatum aus den Notizen ist eine Vorgabe: Unter «Die Prüfung» setzt jede Person ihr eigenes Datum oder
-«keine Prüfung» (`lernen-<kürzel>-pruefung`); Countdown und Modulwahl rechnen damit.
+Lernen geht ohne Prüfung: Wer will, trägt seine Prüfung ein («Prüfung eintragen» im Kopf oder unter «Die Prüfung»,
+das Datum aus den Notizen als Vorschlag, `lernen-<kürzel>-pruefung`). Erst dann zeigen Kopf, Countdown und Modulwahl
+die Prüfung, und der Plan endet vor dem Prüfungstag.
 Installierbar und offline: die Modulwahl gleich, jedes Modul nach dem ersten Öffnen ganz (siehe «Installieren und
 offline»).
 
@@ -65,7 +66,9 @@ Liste stehen, meldet der Bau als Warnung, auf GitHub ohne den Namen (die Protoko
 zwei verschiedene Nummern, ist jede ein Thema, sonst ist das Kapitel ein Thema. Karten erhalten ihr Thema aus der
 Gruppe (`## 2.1 …`), Quizfragen aus der Klammer im Teil (`## Teil A (2.1 bis 2.3)`), Fragen der Generalprobe aus
 `fs` oder dem Block, Trainer-Themen aus `skript`; ohne Nummer gelten die Themen des Kapitels. Findet der Bau gar
-keins, warnt er.
+keins, warnt er. Endet der Abschnitt mit der Nummer (oder das Kapitel, wenn es ein Thema ist) auf «(Labor)», zählt das
+Thema nur fürs Labor: Es trägt das Zeichen «Labor», und wer eine Prüfung einträgt und alle Themen gewählt hat, lernt
+danach ohne diese Themen.
 
 **Meine Themen** (`lernen-<kürzel>-themen`, ohne Eintrag alle) wählt man auf dem Start des Moduls. Karten, Trainer,
 eigene Prüfung und «Heute wiederholen» nehmen nur diese Themen.
@@ -80,8 +83,8 @@ Prüfungsdatum hinaus. «Heute wiederholen» im Kopf sammelt, was fällig ist: z
 abwechselnd aus jedem Thema, bis 85 Prozent der Dauer gefüllt sind (Zeit pro Frage aus der Generalprobe, sonst aus
 dem Quiz). Auf Zeit, ohne Tipps, Auswertung am Schluss nach Thema; ein Fehler zählt bei der Frage in ihrem Quiz.
 
-Ohne anstehende Prüfung (Datum vorbei oder «keine Prüfung») zeigt der Kopf das Modul statt der Prüfung und die eigene
-Prüfung statt der Generalprobe.
+Ohne eingetragene Prüfung (oder wenn sie vorbei ist) zeigt der Kopf das Modul statt der Prüfung, die eigene Prüfung
+statt der Generalprobe und darunter «Prüfung eintragen».
 
 ## Installieren und offline
 
