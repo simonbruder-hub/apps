@@ -310,6 +310,9 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
 - 3D-Spiele laufen ohne Grafikkarte sehr langsam. E2E-Tests mit 3D unter Last einzeln wiederholen.
 - Der E2E-Test «läuft nach dem Neuladen an der richtigen Stelle weiter» (mobile) schlägt lokal fehl, in der CI
   meist nicht (15.12.2026 einmal mit Zeitüberschreitung bei einer Änderung nur in `docs/`).
+- Der E2E-Test «Logo führt zur Fokus-Ansicht, der Timer läuft weiter» (Taktwerk, mobile) schlug am 17.12.2026 in der
+  CI einmal fehl (Uhr blieb auf 25:00) in einem PR ohne Änderung an Taktwerk; lokal 6 von 6 bestanden. In Schritt 8
+  stabil machen.
 - `pkill` immer in einem eigenen Bash-Aufruf.
 - Umzug einer App an eine neue Adresse: die alte in `.github/pages-legacy/<alt>/` weiterleiten (mit Suche und Anker)
   und einen letzten Service Worker an die alte Stelle legen, der den Speicher löscht, mit `clients.claim()` auch
