@@ -160,6 +160,10 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
   gewählten Themen (Quiz und Generalprobe, Dauer wählbar, Auswertung erst am Schluss), alle Karten und Fehler nach Plan
   wiederholen (Karten 1 bis 30 Tage, Fehler 1, 3 und 7 Tage, nie über die Prüfung hinaus). Für mündliche Prüfungen
   reichen die Karten. Offline: jedes Modul beim ersten Öffnen ganz speichern, nicht alle beim Installieren.
+- Trainer ohne Zeitdruck (17.12.2026, Simon): Standard «In Ruhe» ohne Uhr, die Zeit kommt erst nach der Lösung, mit
+  dem Schnitt des Aufgabentyps. «Auf Zeit» gilt für alle Module: Uhr und Zielzeit, das Ziel ist der eigene Schnitt (ab
+  drei Lösungen), sonst die Schätzung aus `gen.js` mal 2. Die Themen zeigen den Schnitt und ob man schneller wird
+  (PR `simonbruder-hub/apps#34`).
 
 ## Aufgaben
 
