@@ -17,7 +17,13 @@ export const escH = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;'
  *  die katalog() übernimmt, kommen auf die Website (keine Links auf Artifacts, keine Namen). */
 export function verzeichnis(vault) {
   const datei = vault ? path.join(vault, 'lernportal.json') : '';
-  return datei && fs.existsSync(datei) ? JSON.parse(fs.readFileSync(datei, 'utf8')) : null;
+  if (!datei || !fs.existsSync(datei)) return null;
+  // Die Meldung von JSON.parse kann ein Stück der Datei zeigen, darin können Namen stehen: die Protokolle sind öffentlich
+  try {
+    return JSON.parse(fs.readFileSync(datei, 'utf8'));
+  } catch {
+    throw new Error('lernportal.json im Vault ist kein gültiges JSON');
+  }
 }
 
 const KUERZEL = /^[a-z0-9]+$/;
