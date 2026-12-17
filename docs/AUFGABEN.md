@@ -136,7 +136,8 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
 - Weg zurück (16.12.2026, Wunsch von Simon): Oben links der Pfeil eine Ebene zurück, oben rechts «Alle Apps» direkt zu
   ViaTempo, in jeder App gleich (Kochbuch, Lohn, ET-App). In der ET-App liegen die Bereiche darum bis 899 px unten
   (vorher bis 759 px), sonst passt der Kopf nicht. Taktwerk hat den Link erst in den Einstellungen, das Lernlabor noch
-  keinen, Sprachen die Leiste «Zurück zu ViaTempo»: in Schritt 8 angleichen.
+  keinen: in Schritt 8 angleichen. Sprachen hat seit 17.12.2026 (Wunsch von Simon) «Alle Apps» oben rechts im Kopf des
+  Trainers, statt der Leiste «Zurück zu ViaTempo».
 - Semesterplaner in ViaTempo (16.12.2026, Wahl von Simon): Der Planer zieht aus dem Study Hub als eigene App nach
   `planer/` (Vue 3, eigene PWA, Bereich Lernen), statt beim Bau von dort geholt zu werden. Die fünf Regeln für die
   Klassenkürzel aus dem Code des offiziellen Modulplaners (AGPL) sind durch eigenen Code ersetzt (`planer/src/data/
