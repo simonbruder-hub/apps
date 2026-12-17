@@ -227,3 +227,51 @@ test('Der Katalog der Website nennt nur offene Module mit Gruppe', () => {
     assert.ok(k.gruppen.some(g => g.id === m.gruppe), m.kuerzel);
   }
 });
+
+test('Formelsammlung aus formeln.md: Bereiche mit Themen und Labor, Zeichen, Hinweis mit Link, ohne Namen und Leiste', () => {
+  const F = daten.formeln;
+  assert.equal(F.stand, '2026-11-30');
+  assert.equal(F.einleitung, '<p>Erfundene Formeln für die Tests. Strom in Pfeilrichtung positiv.</p>\n');
+  assert.deepEqual(F.bereiche.map(b => [b.nr, b.titel, b.th, !!b.labor]),
+    [['1', 'Ohmsches Gesetz', ['1'], false], ['2', 'Reihenschaltung', ['2'], true], ['', 'Konstanten', undefined, false]]);
+  assert.equal(F.bereiche[1].text, '<p>Gemessen im Labor, nicht an der Prüfung.</p>\n');
+  const [widerstand, leistung] = F.bereiche[0].karten;
+  assert.deepEqual(widerstand.formeln.map(f => f.name), ['Ohmsches Gesetz', 'Leitwert']);
+  assert.match(widerstand.formeln[0].html, /^<span class="fb">.*class="katex/s);
+  // Zeichen: umbrochene Zeile gehört dazu, Semikolon nur ausserhalb von $...$ trennt
+  assert.deepEqual(widerstand.zeichen.map(z => z.t), ['Spannung in V', 'Widerstand in Ω', 'Strom in A', 'Leitwert in S']);
+  assert.match(widerstand.zeichen[0].z, /^<span class="fi">.*katex/s);
+  assert.deepEqual(F.bereiche[1].karten[0].zeichen.map(z => z.t), ['Widerstände in Ω', 'Spannungen in V']);
+  assert.equal(widerstand.hinweis, 'Gilt für lineare Widerstände, siehe <a href="#kapitel-1">Kapitel 1</a>.');
+  assert.equal(leistung.hinweis, '');
+  const ids = F.bereiche.flatMap(b => b.karten.flatMap(k => k.formeln.map(f => f.id)));
+  assert.equal(ids.length, 7);
+  assert.equal(new Set(ids).size, 7);
+  assert.ok(ids.every(id => /^f-[0-9a-f]{8}$/.test(id)), ids.join(' '));
+  assert.doesNotMatch(JSON.stringify(F), /probeling|\[Start\]|fallenliste/i);
+  assert.match(voll.log, /Formeln 7/);
+});
+
+test('Fehler in formeln.md geben Warnungen, der Rest kommt trotzdem auf die Seite', () => {
+  const kopie = fs.mkdtempSync(path.join(os.tmpdir(), 'et-vault-'));
+  fs.cpSync(vault, kopie, { recursive: true });
+  fs.appendFileSync(path.join(kopie, 'notizen', 'demo', 'formeln.md'), '\n## 9 Gibt es nicht\n\n### Leer\n\nEine lose Zeile.\n\n'
+    + '### Doppelt\n\n- Gleich: $a = b$\n- Gleich: $b = a$\n\nZeichen: a Länge in m\n');
+  const r = bauen({ VAULT: kopie });
+  assert.equal(r.status, 0, r.log);
+  for (const w of ['Bereich «9 Gibt es nicht» passt zu keinem Thema (Nummer 9)',
+    'Zeile «Eine lose Zeile.» in Karte «Leer» ist keine Formel, kein Zeichen und kein Hinweis', 'Karte «Leer» hat keine Formel',
+    'Name «Gleich» zweimal in Karte «Doppelt»', 'Zeichen «a Länge in m» in Karte «Doppelt» beginnt nicht mit $...$']) {
+    assert.ok(r.log.includes(`Warnung: demo: Formeln: ${w}`), `${w}\n${r.log}`);
+  }
+  const F = JSON.parse(lies(r.aus, 'demo/daten.json')).formeln;
+  assert.equal(F.bereiche.length, 4);
+  const [eins, zwei] = F.bereiche[3].karten[1].formeln;
+  assert.notEqual(eins.id, zwei.id);
+  // Ohne formeln.md fehlt nur der Bereich
+  fs.rmSync(path.join(kopie, 'notizen', 'demo', 'formeln.md'));
+  const ohne = bauen({ VAULT: kopie });
+  assert.equal(ohne.status, 0, ohne.log);
+  assert.equal(JSON.parse(lies(ohne.aus, 'demo/daten.json')).formeln, null);
+  assert.doesNotMatch(ohne.log, /Warnung/);
+});

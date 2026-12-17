@@ -292,6 +292,7 @@ const alle = dateien(quelle).map(p => {
   let art = daten.typ || '';
   if (name === '00_start.md') art = 'start';
   else if (name === 'fallenliste.md') art = 'fallen';
+  else if (!art && name === 'formeln.md' && path.dirname(p) === path.resolve(quelle)) art = 'formeln';
   else if (!art && /^k\d+_/.test(name)) art = 'kapitel';
   const kapitel = +(daten.kapitel || (name.match(/^k(\d+)_/) || [])[1] || 0);
   return { p, name, art, kapitel, daten, text: ohneNamen(rest) };
@@ -300,7 +301,7 @@ const finde = art => alle.filter(d => d.art === art);
 
 const quizRoute = d => `quiz`;
 routen = Object.fromEntries(alle.map(d => [d.name, {
-  start: 'start', fallen: 'fallen', karten: 'karten', quiz: quizRoute(d), loesung: quizRoute(d),
+  start: 'start', fallen: 'fallen', karten: 'karten', quiz: quizRoute(d), loesung: quizRoute(d), formeln: 'formeln',
   kapitel: `kapitel-${d.kapitel}`,
 }[d.art]]));
 
@@ -545,6 +546,102 @@ for (const q of quiz) {
 }
 if (trainer) for (const t of trainer.themen) t.th = themaVon(`Trainer ${t.id}`, [nummern(t.skript)], t.kap);
 
+// ---------- Formelsammlung ----------
+// formeln.md im Modulordner, Aufbau wie notizen/_vorlagen/formeln.md im Vault: «## Nr Titel» ist ein Bereich (ein
+// Thema mit der Nummer aus den Kapiteln, «(Labor)» wie dort, ohne Nummer immer dabei), «### Titel» eine Karte,
+// «- Name: $Formel$» eine Formel, dazu je eine Zeile «Zeichen: $a$ Bedeutung in Einheit; $b$ ...» und «Hinweis: ...».
+// Text vor dem ersten Bereich gilt für alle Karten, Text vor der ersten Karte eines Bereichs für den Bereich.
+// Die App zeigt daraus den Bereich «Formeln»: nachschlagen, drucken (A4) und abfragen nach Plan.
+
+const kurzText = s => (s.length > 50 ? `${s.slice(0, 50)}…` : s);
+// Teilt an «;», aber nicht in Formeln
+function ausserhalbTeilen(s, z) {
+  const aus = [];
+  let tief = false, teil = '';
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === '\\') { teil += c + (s[i + 1] ?? ''); i++; continue; }
+    if (c === '$') tief = !tief;
+    if (c === z && !tief) { aus.push(teil); teil = ''; } else teil += c;
+  }
+  aus.push(teil);
+  return aus.map(x => x.trim()).filter(Boolean);
+}
+function formelsammlung(d) {
+  const env = { route: 'formeln' };
+  const vorne = [], bereiche = [], ids = new Set();
+  let b = null, k = null, zuletzt = null;
+  const wo = () => (k ? `Karte «${kurzText(k.titel)}»` : b ? `Bereich «${kurzText(b.titel)}»` : 'Anfang');
+  const neuerBereich = roh => {
+    const labor = LABOR.test(roh), ohne = roh.replace(LABOR, '').trim();
+    const ns = nummern(ohne).map(String), th = ns.filter(i => themenIds.has(i));
+    if (ns.length && !th.length && themen.length) warn(`Formeln: Bereich «${kurzText(ohne)}» passt zu keinem Thema (Nummer ${ns.join(', ')})`);
+    const thLabor = th.length && th.every(i => themen.find(x => x.id === i)?.labor);
+    b = { nr: ns.length ? (ohne.match(NR_KOPF) || [''])[0].trim() : '', titel: ohneNummer(ohne) || ohne, text: [], karten: [],
+      ...(th.length ? { th } : {}), ...(labor || thLabor ? { labor: true } : {}) };
+    bereiche.push(b);
+    k = null;
+  };
+  const neueKarte = titel => {
+    if (!b) { warn(`Formeln: Karte «${kurzText(titel)}» steht vor dem ersten Bereich`); neuerBereich(''); }
+    k = { titel, formeln: [], zeichen: [], hinweis: '' };
+    b.karten.push(k);
+  };
+  for (const zeile of ohneKopf(d.text).split('\n')) {
+    const t = zeile.trim();
+    let m;
+    if (!t) { zuletzt = null; continue; }
+    if ((m = t.match(/^##(?!#)\s*(.+)$/))) { neuerBereich(m[1].trim()); zuletzt = null; continue; }
+    if ((m = t.match(/^###(?!#)\s*(.+)$/))) { neueKarte(m[1].trim()); zuletzt = null; continue; }
+    if ((m = t.match(/^[-*+]\s+(?:\*\*)?([^$:]+?)(?:\*\*)?\s*:\s*(\$\$?)(.+?)\2\s*$/))) {
+      if (!k) { warn(`Formeln: Formel «${kurzText(m[1])}» steht vor der ersten Karte (${wo()})`); neueKarte(b?.titel || 'Formeln'); }
+      const name = m[1].trim();
+      if (k.formeln.some(f => f.name === name)) warn(`Formeln: Name «${kurzText(name)}» zweimal in Karte «${kurzText(k.titel)}»`);
+      let id = `f-${hash(`${b.nr}|${k.titel}|${name}`)}`;
+      for (let i = 2; ids.has(id); i++) id = `f-${hash(`${b.nr}|${k.titel}|${name}|${i}`)}`;
+      ids.add(id);
+      k.formeln.push({ id, name, html: formel(m[3].trim(), true) });
+      zuletzt = 'formel';
+      continue;
+    }
+    if ((m = t.match(/^(?:\*\*)?(Zeichen|Hinweis)(?:\*\*)?\s*:(?:\*\*)?\s*(.*)$/i))) {
+      const art = m[1].toLowerCase();
+      if (!k) { warn(`Formeln: ${m[1]} steht vor der ersten Karte (${wo()})`); continue; }
+      if (art === 'zeichen') k.zeichenRoh = [k.zeichenRoh, m[2]].filter(Boolean).join('; ');
+      else k.hinweisRoh = [k.hinweisRoh, m[2]].filter(Boolean).join(' ');
+      zuletzt = art;
+      continue;
+    }
+    // Eine umbrochene Zeile gehört zu Zeichen oder Hinweis darüber
+    if (zuletzt === 'zeichen') { k.zeichenRoh += ` ${t}`; continue; }
+    if (zuletzt === 'hinweis') { k.hinweisRoh += ` ${t}`; continue; }
+    if (!b) { vorne.push(zeile); continue; }
+    if (!k) { b.text.push(zeile); continue; }
+    warn(`Formeln: Zeile «${kurzText(t)}» in ${wo()} ist keine Formel, kein Zeichen und kein Hinweis`);
+  }
+  for (const x of bereiche) {
+    x.text = x.text.join('\n').trim() ? html(x.text.join('\n'), env) : '';
+    for (const y of x.karten) {
+      if (!y.formeln.length) warn(`Formeln: Karte «${kurzText(y.titel)}» hat keine Formel`);
+      if (y.formeln.length > 5) warn(`Formeln: Karte «${kurzText(y.titel)}» hat ${y.formeln.length} Formeln (höchstens 5)`);
+      y.zeichen = ausserhalbTeilen(y.zeichenRoh || '', ';').map(e => {
+        const z = e.match(/^\$([^$]+)\$\s*(.*)$/);
+        if (!z) warn(`Formeln: Zeichen «${kurzText(e)}» in Karte «${kurzText(y.titel)}» beginnt nicht mit $...$`);
+        return z ? { z: formel(z[1].trim(), false), t: inline(z[2], env) } : { z: '', t: inline(e, env) };
+      });
+      y.hinweis = y.hinweisRoh ? inline(y.hinweisRoh, env) : '';
+      delete y.zeichenRoh;
+      delete y.hinweisRoh;
+    }
+  }
+  const voll = bereiche.filter(x => x.karten.length);
+  if (!voll.length) { warn('Formeln: formeln.md enthält keine Karte'); return null; }
+  return { stand: d.daten.stand || '', einleitung: vorne.join('\n').trim() ? html(vorne.join('\n'), env) : '', bereiche: voll };
+}
+const formelDatei = finde('formeln')[0];
+const formeln = formelDatei ? formelsammlung(formelDatei) : null;
+const formelZahl = formeln ? formeln.bereiche.reduce((s, x) => s + x.karten.reduce((t, y) => t + y.formeln.length, 0), 0) : 0;
+
 // ---------- Eigene Fallen ----------
 
 const fallenDatei = finde('fallen')[0];
@@ -612,6 +709,7 @@ const ersatz = {
   TITEL: `${modulKuerzel.toUpperCase()} lernen`, MARKE: modulKuerzel.toUpperCase(), BASIS: geteilt ? '../' : '',
   BESCHREIBUNG: `Lernseite zum Modul ${name || modulKuerzel}: Karten zum Abrufen im Kartenstapel, ein Quiz im Prüfungsstil mit Einfachauswahl und Kprim, `
     + (trainer ? 'ein Trainer mit Aufgaben in drei Stufen und immer neuen Zahlen, eine Generalprobe unter Zeit, ' : '')
+    + (formeln ? 'eine Formelsammlung zum Nachschlagen, Drucken und Abfragen, ' : '')
     + 'Fallen, Schnelltests und Kapitel zum Nachlesen. Türkisblaues Band oben, Formeln wie in LaTeX gesetzt. Ähnlich einer Lernkarten-App mit Prüfungsmodus.',
 };
 const zurueck = geteilt ? '<a class="zurueck" href="../" aria-label="Alle Module" title="Alle Module"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg></a>' : '';
@@ -631,7 +729,7 @@ const daten = {
     titel: startTitel.replace(new RegExp(`^${modulKuerzel}\\s+`, 'i'), ''), datum,
     zeilen: pruefZeilen.filter(r => r[0] !== 'Wann').map(r => [r[0], r[1]]), wann,
   },
-  themen, kapitel, karten, quiz, eigeneFallen, trainer,
+  themen, kapitel, karten, quiz, eigeneFallen, trainer, formeln,
 };
 let json = JSON.stringify(daten);
 const bilder = await svgs(diagramme);
@@ -642,6 +740,6 @@ namenPruefen(json, 'daten.json');
 fs.writeFileSync(path.join(ziel, 'daten.json'), json);
 
 console.log(`Kapitel ${kapitel.length}, Themen ${themen.length}, Karten ${karten.length}, Quiz ${quiz.map(q => `${q.id} (${q.fragen.length})`).join(', ')}, ` +
-  `Trainer ${trainer ? `${trainer.themen.length} Themen` : 'nein'}, ` +
+  `Trainer ${trainer ? `${trainer.themen.length} Themen` : 'nein'}, Formeln ${formelZahl}, ` +
   `Diagramme ${diagramme.length}, eigene Fallen ${eigeneFallen.length}, daten.json ${(json.length / 1024).toFixed(0)} KB`);
 for (const w of warnungen) console.log('Warnung: ' + w);

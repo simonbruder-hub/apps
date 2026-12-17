@@ -167,6 +167,15 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
   dem Schnitt des Aufgabentyps. «Auf Zeit» gilt für alle Module: Uhr und Zielzeit, das Ziel ist der eigene Schnitt (ab
   drei Lösungen), sonst die Schätzung aus `gen.js` mal 2. Die Themen zeigen den Schnitt und ob man schneller wird
   (PR `simonbruder-hub/apps#34`).
+- Formelsammlung pro Modul (17.12.2026, Simon): eigene Datei `formeln.md` im Vault mit festem Aufbau (Bereiche nach
+  Themen, Karten mit höchstens 5 Formeln, Zeichen, Hinweis), eigenes Design wie die Lernseite, nicht das einer fremden
+  App. Bereich «Formeln» mit Auswahl über Meine Themen, Druck als A4 (PDF über den Druckdialog) und Abfragen nach
+  Plan (PR `simonbruder-hub/apps#36`). MSEE schreibe ich aus Simons eigener Formelsammlung (PR im Vault, Merge erst
+  nach OK); an der Prüfung kam viel Chemie, darum ein Periodensystem als eigene Seite für alle Module.
+- Sprachen (17.12.2026, Simon): Theorie zum Konjugieren (Übersicht aller Zeiten mit Niveau, Verbtypen mit Musterverb)
+  jetzt im Spanisch-Trainer, später mehr Verben. Kein Wörterbuch. Wortschatz: eigene Listen als Datei im Study Hub
+  (Bau macht Karten und Quiz), fremde Listen per Import im Browser, sie bleiben auf dem Gerät. Reihenfolge: nach
+  Formelsammlung, MSEE-Formeln, Periodensystem und Startseite «Lernen und Studium».
 
 ## Aufgaben
 
@@ -240,7 +249,8 @@ in Kürze stehen in `CLAUDE.md` (lädt automatisch); `taktwerk/docs/STATUS.md` n
       16.12.2026 in `docs/UEBERSICHT.md`, «Ideen für Sprachen»); dann A2 und höher, später Englisch.
    6. ET-App: läuft mit RADS, MSEE und ELE. Erledigt: Themen wählen, eigene Prüfung und Wiederholen nach Plan (PR
       `simonbruder-hub/apps#29`, Entscheid oben); installierbar und offline, jedes Modul beim ersten Öffnen ganz (PR
-      `simonbruder-hub/apps#30`, `et/README.md`). Weiter: Zuerst die Module der nächsten Prüfungen (mev, ele und rads mündlich), dann das
+      `simonbruder-hub/apps#30`, `et/README.md`); Formelsammlung (PR `simonbruder-hub/apps#36`). Weiter: MSEE
+      `formeln.md`, Periodensystem, dann Startseite «Lernen» (Fächer) und «Studium» (Werkzeuge). Danach: Zuerst die Module der nächsten Prüfungen (mev, ele und rads mündlich), dann das
       Blockmodul, danach laufend nach Bedarf. Später PDF-Prüfungen aus LaTeX, Formelbuch, Ablage und das Lernlabor,
       ausgebaut auf das Niveau der Module (Wunsch von Simon).
    7. Lebenslauf-App (Bereich Bewerben): im Formular mit Vorschau ausfüllen oder die LaTeX-Vorlage herunterladen;

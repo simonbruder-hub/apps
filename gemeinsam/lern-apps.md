@@ -50,7 +50,7 @@ oder neu baut, hält sich an diese Seite.
 | Farbe hell | Türkisblau `#0E6F8A`, Band `#0A3A4C` | Sonnengelb, Band `#FFCD2E` mit dunkler Schrift |
 | Farbe dunkel | `#68C6E0` auf `#0E1316` | Band `#3A2D00` mit `#FFD95C`, Grund `#12110E` |
 | Werte | `et/seite/app.css` (`:root`) | `study-hub`: `faecher/spanisch/trainer/seite.html` (`:root`, README «Gestaltung») |
-| Besonderheit | bewegtes Bild pro Modul, Formeln mit KaTeX | Eingabefelder im Text wie im Arbeitsheft, Akzent-Tasten |
+| Besonderheit | bewegtes Bild pro Modul, Formeln mit KaTeX, Formelsammlung zum Drucken (A4) und Abfragen | Eingabefelder im Text wie im Arbeitsheft, Akzent-Tasten |
 
 Eine neue Lern-App bekommt eine eigene Farbe (Kontrast mit `startseite/test_bau.py` prüfen), ein Zeichen in
 `gemeinsam/logo/logo.py` und übernimmt sonst diesen Kern.

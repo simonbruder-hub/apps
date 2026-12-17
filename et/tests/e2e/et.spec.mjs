@@ -45,13 +45,13 @@ for (const schema of ['light', 'dark']) {
     await pruefen(page, fehler);
   });
 
-  test(`Lernseite ${wie}: axe auf Start, Karten, Quiz und Fallen`, async ({ page }) => {
+  test(`Lernseite ${wie}: axe auf Start, Karten, Formeln, Quiz und Fallen`, async ({ page }) => {
     const fehler = fehlerSammeln(page);
     await page.emulateMedia({ colorScheme: schema });
     await page.goto('demo/');
     await expect(page.locator('#haupt')).not.toContainText('Inhalte werden geladen');
     await pruefen(page, fehler);
-    for (const b of ['karten', 'quiz', 'fallen', 'trainer']) {
+    for (const b of ['karten', 'formeln', 'quiz', 'fallen', 'trainer']) {
       await bereich(page, b).click();
       await expect(page).toHaveURL(new RegExp(`#${b}$`));
       await pruefen(page, fehler);
@@ -364,8 +364,8 @@ test('Heute wiederholen: fällige Karte und Frage nach Plan, alter Stand wird ü
     ]));
   }, [gestern]);
   await page.reload();
-  // Stand von vor dem Plan: sehr sichere Karte in 7 Tagen
-  expect((await gespeichert(page, 'boxen'))['k1-d05d104e']).toMatchObject({ s: 2, f: in7 });
+  // Stand von vor dem Plan: sehr sichere Karte in 7 Tagen (die Seite übernimmt ihn beim Laden)
+  await expect.poll(async () => (await gespeichert(page, 'boxen'))['k1-d05d104e']).toMatchObject({ s: 2, f: in7 });
   const heute = page.locator('.held [data-heute]');
   await expect(heute).toHaveText(/Heute wiederholen\s*2/);
   await pruefen(page, fehler);
@@ -415,4 +415,100 @@ test('Frühere Einträge: «keine Prüfung» bleibt ohne, eine vergangene Prüfu
   await expect(page.locator('.termin')).toContainText('Montag, 06.01.2020');
   await bereich(page, 'fallen').click();
   await expect(page.locator('.seitenkopf p')).toContainText('nach 1, 3 und 7 Tagen');
+});
+
+// Id einer Formel aus daten.json: Bereich b, Karte k, Formel f
+const formelId = (page, b, k, f) => page.evaluate(async ([b, k, f]) =>
+  (await (await fetch('daten.json')).json()).formeln.bereiche[b].karten[k].formeln[f].id, [b, k, f]);
+
+test('Formelsammlung: Bereiche nach Meine Themen, Zeichen und Hinweis, Druck mit Kopf und ohne Knöpfe', async ({ page }) => {
+  const fehler = fehlerSammeln(page);
+  await page.goto('demo/');
+  await bereich(page, 'formeln').click();
+  await expect(page).toHaveURL(/#formeln$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Formelsammlung');
+  const titel = page.locator('.f-bereich h2');
+  await expect(titel).toHaveText(['1 Ohmsches Gesetz', '2 Reihenschaltung Labor', 'Konstanten']);
+  const karte = page.locator('.f-karte').filter({ has: page.getByRole('heading', { name: 'Widerstand' }) });
+  await expect(karte.locator('.f-formeln dt')).toHaveText(['Ohmsches Gesetz', 'Leitwert']);
+  await expect(karte.locator('.f-formeln .katex').first()).toBeVisible();
+  await expect(karte.locator('.f-zeichen')).toContainText('Leitwert in S');
+  await expect(karte.locator('.f-hinweis a')).toHaveAttribute('href', '#kapitel-1');
+  await expect(page.locator('.f-bereich').nth(1).locator('.f-text')).toContainText('Gemessen im Labor');
+  await expect(page.locator('.f-aktionen .anzahl')).toHaveText(/^7/);
+
+  // Meine Themen: nur Thema 2, der Bereich ohne Nummer bleibt; Abfragen zählt nur diese Formeln
+  const gruppe = page.locator('.f-auswahl').getByRole('group', { name: 'Meine Themen' });
+  await expect(gruppe.getByRole('button')).toHaveText(['Alle', '1 Ohmsches Gesetz', '2 Reihenschaltung Labor']);
+  await gruppe.getByRole('button', { name: '2 Reihenschaltung' }).click();
+  await expect(titel).toHaveText(['2 Reihenschaltung Labor', 'Konstanten']);
+  await expect(gruppe.getByRole('button', { name: '2 Reihenschaltung' })).toBeFocused();
+  await expect(page.locator('.f-aktionen .anzahl')).toHaveText(/^3/);
+  expect(await gespeichert(page, 'themen')).toEqual(['2']);
+  await pruefen(page, fehler);
+
+  // Druck: Kopf und Fuss auf jeder Seite, ohne Leisten, Knöpfe und Wahl, immer hell
+  expect(await page.locator('#druck-rand').textContent()).toContain('DEMO · Formelsammlung');
+  await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
+  await expect(page.locator('.f-druckzeile')).toBeVisible();
+  await expect(page.locator('.f-druckzeile')).toContainText('Stand 30.11.2026');
+  for (const s of ['.kopf', '.unten', '.f-aktionen', '.f-auswahl']) await expect(page.locator(s).first()).toBeHidden();
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe('light');
+  const pdf = await page.pdf({ preferCSSPageSize: true });
+  expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
+
+  // Andere Bereiche drucken ohne diesen Kopf
+  await page.emulateMedia({ media: 'screen', colorScheme: 'light' });
+  await bereich(page, 'start').click();
+  await expect(page.locator('#druck-rand')).toHaveCount(0);
+  expect(fehler).toEqual([]);
+});
+
+test('Formeln abfragen: Name sehen, aufdecken, bewerten, Fehler in Fallen, fällige Formel in «Heute»', async ({ page }) => {
+  const fehler = fehlerSammeln(page);
+  await page.goto('demo/#formeln');
+  await page.locator('.f-aktionen').getByRole('link', { name: /Abfragen/ }).click();
+  await expect(page).toHaveURL(/#abfragen$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Formeln abfragen');
+  await expect(page.locator('.fortschritt .zahl')).toHaveText('1 von 7');
+  await expect(page.locator('.k-frage')).toContainText('Formel für');
+  const name = (await page.locator('.k-frage .f-name').textContent()).trim();
+  await page.locator('[data-aufdecken]').click();
+  await expect(page.locator('.k-antwort .katex').first()).toBeVisible();
+  await pruefen(page, fehler);
+  await page.locator('[data-bew="nochmal"]').click();
+  await expect(page.locator('.fortschritt .zahl')).toHaveText(/^2 von 8/);
+  const f = await gespeichert(page, 'fehler');
+  expect(f.map(e => e.art)).toEqual(['formel']);
+  expect(f[0].key).toMatch(/^formel:f-/);
+  expect((await gespeichert(page, 'boxen'))[f[0].id]).toMatchObject({ s: 0, f: await tagIn(page, 1) });
+
+  // Fallen: Name der Formel, die Formel zum Aufklappen
+  await bereich(page, 'fallen').click();
+  const eintrag = page.locator('.fehler li').filter({ hasText: name });
+  await expect(eintrag).toContainText('Formel ·');
+  await eintrag.locator('summary').click();
+  await expect(eintrag.locator('.f-fehler .katex').first()).toBeVisible();
+  await pruefen(page, fehler);
+
+  // Eine fällige Formel: «Heute wiederholen» führt nach den Karten zu den Formeln
+  const id = await formelId(page, 2, 0, 0);
+  const gestern = await tagIn(page, -1);
+  await page.evaluate(([id, gestern]) => {
+    localStorage.setItem('lernen-demo-boxen', JSON.stringify({ [id]: { b: 2, t: Date.now() - 2 * 864e5, s: 0, f: gestern } }));
+    localStorage.removeItem('lernen-demo-fehler');
+  }, [id, gestern]);
+  await page.goto('demo/');
+  await expect(page.locator('#haupt')).not.toContainText('Inhalte werden geladen');
+  await expect(page.locator('.held [data-heute]')).toHaveText(/Heute wiederholen\s*1/);
+  await page.locator('.held [data-heute]').click();
+  await expect(page).toHaveURL(/#abfragen$/);
+  await expect(page.locator('.fortschritt .zahl')).toHaveText('1 von 1');
+  await expect(page.locator('.k-frage .f-name')).toHaveText('Elementarladung');
+  await page.locator('[data-aufdecken]').click();
+  await page.locator('[data-bew="gewusst"]').click();
+  expect((await gespeichert(page, 'boxen'))[id]).toMatchObject({ s: 1, f: await tagIn(page, 3) });
+  await page.getByRole('link', { name: 'Formelsammlung' }).first().click();
+  await expect(page).toHaveURL(/#formeln$/);
+  expect(fehler).toEqual([]);
 });
