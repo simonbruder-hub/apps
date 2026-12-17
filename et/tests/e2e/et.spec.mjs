@@ -172,11 +172,67 @@ test('Trainer: Thema wählen, Aufgabe lösen, Rechenweg sehen', async ({ page })
   await page.locator('[data-twahl="alle"]').click();
   await page.locator('[data-tlos]').click();
   await expect(page.locator('.trainer .stamm')).toBeVisible();
+  // In Ruhe (Standard): keine Uhr und keine Zeitangabe beim Rechnen
+  await expect(page.locator('.trainer .uhr')).toHaveCount(0);
+  await expect(page.locator('.t-meta')).not.toContainText('Min.');
   // Richtig/Falsch-Aussage oder Einfachauswahl: die Lösung zeigen lassen oder eine Wahl treffen
   if (await page.locator('[data-tloes]').count()) await page.locator('[data-tloes]').click();
   else await page.locator('[data-trf="1"]').click();
   await expect(page.locator('.trainer .erklaerung')).toBeVisible();
   await expect(page.locator('.trainer .katex').first()).toBeVisible();
+  await expect(page.locator('.t-zeit')).toContainText(/^Zeit \d+:\d\d · /);
+});
+
+test('Trainer auf Zeit: Ziel aus dem eigenen Schnitt, Uhr steht im Hintergrund, Tempo pro Thema', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('demo/');
+  // Fünf frühere Zeiten für die Aussagen zum Ohmschen Gesetz: Schnitt 0:40, die letzten zwei schneller
+  await page.evaluate(() => localStorage.setItem('lernen-demo-trainer', JSON.stringify({
+    stufe: 1, wahl: ['ohm'], fort: {}, fehler: {}, gesehen: { ohm: true }, zeiten: { rf_ohm: [[40, 1], [44, 2], [42, 3], [30, 4], [28, 5]] },
+  })));
+  await page.reload();
+  await bereich(page, 'trainer').click();
+  await expect(page.locator('[data-tthema="ohm"] .tempo')).toHaveText('0:40 schneller');
+  await expect(page.locator('[data-tthema="reihe"] .tempo')).toHaveCount(0);
+  await expect(page.locator('[data-tzeit="0"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-tzeit="1"]').click();
+  await expect(page.locator('[data-tzeit="1"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-tlos]').click();
+  // In Stufe 1 wechseln sich Rechnung und Aussage ab. Die Rechnung hat noch keine eigene Zeit: Schätzung mal 2
+  if (await page.locator('[data-tloes]').count()) {
+    await expect(page.locator('.t-meta')).toContainText('Ziel etwa 2 Min.');
+    await page.locator('[data-tloes]').click();
+    await expect(page.locator('.t-zeit')).toContainText('für den Schnitt zählt nur der erste Versuch');
+    await page.locator('[data-tnaechste]').click();
+  }
+  await expect(page.locator('[data-trf="1"]')).toBeVisible();
+  await expect(page.locator('.t-meta')).toContainText('Ziel 0:40, dein Schnitt');
+  await page.clock.fastForward(50_000);
+  await expect(page.locator('#tuhr')).toHaveText(/^0:5\d$/);
+  await expect(page.locator('.trainer .uhr')).toHaveClass(/knapp/);
+  // Im Hintergrund steht die Uhr
+  const sichtbar = an => page.evaluate(v => {
+    Object.defineProperty(document, 'hidden', { value: !v, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, an);
+  await sichtbar(false);
+  await page.clock.fastForward(300_000);
+  await sichtbar(true);
+  await expect(page.locator('#tuhr')).toHaveText(/^0:5\d$/);
+  // Richtig im ersten Versuch: die Zeit zählt und ist langsamer als der Schnitt
+  const frage = await page.locator('.trainer .stamm p').innerText();
+  const richtig = await page.evaluate(f => window.DRILL.RF.ohm.find(s => s[0] === f)[1], frage);
+  await page.locator(`[data-trf="${richtig ? 1 : 0}"]`).click();
+  await expect(page.locator('.t-zeit')).toContainText(/^Zeit 0:5\d · dein Schnitt 0:40 · langsamer$/);
+  const zeiten = await page.evaluate(() => JSON.parse(localStorage.getItem('lernen-demo-trainer')).zeiten.rf_ohm);
+  expect(zeiten).toHaveLength(6);
+  expect(zeiten[5][0]).toBeGreaterThanOrEqual(50);
+  expect(zeiten[5][0]).toBeLessThan(60);
+  // «Auf Zeit» bleibt nach dem Neuladen, das Thema zeigt den neuen Schnitt
+  await page.reload();
+  await bereich(page, 'trainer').click();
+  await expect(page.locator('[data-tzeit="1"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-tthema="ohm"] .tempo')).toContainText('0:42');
 });
 
 test('Fallen: eigene Fehler aus der Fallenliste', async ({ page }) => {

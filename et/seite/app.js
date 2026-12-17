@@ -18,7 +18,7 @@ let qmodus = 'pruefung';
 let qwahl = null;     // gewähltes Quiz
 let anker = null;
 let uhr = null;
-let tp = null;        // Trainer, bleibt gespeichert: Stufe, Themenwahl, Fortschritt, offene Fehler, gesehene Erklärungen
+let tp = null;        // Trainer, bleibt gespeichert: Stufe, Themenwahl, Fortschritt, offene Fehler, gesehene Erklärungen, Zeiten
 let tz = null;        // Trainer, nur diese Sitzung: Ansicht, Aufgabe, Warteschlange, Zähler von heute
 let tuhr = null;
 let wahl = null;      // Meine Themen: gewählte Themen-IDs als Set, null heisst alle
@@ -862,15 +862,55 @@ const STUFE_TXT = { 1: 'Kleine Schritte, oft Richtig oder Falsch.', 2: 'Einzelne
 const VERD = { sauber: 'Richtig, ohne Hilfe.', tipp: 'Richtig, mit Tipp.', zweiter: 'Im zweiten Versuch richtig.', falsch: 'Noch nicht sicher.' };
 const RANG = { sauber: 0, tipp: 1, zweiter: 2, falsch: 3 };
 const TEIL = 'abcdef';
-const T_TASTEN = ['tfehlerstart', 'tzurueck', 'tkarten', 'tlos', 'tfehler', 'tnaechste', 'tstufe', 'tthema', 'twahl', 'treset', 'tweiter', 'ttipp', 'tloes', 'trf', 'topt'];
-const trainerLeer = () => ({ stufe: 1, wahl: [], fort: {}, fehler: {}, gesehen: {} });
+const T_TASTEN = ['tfehlerstart', 'tzurueck', 'tkarten', 'tlos', 'tfehler', 'tnaechste', 'tstufe', 'tthema', 'twahl', 'treset', 'tzeit', 'tweiter', 'ttipp', 'tloes', 'trf', 'topt'];
+const trainerLeer = () => ({ stufe: 1, wahl: [], fort: {}, fehler: {}, gesehen: {}, zeiten: {} });
 const sitzungLeer = () => ({ ansicht: 'start', modus: 'normal', queue: [], heute: { sauber: 0, tipp: 0, falsch: 0 }, letzte: null, gen: null, thema: null,
-  stufe: 1, item: null, teile: [], zst: [], teil: 0, t0: 0, t1: 0, karteOffen: false, ersatz: false, loeschen: false, starte: false, neu: false });
+  stufe: 1, item: null, teile: [], zst: [], teil: 0, t0: 0, t1: 0, pause: 0, weg: 0, ziel: null, zeit: null, karteOffen: false, ersatz: false, loeschen: false, starte: false, neu: false });
 const speichereTrainer = () => S.schreiben('trainer', tp);
 const themaVon = id => D.trainer?.themen.find(t => t.id === id);
 const fortVon = (th, st) => ((tp.fort[th] || {})[st]) || { n: 0, ok: 0, serie: 0 };
 const waehle = a => a[Math.floor(Math.random() * a.length)];
 const heuteText = () => `Heute: ${tz.heute.sauber} ohne Hilfe, ${tz.heute.tipp} mit Tipp, ${tz.heute.falsch} zum Wiederholen.`;
+
+// Zeit im Trainer. Standard «In Ruhe»: keine Uhr, die Zeit kommt erst nach der Lösung. «Auf Zeit» (eine Einstellung
+// für alle Module) zeigt Uhr und Zielzeit. Die Uhr steht, solange die Seite im Hintergrund oder ein anderer Bereich offen ist.
+const AUF_ZEIT = 'lernen.aufzeit';
+const aufZeit = () => { try { return localStorage.getItem(AUF_ZEIT) === '1'; } catch { return false; } };
+const setzeAufZeit = an => { try { if (an) localStorage.setItem(AUF_ZEIT, '1'); else localStorage.removeItem(AUF_ZEIT); } catch { /* ohne Speicher geht es auch */ } };
+const ZEIT_MAX = 30 * 60;   // länger (Aufgabe offen gelassen) zählt nicht für den Schnitt
+const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const mmss = s => { const r = Math.floor(s); return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}`; };
+// Schnitt eines Aufgabentyps: Median der letzten fünf Zeiten, ab drei Lösungen im ersten Versuch
+const schnittVon = liste => (liste.length >= 3 ? median(liste.slice(-5).map(e => e[0])) : null);
+const laeuft = () => tz && tz.ansicht === 'aufgabe' && tz.item && !tz.t1;
+const aktivMs = () => (tz.t1 || tz.weg || Date.now()) - tz.t0 - (tz.pause || 0);
+function uhrHalten() { if (laeuft() && !tz.weg) tz.weg = Date.now(); }
+function uhrWeiter() { if (tz?.weg) { tz.pause = (tz.pause || 0) + Date.now() - tz.weg; tz.weg = 0; } }
+document.addEventListener('visibilitychange', () => { if (document.hidden) uhrHalten(); else if (location.hash === '#trainer') uhrWeiter(); });
+// Zielzeit: dein Schnitt, sonst die Schätzung aus den Notizen mal 2 (mindestens eine Minute)
+function zielZeit() {
+  const eigen = schnittVon(tp.zeiten[tz.gen] || []);
+  return eigen ? { sek: eigen, eigen: true } : { sek: Math.max(60, Math.round(2 * (tz.item.min || 2) * 60)), eigen: false };
+}
+const zielText = () => (tz.ziel.eigen ? `Ziel ${mmss(tz.ziel.sek)}, dein Schnitt` : `Ziel etwa ${fmt(tz.ziel.sek / 60)} Min.`);
+function zeitText() {
+  const z = tz.zeit, t = `Zeit <span class="zahl">${mmss(z.sek)}</span>`;
+  if (!z.zaehlt) return `${t} · für den Schnitt zählt nur der erste Versuch`;
+  if (z.sek > ZEIT_MAX) return `${t} · über 30 Minuten zählen nicht für den Schnitt`;
+  if (z.vorher === null) return `${t} · ${z.n ? 'deinen Schnitt zeigt der Trainer ab drei Lösungen' : 'deine erste Zeit für diesen Aufgabentyp'}`;
+  const v = z.sek / z.vorher;
+  return `${t} · dein Schnitt <span class="zahl">${mmss(z.vorher)}</span>${v <= 0.9 ? ' · schneller' : v >= 1.1 ? ' · langsamer' : ''}`;
+}
+// Tempo pro Thema in der gewählten Stufe: Median der letzten fünf Zeiten; Trend aus den Aufgabentypen mit mindestens
+// vier Zeiten, die letzten zwei gegen die vier davor, ab zehn Prozent Unterschied
+function tempoVon(t) {
+  const listen = (t['s' + tp.stufe] || []).map(g => tp.zeiten[g] || []);
+  const alle = listen.flat().sort((a, b) => a[1] - b[1]);
+  if (alle.length < 3) return null;
+  const q = listen.filter(l => l.length >= 4).map(l => median(l.slice(-2).map(e => e[0])) / median(l.slice(-6, -2).map(e => e[0])));
+  const r = q.length ? median(q) : 1;
+  return { sek: median(alle.slice(-5).map(e => e[0])), trend: r <= 0.9 ? 'schneller' : r >= 1.1 ? 'langsamer' : '' };
+}
 const kapName = nr => { if (D.trainer?.kapitel?.[nr]) return D.trainer.kapitel[nr]; const k = D.kapitel.find(x => x.nr === nr); return `Kapitel ${nr}${k ? `: ${k.titel}` : ''}`; };
 const sanft = () => (bewegung ? 'smooth' : 'auto');
 
@@ -951,8 +991,11 @@ function themaKnopf(t) {
   const g = fortVon(t.id, tp.stufe), an = tp.wahl.includes(t.id), serie = Math.min(g.serie, 3);
   const zusatz = g.serie >= 3 ? '<em>sitzt</em>' : g.n ? `<small class="zahl">${g.ok}/${g.n}</small>` : '';
   const ohne = tp.stufe === 3 && !t.s3.length ? '<small>ohne Kette</small>' : '';
-  return `<button class="thema" data-tthema="${esc(t.id)}" aria-pressed="${an}" aria-label="${esc(t.text)}, ${serie} von 3 in Folge${g.serie >= 3 ? ', sitzt' : ''}">`
-    + `<span class="tn">${t.name}</span><span class="serie" aria-hidden="true">${[0, 1, 2].map(i => `<i${i < serie ? ' class="v"' : ''}></i>`).join('')}</span>${zusatz}${ohne}</button>`;
+  const tempo = tempoVon(t);
+  const zeitTxt = tempo ? `<small class="tempo">${ic('timer')}<span class="zahl">${mmss(tempo.sek)}</span>${tempo.trend ? ` ${tempo.trend}` : ''}</small>` : '';
+  const zeitLabel = tempo ? `, Schnitt ${mmss(tempo.sek)}${tempo.trend ? `, ${tempo.trend}` : ''}` : '';
+  return `<button class="thema" data-tthema="${esc(t.id)}" aria-pressed="${an}" aria-label="${esc(t.text)}, ${serie} von 3 in Folge${g.serie >= 3 ? ', sitzt' : ''}${zeitLabel}">`
+    + `<span class="tn">${t.name}</span><span class="serie" aria-hidden="true">${[0, 1, 2].map(i => `<i${i < serie ? ' class="v"' : ''}></i>`).join('')}</span>${zusatz}${zeitTxt}${ohne}</button>`;
 }
 
 function trainerStart() {
@@ -968,6 +1011,7 @@ function trainerStart() {
   const gp = quizVon('generalprobe');
   const w = tp.wahl.filter(id => sicht.some(t => t.id === id)).length;
   const heuteN = tz.heute.sauber + tz.heute.tipp + tz.heute.falsch;
+  const mitTempo = sicht.some(t => tempoVon(t));
   haupt.innerHTML = `<div class="wrap"><div class="trainer t-start">
 <header class="seitenkopf"><h1>Trainer</h1><p>Jede Aufgabe kommt mit neuen Zahlen. Liegst du daneben, siehst du deinen Denkfehler und einen Tipp, dann hast du einen zweiten Versuch.</p>${themenLink()}</header>
 ${nf ? `<div class="co co-danger"><p class="co-titel">${nf} ${nf === 1 ? 'Aufgabentyp' : 'Aufgabentypen'} heute offen</p><p>Aus früheren Durchgängen. Jeder kommt mit neuen Zahlen wieder, bis du ihn ohne Hilfe löst, und danach nach 1, 3 und 7 Tagen.</p>
@@ -975,9 +1019,11 @@ ${nf ? `<div class="co co-danger"><p class="co-titel">${nf} ${nf === 1 ? 'Aufgab
     : geplant ? `<p class="leise t-plan">${geplant} ${geplant === 1 ? 'Aufgabentyp kommt' : 'Aufgabentypen kommen'} nach Plan wieder, heute keiner.</p>` : ''}
 <h2 class="klein">Stufe</h2>
 <div class="modi drei" role="group" aria-label="Stufe">${[1, 2, 3].map(s => `<button class="modus" data-tstufe="${s}" aria-pressed="${tp.stufe === s}"><b>${s} ${STUFEN[s]}</b><span>${STUFE_TXT[s]}</span></button>`).join('')}</div>
+<h2 class="klein">Zeit</h2>
+<div class="modi" role="group" aria-label="Zeit"><button class="modus" data-tzeit="0" aria-pressed="${!aufZeit()}"><b>In Ruhe</b><span>Ohne Uhr. Deine Zeit siehst du nach der Lösung.</span></button><button class="modus" data-tzeit="1" aria-pressed="${aufZeit()}"><b>Auf Zeit</b><span>Mit Uhr und Zielzeit. Das Ziel lernt von deinen Lösungen.</span></button></div>
 <div class="themen-kopf"><h2 class="klein">Themen</h2><div class="knopfreihe"><button class="knopf zweit klein" data-twahl="alle">Alle</button><button class="knopf zweit klein" data-twahl="keine">Keine</button></div></div>
 ${kaps.map(k => `<h3 class="kap-titel">${esc(kapName(k))}</h3><div class="themen">${sicht.filter(t => t.kap === k).map(themaKnopf).join('')}</div>`).join('')}
-<p class="leise t-legende">Die Punkte zeigen, wie oft du ein Thema in dieser Stufe zuletzt ohne Hilfe gelöst hast. Drei in Folge: sitzt.${heuteN ? ` ${heuteText()}` : ''}</p>
+<p class="leise t-legende">Die Punkte zeigen, wie oft du ein Thema in dieser Stufe zuletzt ohne Hilfe gelöst hast. Drei in Folge: sitzt.${mitTempo ? ' Die Uhr zeigt deinen Schnitt in dieser Stufe, dazu «schneller» oder «langsamer» als früher.' : ''}${heuteN ? ` ${heuteText()}` : ''}</p>
 <div class="knopfreihe"><button class="knopf zweit" data-tkarten>${ic('book-open')} Erklärkarten lesen</button></div>
 <div class="q-unten rechts"><button class="knopf akzent" data-tlos${w ? '' : ' disabled'}>${w ? `Los mit ${w} ${w === 1 ? 'Thema' : 'Themen'}` : 'Zuerst Themen wählen'} ${ic('arrow-right')}</button></div>
 ${gp ? `<section class="t-probe"><h2 class="klein">Probe</h2><p>Wenn die Themen in Stufe 2 und 3 sitzen: Generalprobe mit ${gp.fragen.length} Aufgaben in ${gp.minuten} Minuten.</p>
@@ -1033,14 +1079,15 @@ function teilHtml(p, i, kette) {
   return o + '</section>';
 }
 
-const uhrText = () => { const s = Math.floor(((tz.t1 || Date.now()) - tz.t0) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const uhrText = () => mmss(aktivMs() / 1000);
 function startTUhr() {
   stopTUhr();
+  if (!aufZeit()) return;
   const tick = () => {
     const el = document.getElementById('tuhr');
     if (!el || tz.ansicht !== 'aufgabe' || !tz.item) return stopTUhr();
     el.textContent = uhrText();
-    el.parentElement.classList.toggle('knapp', ((tz.t1 || Date.now()) - tz.t0) / 1000 > tz.item.min * 60);
+    el.parentElement.classList.toggle('knapp', !!tz.ziel && aktivMs() / 1000 > tz.ziel.sek);
   };
   tick();
   if (!tz.t1) tuhr = setInterval(tick, 1000);
@@ -1052,8 +1099,8 @@ function trainerAufgabe() {
   const taste = tz.zst.every(z => z.fertig) ? `<button class="knopf akzent" data-tnaechste>Nächste Aufgabe ${ic('arrow-right')}</button>`
     : tz.zst[tz.teil].fertig ? `<button class="knopf akzent" data-tweiter>Weiter zu Teil ${TEIL[tz.teil + 1]} ${ic('arrow-right')}</button>` : '';
   haupt.innerHTML = `<div class="wrap"><div class="trainer">
-<div class="q-kopf"><button class="knopf zweit klein" data-tzurueck>${ic('arrow-left')} Themen</button><span class="uhr">${ic('timer')}<span class="zahl" id="tuhr">${uhrText()}</span></span></div>
-<p class="t-meta"><b>${t ? t.name : ''}</b>${t ? `<span>${esc(t.skript)}</span>` : ''}<span>Stufe ${tz.stufe} ${STUFEN[tz.stufe]}</span>${q.min ? `<span>etwa ${fmt(q.min)} Min.</span>` : ''}${q.pkt ? `<span>${pktText(q.pkt)}</span>` : ''}</p>
+<div class="q-kopf"><button class="knopf zweit klein" data-tzurueck>${ic('arrow-left')} Themen</button>${aufZeit() ? `<span class="uhr">${ic('timer')}<span class="zahl" id="tuhr">${uhrText()}</span></span>` : ''}</div>
+<p class="t-meta"><b>${t ? t.name : ''}</b>${t ? `<span>${esc(t.skript)}</span>` : ''}<span>Stufe ${tz.stufe} ${STUFEN[tz.stufe]}</span>${aufZeit() && tz.ziel ? `<span>${zielText()}</span>` : ''}${q.pkt ? `<span>${pktText(q.pkt)}</span>` : ''}</p>
 ${tz.modus === 'fehler' ? '<p class="hinweis">Fehler wiederholen: derselbe Aufgabentyp mit neuen Zahlen.</p>' : ''}
 ${tz.ersatz ? '<p class="hinweis">Für dieses Thema gibt es keine Kette, darum kommt eine Aufgabe aus Stufe 2.</p>' : ''}
 <details class="co erklaert" id="erklaert"${tz.karteOffen ? ' open' : ''}><summary>Kurz erklärt: ${t ? t.name : ''}</summary><div class="co-inhalt">${karteInhalt(tz.thema)}</div></details>
@@ -1061,7 +1108,7 @@ ${tz.ersatz ? '<p class="hinweis">Für dieses Thema gibt es keine Kette, darum k
 ${kette ? `<h2 class="kt">${tx(q.titel)}</h2>${q.svg ? `<figure class="t-bild">${q.svg}</figure>` : ''}<p class="fig">${tx(q.fig)}</p>` : ''}
 ${tz.teile.map((p, i) => (i <= tz.teil ? teilHtml(p, i, kette) : '')).join('')}
 </div>
-${taste ? `<div class="q-unten rechts">${taste}</div>` : ''}
+${taste ? `<div class="q-unten${tz.zeit ? '' : ' rechts'}">${tz.zeit ? `<p class="t-zeit">${zeitText()}</p>` : ''}${taste}</div>` : ''}
 <p class="leise heute">${heuteText()}</p>
 </div></div>`;
   tz.neu = false;
@@ -1071,6 +1118,7 @@ ${taste ? `<div class="q-unten rechts">${taste}</div>` : ''}
 function zeigeTrainer() {
   if (!D.trainer) return start();
   stopTUhr();
+  uhrWeiter();
   if (tz.starte) { tz.starte = false; tz.modus = 'fehler'; return neueAufgabe(); }
   if (tz.ansicht === 'aufgabe' && tz.item) {
     if (window.katex) return trainerAufgabe();
@@ -1091,6 +1139,7 @@ function neueAufgabe() {
   const T = D.trainer;
   // Fehler zu Aufgabentypen, die es nicht mehr gibt, fallen weg
   for (const g of Object.keys(tp.fehler)) if (!window.DRILL.GEN[g] || !themaVon(tp.fehler[g].thema)) delete tp.fehler[g];
+  for (const g of Object.keys(tp.zeiten)) if (!window.DRILL.GEN[g]) delete tp.zeiten[g];
   let gen, thema, st = tz.modus === 'fehler' ? null : tp.stufe;
   tz.ersatz = false;
   const dran = tz.queue.findIndex(x => x.in <= 0);
@@ -1120,7 +1169,7 @@ function neueAufgabe() {
   tz.item = JSON.parse(JSON.stringify(window.DRILL.erzeuge(gen)).split('\\\\frac').join('\\\\dfrac'));
   tz.teile = tz.item.typ === 'kette' ? tz.item.teile : [tz.item];
   tz.zst = tz.teile.map(() => ({ w1: null, w2: null, tipp: 0, rf: null, fertig: false, ergebnis: null }));
-  tz.teil = 0; tz.t0 = Date.now(); tz.t1 = 0; tz.karteOffen = !tp.gesehen[thema]; tz.neu = true;
+  tz.teil = 0; tz.t0 = Date.now(); tz.t1 = 0; tz.pause = 0; tz.weg = 0; tz.zeit = null; tz.ziel = zielZeit(); tz.karteOffen = !tp.gesehen[thema]; tz.neu = true;
   tp.gesehen[thema] = true;
   speichereTrainer();
   tz.ansicht = 'aufgabe';
@@ -1147,7 +1196,12 @@ function buchen() {
     if (e.n > 0) e.n--;
     else if (faellig(e)) { e.s = (e.s || 0) + 1; if (e.s >= PLAN_FEHLER.length) delete tp.fehler[tz.gen]; else e.f = planTag(PLAN_FEHLER[e.s]); }
   }
+  uhrWeiter();
   tz.t1 = Date.now();
+  // Zeit nur für Lösungen im ersten Versuch (mit oder ohne Tipp) und höchstens 30 Minuten; die letzten zehn bleiben
+  const sek = Math.round(aktivMs() / 1000), liste = tp.zeiten[tz.gen] || [];
+  tz.zeit = { sek, vorher: schnittVon(liste), n: liste.length, zaehlt: RANG[erg] <= 1 };
+  if (tz.zeit.zaehlt && sek >= 1 && sek <= ZEIT_MAX) tp.zeiten[tz.gen] = [...liste, [sek, Math.round(Date.now() / 60000)]].slice(-10);
   speichereTrainer();
 }
 
@@ -1172,11 +1226,12 @@ function trainerKlick(d) {
   if ('tlos' in d) { tz.modus = 'normal'; tz.queue = []; neueAufgabe(); return; }
   if ('tfehler' in d) { tz.modus = 'fehler'; neueAufgabe(); return; }
   if ('tnaechste' in d) { neueAufgabe(); return; }
-  if (d.tstufe || d.tthema || d.twahl || 'treset' in d) {
+  if (d.tstufe || d.tthema || d.twahl || 'treset' in d || 'tzeit' in d) {
     let fokus;
     if (d.tstufe) { tp.stufe = +d.tstufe; fokus = `[data-tstufe="${d.tstufe}"]`; }
     else if (d.tthema) { const id = d.tthema; tp.wahl = tp.wahl.includes(id) ? tp.wahl.filter(x => x !== id) : [...tp.wahl, id]; fokus = `[data-tthema="${id}"]`; }
     else if (d.twahl) { tp.wahl = d.twahl === 'alle' ? D.trainer.themen.filter(imThema).map(t => t.id) : []; fokus = `[data-twahl="${d.twahl}"]`; }
+    else if ('tzeit' in d) { setzeAufZeit(d.tzeit === '1'); fokus = `[data-tzeit="${d.tzeit}"]`; }
     else {
       if (tz.loeschen) { tp = trainerLeer(); tz.heute = { sauber: 0, tipp: 0, falsch: 0 }; tz.queue = []; tz.loeschen = false; } else tz.loeschen = true;
       fokus = '[data-treset]';
@@ -1243,6 +1298,7 @@ function route() {
   const m = h.match(/^kapitel-(\d+)$/);
   stopUhr();
   stopTUhr();
+  if (h !== 'trainer') uhrHalten();
   try {
     if (m) zeigeKapitel(+m[1]);
     else ({ trainer: zeigeTrainer, karten: zeigeKarten, quiz: zeigeQuiz, fallen: zeigeFallen }[h] || start)();

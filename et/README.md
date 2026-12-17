@@ -3,7 +3,7 @@
 Elektrotechnik an der FHNW lernen: eine Modulwahl und pro Modul eine Lernseite aus Simons Notizen im privaten Vault
 (`fhnw-formelsammlungen_overleaf`). Auf der Website unter `/apps/et/app/`, für Suchmaschinen gesperrt (`noindex`).
 
-Pro Modul: Start mit Prüfung und Stand, Trainer (Themen, drei Stufen, immer neue Zahlen), Karten im Stapel, Quiz
+Pro Modul: Start mit Prüfung und Stand, Trainer (Themen, drei Stufen, immer neue Zahlen, in Ruhe oder auf Zeit), Karten im Stapel, Quiz
 (Prüfung auf Zeit oder Üben mit Erklärung), Generalprobe, Fallen mit den eigenen Fehlern, Kapitel zum Nachlesen.
 Nicht nur für die Prüfung: «Meine Themen» schränkt das Lernen auf einzelne Themen ein, die eigene Prüfung zieht Fragen
 für eine wählbare Dauer, und «Heute wiederholen» bringt Karten und Fehler nach Plan zurück (siehe «Themen und
@@ -69,6 +69,14 @@ keins, warnt er.
 
 **Meine Themen** (`lernen-<kürzel>-themen`, ohne Eintrag alle) wählt man auf dem Start des Moduls. Karten, Trainer,
 eigene Prüfung und «Heute wiederholen» nehmen nur diese Themen.
+
+**Zeit im Trainer:** Standard ist «In Ruhe»: beim Rechnen keine Uhr und keine Zeitangabe, nach der Lösung die Zeit
+und der Schnitt des Aufgabentyps. «Auf Zeit» (`lernen.aufzeit`, gilt für alle Module) zeigt Uhr und Zielzeit: den
+eigenen Schnitt (Median der letzten fünf Zeiten, ab drei), sonst die Schätzung `min` aus `gen.js` mal 2, mindestens
+eine Minute. Die Uhr steht, solange die Seite im Hintergrund oder ein anderer Bereich offen ist. Gespeichert werden
+pro Aufgabentyp die letzten zehn Zeiten (`zeiten` im Stand des Trainers), nur Lösungen im ersten Versuch, mit oder
+ohne Tipp, und höchstens 30 Minuten. Die Themen zeigen in der gewählten Stufe den Schnitt der letzten fünf Zeiten und
+«schneller» oder «langsamer» (pro Aufgabentyp die letzten zwei gegen die vier davor, ab zehn Prozent).
 
 **Wiederholen nach Plan:** Karten mit «Nochmal» oder «Unsicher» kommen morgen wieder, mit «Gewusst» eine Stufe weiter
 (nach 3, 7, 14 und 30 Tagen; vor dem Termin gewusst bleibt die Stufe). Fehler aus Quiz und Trainer kommen nach 1, 3
