@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<!-- Erzeugt von scripts/spanisch.mjs aus faecher/spanisch/trainer/ (seite.html, logik.js, a1.js, programm.js).
+     Hier nichts ändern: die Quellen ändern, dann npm run spanisch. -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prüfungstrainer A1</title>
+<meta name="claude:search" content="Spanisch-Trainer im Stil der Moodle-Prüfung, ohne Login und auch offline: Tageseinheit für 15 bis 20 Minuten mit Wiederholungen nach 1, 3 und 7 Tagen, Aufgaben mit Lücken und Auswahlfeldern, Leseverstehen mit eigenen Texten, Drill ohne Ende für ganze Verbtabellen (Spanien oder Lateinamerika), einzelne Verbformen, Zahlen und Uhrzeit mit oder ohne Tageszeit, Probeprüfung mit Note, Lernstand als Datei oder Code auf ein anderes Gerät übertragen. Niveau A1 (Aula internacional Plus 1, Unidades 1 bis 6): 111 Aufgaben zu Lesen, Sich vorstellen, Berufe, Fragen, Präsens, Artikel, Adjektive, por, para, porque (Zusatz), ser, estar, hay, muy, mucho, Wetter, Kleidung, Farben, Laden, Demonstrativa, Aussehen, Familie, Possessiva, gustar, Freizeit, Zahlen, Uhrzeit, Tagesablauf, Präpositionen, Vokalwechsel, Essen (Zusatz). Sonnengelbe Kopfzeile, warmweisse Seite, weisse Karten mit Eingabefeldern im Text, dunkle Knöpfe. Ähnlich wie ein Arbeitsblatt oder ein Übungsheft.">
+<style>
+/* VOICE everyday learning: an exercise book for the week before an exam
+   IDEA the Moodle exam as a workbook page: short tasks with blanks, a grey cue after each blank, the rule pinned above
+   PICTURE white cards with blanks inline in the text, a dashed word box like a sticky note, a flat drawing for clothes
+   COLOUR a ViaTempo learning page in sun yellow: yellow band on top (deep yellow brown in dark), warm off white page,
+          white cards with hairlines, yellow tint for rules and panels, dark pill buttons; green only for right answers,
+          red only for mistakes and corrections
+   TYPE Bricolage Grotesque for headings and big numbers, Atkinson Hyperlegible for text and inputs, tabular figures
+   LAYOUT one column up to 860px: sticky yellow header with tabs, topic chips, then cards; phone the same column
+   SHARED with the ET-App of ViaTempo (apps repo, gemeinsam/lern-apps.md): fonts, radii 8/16/28, spacing in steps of 4,
+          pill buttons that press in, focus ring in ink. Change the look here, then npm run spanisch */
+:root{color-scheme:light dark;
+--bg:light-dark(#FBFAF7,#12110E);--card:light-dark(#FFFFFF,#1C1A15);--soft:light-dark(#FFF5D1,#29241A);
+--ink:light-dark(#1C1B17,#F1EDE3);--muted:light-dark(#5E594C,#B3AC9C);--line:light-dark(#E6E0CF,#383326);--line2:light-dark(#8A8474,#7A7362);
+--sun:light-dark(#FFCD2E,#3A2D00);--sunink:light-dark(#1C1B17,#FFD95C);--gelb:light-dark(#E2AE00,#C99A12);
+--rojo:light-dark(#B3361F,#F08A78);--ok:light-dark(#2E7550,#7CC795);
+--titel:"Bricolage Grotesque",system-ui,sans-serif;--text:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+--r-s:8px;--r-m:16px;--r-l:28px;--feder:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 var(--text);overflow-x:clip}
+h1,h2,h3{font-family:var(--titel);letter-spacing:-.01em}
+.top{position:sticky;top:0;z-index:5;background:var(--sun);color:var(--sunink);border-bottom:1px solid color-mix(in srgb,var(--sunink) 16%,transparent)}
+.bar{max-width:860px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.brand h1{font:600 24px/1.05 var(--titel);margin:0}
+.brand p{margin:4px 0 0;font-size:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tab,.tgl{min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--sunink);background:transparent;color:var(--sunink);font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:transform .15s var(--feder),background-color .15s}
+.tab[aria-pressed=true]{background:var(--sunink);color:var(--sun)}
+.tgl{font-weight:400}
+.tab .kurz{display:none}
+.tab:active,.tgl:active,.btn:active,.chip:active,.bw:active,.key:active{transform:scale(.97)}
+/* «Alle Apps» zurück zu ViaTempo: der Bau dort (sprachen/bau.mjs) setzt den Link für den Platzhalter ALLE-APPS ein,
+   allein bleibt der Kopf ohne. Nur das Symbol (Name für Screenreader und als Tooltip), wie in den Lernseiten von
+   ViaTempo. Unter 800 px oben rechts neben dem Titel, breiter ganz rechts nach den Tabs. */
+.alle-apps{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0 -11px 0 auto;border-radius:50%;color:var(--sunink);transition:background-color .15s,transform .15s var(--feder)}
+.alle-apps:hover{background:color-mix(in srgb,var(--sunink) 12%,transparent)}
+.alle-apps:active{transform:scale(.94)}
+.alle-apps svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.alle-apps span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(min-width:800px){.alle-apps{order:1;margin-left:-8px}.tabs{margin-left:auto}.keys{order:2}}
+.timer{font-weight:700;font-variant-numeric:tabular-nums;padding:0 4px}
+.timer.late{text-decoration:underline}
+.keys{display:flex;flex-wrap:wrap;gap:4px;width:100%}
+.key{min-width:36px;min-height:36px;border-radius:var(--r-s);border:1px solid color-mix(in srgb,var(--sunink) 35%,transparent);background:var(--card);color:var(--ink);font:inherit;font-size:16px;cursor:pointer;transition:transform .15s var(--feder)}
+main{max-width:860px;margin:0 auto;padding:24px 16px 64px}
+.hint{color:var(--muted);font-size:15px;margin:4px 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 14px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;transition:transform .15s var(--feder),background-color .15s}
+.chip small{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip[aria-pressed=true] small{color:inherit;opacity:.8}
+.card{border:1px solid var(--line);border-radius:var(--r-m);background:var(--card);padding:20px 20px 22px;margin:0 0 24px;scroll-margin-top:140px}
+.meta{margin:0;font-size:14px;color:var(--muted)}
+.card h2{font:600 24px/1.15 var(--titel);margin:4px 0 6px}
+.inst{margin:0 0 12px;font-weight:700}
+.rule{margin:0 0 16px;padding:10px 14px;border-radius:var(--r-s);background:var(--soft);font-size:15px}
+.rule b{margin-right:8px}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:12px;border:2px dashed var(--line2);border-radius:var(--r-m)}
+.bw{min-height:40px;padding:4px 14px;border-radius:999px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;cursor:pointer;transition:transform .15s var(--feder)}
+.bw.used,.bw[aria-pressed=true]{text-decoration:line-through 2px;color:var(--muted);border-color:var(--line)}
+.txt{margin:0;line-height:2.6}
+.cue{color:var(--muted);font-style:italic}
+.ej{margin:0 0 4px;color:var(--muted)}
+.ej span{font-weight:700;margin-right:4px}
+.ej u{color:var(--ink);font-style:italic;text-decoration:underline dotted;text-underline-offset:4px}
+.bank.static{border-style:solid;border-color:var(--line);background:var(--soft)}
+.bank.static .bw{background:var(--card)}
+.figrow{display:grid;grid-template-columns:132px 1fr;gap:20px;align-items:start}
+.fig{width:132px;height:auto;display:block}
+ol.txt{padding-left:1.6em}
+.txt p{margin:0}
+.txt b{font-weight:700}
+.gp{font:inherit;font-size:16px;line-height:1.2;padding:5px 8px;margin:0 2px;border-radius:var(--r-s);border:2px solid var(--line2);background:var(--bg);color:var(--ink);max-width:100%}
+select.gp{padding:5px 4px;cursor:pointer}
+select.gp:disabled{opacity:1;color:var(--ink);cursor:default}
+.gp:focus,.gp.cur{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--gelb) 45%,transparent)}
+.gp.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--bg))}
+.gp.no{border-color:var(--rojo);background:color-mix(in srgb,var(--rojo) 8%,var(--bg))}
+.gp.shown{border-style:dashed;color:var(--muted)}
+.sol{font-style:normal;font-size:14px;line-height:1.3;color:var(--rojo);margin:0 6px 0 2px}
+.sol:empty{display:none}
+.act{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+.btn{min-height:44px;padding:8px 20px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;transition:transform .15s var(--feder),background-color .15s}
+.btn.main{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.big{min-height:52px;padding:10px 26px;font-size:18px}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.res{font-weight:700}
+.res.all{color:var(--ok)}
+.done{color:var(--ok);font-weight:700}
+.part{color:var(--rojo);font-weight:700}
+.panel{border-radius:var(--r-m);background:var(--soft);padding:20px;margin:0 0 24px}
+.panel h2{margin:0 0 8px;font:600 28px/1.1 var(--titel)}
+.panel p{margin:0 0 12px}
+.slim{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px}
+.slim p{margin:0}
+.grade{font:500 56px/1 var(--titel);font-variant-numeric:tabular-nums}
+.rows{list-style:none;padding:0;margin:8px 0 12px}
+.rows li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.rows a{color:inherit}
+.hist{padding-left:1.2em;margin:8px 0 0}
+.submit{margin:8px 0 24px}
+.empty{color:var(--muted)}
+.lese{margin:0 0 16px;padding:12px 16px;border-left:4px solid var(--gelb);border-radius:0 var(--r-s) var(--r-s) 0;background:var(--soft)}
+.lese p{margin:0 0 8px}
+.lese p:last-child{margin:0}
+.tipp{margin:0 0 16px;font-size:15px}
+.tipp summary{cursor:pointer;font-weight:700}
+.tipp ul{margin:8px 0;padding-left:1.2em}
+.tipp li{margin:4px 0}
+.tipp b{display:inline-block;min-width:4.8em}
+.tipp p{margin:0;color:var(--muted)}
+.drill .dq{font:600 36px/1.15 var(--titel);margin:8px 0 16px;overflow-wrap:anywhere}
+.drill .dq:empty{display:none}
+.dpers{display:inline-block;font:700 18px/1.4 var(--text);padding:2px 12px;border-radius:999px;background:var(--soft);vertical-align:middle}
+.drow{display:flex;flex-wrap:wrap;gap:12px}
+.dinp{flex:1 1 220px;font:inherit;font-size:20px;padding:8px 14px;border-radius:var(--r-s);border:2px solid var(--line2);background:var(--bg);color:var(--ink)}
+.dinp:focus,.dinp.cur{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--gelb) 45%,transparent)}
+.dinp.no{border-color:var(--rojo);background:color-mix(in srgb,var(--rojo) 8%,var(--bg))}
+.dinp.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--bg))}
+.vtab{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 16px;align-items:center}
+.vtab label{font-weight:700;line-height:1.25}
+.vtab .dinp{width:100%;max-width:22rem;font-size:18px;padding:6px 12px}
+.vtab .sol{grid-column:2;margin:-4px 0 2px 2px;font-size:14px}
+.dfb{min-height:1.5em;margin:12px 0 0;font-weight:700}
+.dfb.ok{color:var(--ok)}
+.dfb.no{color:var(--rojo)}
+body.exam .keys{display:none}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.top :focus-visible{outline-color:var(--sunink)}
+/* Heute: Plan des Tages mit Fortschritt, Einstellungen und Lernstand */
+.meta .tag{display:inline-block;padding:0 10px;border-radius:999px;background:var(--sun);color:var(--sunink);font-weight:700}
+.meta .tag.fertig{background:var(--ok);color:var(--bg)}
+.hstat{font-weight:700;font-variant-numeric:tabular-nums}
+.prog{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin:0 0 16px}
+.prog span{display:block;width:0;height:100%;background:var(--ok);transition:width .3s}
+.panel .lab{font-weight:700;margin:16px 0 8px}
+.einst h3{margin:24px 0 8px;font:600 20px/1.2 var(--titel)}
+.einst .chips{margin:0 0 8px}
+.einst textarea{display:block;width:100%;margin:16px 0 0;padding:8px 10px;border-radius:var(--r-s);border:1.5px solid var(--line2);background:var(--card);color:var(--ink);font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+@media(pointer:coarse){.keys{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.tab:active,.tgl:active,.btn:active,.chip:active,.bw:active,.key:active,.alle-apps:active{transform:none}}
+@media(max-width:600px){
+.bar{padding:8px 12px;gap:6px 12px}
+.brand h1{font-size:20px}
+.brand p{font-size:13px}
+.tab,.tgl{min-height:36px;padding:4px 10px;font-size:14px}
+.tabs{gap:5px}
+.tab .lang{display:none}
+.tab .kurz{display:inline}
+main{padding:16px 12px 56px}
+.card{padding:16px 14px 18px}
+.card h2{font-size:21px}
+.chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px 20px;padding:0 12px 6px;scrollbar-width:none}
+.chip{flex:none}
+.figrow{grid-template-columns:92px 1fr;gap:12px}
+.fig{width:92px}
+.drill .dq{font-size:30px}
+.grade{font-size:48px}
+.vtab{grid-template-columns:minmax(0,6.6rem) minmax(0,1fr);column-gap:10px}
+.vtab label{font-size:15px}
+}
+</style>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="zeichen.svg" type="image/svg+xml">
+<style>@font-face{font-family:"Bricolage Grotesque";src:url("schriften/bricolage-grotesque.woff2") format("woff2");font-weight:200 800;font-style:normal;font-display:swap}@font-face{font-family:"Atkinson Hyperlegible";src:url("schriften/atkinson-hyperlegible-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"Atkinson Hyperlegible";src:url("schriften/atkinson-hyperlegible-400-kursiv.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}@font-face{font-family:"Atkinson Hyperlegible";src:url("schriften/atkinson-hyperlegible-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}.via-nav{display:flex;align-items:center;gap:12px;padding:8px 16px;background:var(--sun,#FFCD2E);color:var(--sunink,#1C1B17);font:600 20px/1.1 "Bricolage Grotesque",system-ui,sans-serif}.via-nav .alle-apps{display:grid;place-items:center;width:44px;height:44px;margin:0 -11px 0 auto;border-radius:50%;color:inherit}.via-nav .alle-apps svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.via-nav .alle-apps span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.via-nav .alle-apps:focus-visible{outline:3px solid currentColor;outline-offset:2px}.vt-zeichen { flex: none; display: block; width: 32px; height: 32px; overflow: visible; --gap: var(--zeichen-grund, Canvas); --d: light-dark(var(--z-d), var(--z-l)); --m: var(--z-m); --l: light-dark(var(--z-l), color-mix(in srgb, var(--z-l), #FFFFFF 50%)); } .z-via { --z-d: #173F2C; --z-m: #2E7550; --z-l: #7CC795; } .z-taktwerk { --z-d: #7A1E14; --z-m: #C63A29; --z-l: #F08A78; } .z-lernlabor { --z-d: #13306F; --z-m: #2456C9; --z-l: #7FA6F2; } .z-kochbuch { --z-d: #6E3410; --z-m: #B9581B; --z-l: #F0A060; } .z-haushalt { --z-d: #5C1838; --z-m: #A33266; --z-l: #F28CBA; } .z-lohnrechner { --z-d: #3A2378; --z-m: #6A46C9; --z-l: #B39CF2; } .z-bewerben { --z-d: #5C4510; --z-m: #A57A12; --z-l: #E9C35B; } .z-lernen { --z-d: #0A3A4C; --z-m: #0E6F8A; --z-l: #68C6E0; } .z-sprachen { --z-d: #4D3A00; --z-m: #9A7200; --z-l: #FFCD2E; } .z-planer { --z-d: #173F2C; --z-m: #2E7550; --z-l: #7CC795; }.vt-zeichen{--zeichen-grund:var(--sun,#FFCD2E)}</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <svg class="vt-zeichen z-sprachen" viewBox="0 0 120 120" aria-hidden="true"><polyline points="11,26 11,78 60,109 109,78 109,26" fill="none" stroke-width="6" style="stroke:var(--d)"/><g stroke-width="3" stroke-linejoin="round" style="stroke:var(--gap)"><path d="M35,52 H57 Q64,52 64,59 V65 Q64,72 57,72 H44 L31,80 L36,72 H35 Q28,72 28,65 V59 Q28,52 35,52 Z" style="fill:var(--d)"/><path d="M53,64 H81 Q88,64 88,71 V79 Q88,86 81,86 H72 L76,93 L64,86 H53 Q46,86 46,79 V71 Q46,64 53,64 Z" style="fill:var(--m)"/></g><polyline points="60,46 57.89,45.65 55.88,45.02 54,44.11 52.3,42.96 50.81,41.59 49.54,40.04 48.52,38.36 47.77,36.56 47.29,34.71 47.08,32.83 47.15,30.97 47.47,29.17 48.05,27.46 48.85,25.87 49.86,24.44 51.05,23.19 52.38,22.14 53.82,21.31 55.35,20.71 56.91,20.34 58.49,20.2 60.05,20.29 61.54,20.6 62.95,21.11 64.25,21.81 65.41,22.68 66.41,23.68 67.24,24.79 67.89,25.99 68.34,27.25 68.61,28.53 68.68,29.81 68.56,31.05 68.27,32.25 67.83,33.36 67.23,34.36 66.52,35.25 65.7,36.01 64.8,36.62 63.84,37.08 62.86,37.39 61.86,37.55 60.89,37.55 59.95,37.42 59.06,37.15 58.25,36.77 57.53,36.28 56.91,35.71 56.4,35.08 56,34.4 55.72,33.69 55.56,32.97 55.51,32.27 55.57,31.59 55.73,30.95 55.97,30.38 56.29,29.87 56.66,29.43 57.09,29.08 57.53,28.81 58,28.63 58.46,28.54 58.9,28.52 59.32,28.58 59.7,28.7 60.03,28.87 60.3,29.09 60.51,29.34 60.66,29.61 60.74,29.88 60.77,30.14 60.73,30.38" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="9" style="stroke:var(--gap)"/><polyline points="60,46 57.89,45.65 55.88,45.02 54,44.11 52.3,42.96 50.81,41.59 49.54,40.04 48.52,38.36 47.77,36.56 47.29,34.71 47.08,32.83 47.15,30.97 47.47,29.17 48.05,27.46 48.85,25.87 49.86,24.44 51.05,23.19 52.38,22.14 53.82,21.31 55.35,20.71 56.91,20.34 58.49,20.2 60.05,20.29 61.54,20.6 62.95,21.11 64.25,21.81 65.41,22.68 66.41,23.68 67.24,24.79 67.89,25.99 68.34,27.25 68.61,28.53 68.68,29.81 68.56,31.05 68.27,32.25 67.83,33.36 67.23,34.36 66.52,35.25 65.7,36.01 64.8,36.62 63.84,37.08 62.86,37.39 61.86,37.55 60.89,37.55 59.95,37.42 59.06,37.15 58.25,36.77 57.53,36.28 56.91,35.71 56.4,35.08 56,34.4 55.72,33.69 55.56,32.97 55.51,32.27 55.57,31.59 55.73,30.95 55.97,30.38 56.29,29.87 56.66,29.43 57.09,29.08 57.53,28.81 58,28.63 58.46,28.54 58.9,28.52 59.32,28.58 59.7,28.7 60.03,28.87 60.3,29.09 60.51,29.34 60.66,29.61 60.74,29.88 60.77,30.14 60.73,30.38" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.6" style="stroke:var(--l)"/></svg><div class="brand"><h1 id="titel">Prüfungstrainer A1</h1><p id="sum"></p></div>
+    <a class="alle-apps" href="../../" title="Alle Apps"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span>Alle Apps</span></a>
+    <nav class="tabs" aria-label="Ansicht">
+      <button class="tab" data-tab="heute">Heute</button>
+      <button class="tab" data-tab="ueben">Üben</button>
+      <button class="tab" data-tab="drill">Drill</button>
+      <button class="tab" data-tab="pruef"><span class="lang">Probeprüfung</span><span class="kurz">Prüfung</span></button>
+      <button class="tgl" id="rules" data-do="rules" aria-pressed="true">Regeln: an</button>
+      <span class="timer" id="timer" hidden></span>
+    </nav>
+    <div class="keys" aria-label="Sonderzeichen"><button class="key" data-key="á">á</button><button class="key" data-key="é">é</button><button class="key" data-key="í">í</button><button class="key" data-key="ó">ó</button><button class="key" data-key="ú">ú</button><button class="key" data-key="ñ">ñ</button><button class="key" data-key="ü">ü</button><button class="key" data-key="¿">¿</button><button class="key" data-key="¡">¡</button></div>
+  </div>
+</header>
+<main id="app"></main>
+<script>
+(() => {
+// trainer/logik.js
+// Spanisch-Trainer, Logik ohne Seite: Lücken zerlegen, Antworten bewerten, Zahlen, Uhrzeit, Verben, Wiederholungen,
+// Tagesplan und Lernstand. Nur reine Funktionen, darum prüft scripts/spanisch.test.mjs sie ohne Browser.
+// scripts/spanisch.mjs setzt diese Datei vor die Niveaus (a1.js …) und programm.js.
+
+// Niveaus: jede Datei a1.js, a2.js … meldet sich mit NIVEAU({...}) an
+const NIVEAUS=[];
+function NIVEAU(n){for(const e of n.E)zerlege(e);NIVEAUS.push(n)}
+
+const GAP=/\[([^\]]+)\]/g;
+// Lücken zerlegen: [Lösung|Variante] wird ein Textfeld, [*richtig|falsch] ein Auswahlfeld (der Stern markiert die
+// Lösung). Die Auswahl steht alphabetisch, nur verdadero und falso bleiben in dieser Reihenfolge.
+function zerlege(e){
+  e.g=[];e.o=[];
+  for(const m of e.x.matchAll(GAP)){
+    const p=m[1].split("|").map(s=>s.trim()),i=p.findIndex(s=>s.startsWith("*"));
+    if(i<0){e.g.push(p);e.o.push(null);continue}
+    const o=p.map(s=>s.replace(/^\*/,""));
+    e.g.push([o[i]]);e.o.push(o[0]==="verdadero"?o:[...o].sort((a,b)=>a.localeCompare(b,"es")));
+  }
+}
+const PART=t=>t==="les"?t:"gram";
+
+// Bewerten: Gross und Klein, Satzzeichen sowie ¿ und ¡ zählen nicht, Akzente und ñ schon
+const norm=s=>String(s).toLowerCase().replace(/[¿?¡!.,;:«»"]/g," ").replace(/\s+/g," ").trim();
+const strip=s=>s.normalize("NFD").replace(/\p{M}/gu,"");
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const grade=(ok,n)=>(1+5*ok/n).toFixed(1);
+const pad=n=>String(n).padStart(2,"0");
+function judge(v,ans){
+  const g=norm(v);if(!g)return "leer";
+  const A=ans.map(norm);
+  if(A.includes(g))return "ok";
+  const a=A.find(a=>strip(a)===strip(g));
+  if(a!==undefined)return a.includes("ñ")&&!g.includes("ñ")?"enye":"akzent";
+  for(const a of A){const m=a.match(/^(me|te|se|nos|os) (.+)$/);if(m&&strip(m[2])===strip(g))return "pron"}
+  return "falsch";
+}
+// das Personalpronomen davor ist erlaubt: «yo hablo» zählt wie «hablo»
+function dStrip(v,labs){
+  const s=norm(v);
+  for(const l of labs){const p=strip(norm(l))+" ";if(strip(s).startsWith(p))return s.slice(p.length)}
+  return s;
+}
+
+// Zahlen in Buchstaben bis 1000
+const U="cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiuno veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete veintiocho veintinueve".split(" ");
+const T=",,,treinta,cuarenta,cincuenta,sesenta,setenta,ochenta,noventa".split(",");
+const H=",ciento,doscientos,trescientos,cuatrocientos,quinientos,seiscientos,setecientos,ochocientos,novecientos".split(",");
+const num=n=>n===1000?"mil":n===100?"cien":n<30?U[n]:n<100?T[Math.floor(n/10)]+(n%10?" y "+U[n%10]:""):H[Math.floor(n/100)]+(n%100?" "+num(n%100):"");
+// Uhrzeit wie im Kurs: bis :30 mit y, ab :35 mit menos und der nächsten Stunde; 1 Uhr ist «Es la una»
+function timeEs(h,m){
+  const hh=(m>30?h+1:h)%12||12,mm=m>30?60-m:m;
+  return (hh===1?"Es la una":"Son las "+num(hh))+(mm?(m>30?" menos ":" y ")+(mm===15?"cuarto":mm===30?"media":num(mm)):"");
+}
+// Tageszeit zur Stunde, die erste ist die übliche; um 19 und 20 Uhr sagt man je nach Land de la tarde oder de la noche
+const dayparts=h=>h===0?["de la noche","de la madrugada"]:h<6?["de la madrugada","de la noche"]:h<12?["de la mañana"]:h<14?["del mediodía","de la tarde"]:h<19?["de la tarde"]:h<21?["de la tarde","de la noche"]:["de la noche"];
+// alle richtigen Schreibweisen; tz: nur mit Tageszeit (de la mañana …), die zur Stunde oder zur genannten Stunde passt
+function timeVariants(h,m,tz){
+  const b=timeEs(h,m),suf=[...new Set([...dayparts(h),...dayparts((m>30?h+1:h)%24)])],out=[];
+  for(const c of m?[b]:[b,b+" en punto"]){if(!tz)out.push(c);for(const s of suf)out.push(c+" "+s)}
+  return out;
+}
+const timeSol=(h,m,tz)=>timeEs(h,m)+(tz?" "+dayparts(h)[0]:"");
+// Tageszeit am Ende einer Antwort, auch ohne ñ und Akzent getippt
+const DAYPART=/ (de la|del) (ma[nñ]ana|tarde|noche|madrugada|mediod[ií]a)$/;
+
+// Verben im Präsens
+const PERS=[["yo"],["tú"],["él","ella","usted"],["nosotros","nosotras"],["vosotros","vosotras"],["ellos","ellas","ustedes"]];
+// Lateinamerika: ustedes statt vosotros, darum fragt der Drill die Person 4 (vosotros) dort nicht ab
+const personen=v=>v==="la"?[0,1,2,3,5]:[0,1,2,3,4,5];
+const END={ar:"o as a amos áis an",er:"o es e emos éis en",ir:"o es e imos ís en"},REF="me te se nos os se".split(" ");
+const V_REG="abrir aprender bailar beber buscar caminar cantar cenar cocinar comer compartir comprar comprender correr creer desayunar descansar escribir escuchar estudiar hablar leer llegar llevar mirar nadar necesitar pagar pasear practicar recibir subir terminar tomar trabajar vender viajar visitar vivir".split(" ");
+const V_IRR={ser:"soy eres es somos sois son",estar:"estoy estás está estamos estáis están",ir:"voy vas va vamos vais van",tener:"tengo tienes tiene tenemos tenéis tienen",hacer:"hago haces hace hacemos hacéis hacen",salir:"salgo sales sale salimos salís salen",poner:"pongo pones pone ponemos ponéis ponen",traer:"traigo traes trae traemos traéis traen",ver:"veo ves ve vemos veis ven",dar:"doy das da damos dais dan",conocer:"conozco conoces conoce conocemos conocéis conocen"};
+const V_VOC={querer:"ie",pensar:"ie",cerrar:"ie",empezar:"ie",comenzar:"ie",entender:"ie",preferir:"ie",poder:"ue",volver:"ue",dormir:"ue",soñar:"ue",encontrar:"ue",recordar:"ue",almorzar:"ue",volar:"ue",jugar:"ue",pedir:"i",servir:"i",repetir:"i"};
+const V_REF={llamarse:"",levantarse:"",ducharse:"",lavarse:"",afeitarse:"",peinarse:"",maquillarse:"",despertarse:"ie",acostarse:"ue",vestirse:"i",dormirse:"ue"};
+// Vokalwechsel im Stamm bei yo, tú, él und ellos (Stiefel): der letzte Vokal e oder o ändert sich, bei jugar das u
+function conj(inf,p){
+  if(V_IRR[inf])return V_IRR[inf].split(" ")[p];
+  const ref=inf.endsWith("se"),base=ref?inf.slice(0,-2):inf,ch=(ref?V_REF[inf]:V_VOC[inf])||"";
+  let st=base.slice(0,-2);
+  if(ch&&p!==3&&p!==4){const i=st.lastIndexOf(ch!=="ue"?"e":base==="jugar"?"u":"o");st=st.slice(0,i)+ch+st.slice(i+1)}
+  return (ref?REF[p]+" ":"")+st+END[base.slice(-2)].split(" ")[p];
+}
+// Hilfe bei «Regeln: an»: das Muster, ohne die Formen zu verraten
+const V_TIP={ser:"ganz unregelmässig, jede Form auswendig",estar:"yo auf -oy, sonst Endungen wie -ar, Akzent bei tú, él, vosotros und ellos",ir:"Stamm v- mit Endungen wie -ar, yo auf -oy, vosotros ohne Akzent",tener:"yo auf -go, dazu e → ie bei tú, él und ellos, sonst wie -er",hacer:"nur yo unregelmässig (-go), sonst wie -er",poner:"nur yo unregelmässig (-go), sonst wie -er",salir:"nur yo unregelmässig (-go), sonst wie -ir",traer:"nur yo unregelmässig (-igo), sonst wie -er",conocer:"nur yo unregelmässig (-zco), sonst wie -er",ver:"Stamm v- mit Endungen wie -er, aber yo behält das e, vosotros ohne Akzent",dar:"Stamm d- mit Endungen wie -ar, yo auf -oy, vosotros ohne Akzent"};
+function vHelp(inf){
+  if(V_IRR[inf])return "unregelmässig: "+V_TIP[inf];
+  const ref=inf.endsWith("se"),base=ref?inf.slice(0,-2):inf,ch=(ref?V_REF[inf]:V_VOC[inf])||"",cl=base.slice(-2);
+  const p=[`-${cl}: ${END[cl].split(" ").join(", ")}`];
+  if(ch)p.push(`${base==="jugar"?"u":ch==="ue"?"o":"e"} → ${ch} im Stamm bei yo, tú, él und ellos, nicht bei nosotros und vosotros`);
+  if(ref)p.push("Pronomen vor dem Verb: me, te, se, nos, os, se");
+  return p.join(" · ");
+}
+
+// Tage als Text JJJJ-MM-TT in Ortszeit, lassen sich direkt vergleichen
+const tagVon=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+function plusTage(tag,n){const [y,m,d]=tag.split("-").map(Number);return tagVon(new Date(y,m-1,d+n,12))}
+
+// Wiederholen: Falsches nach 1, 3 und 7 Tagen. sr[id]={b:Stufe,d:fällig ab Tag,t:Zeit}. Ein Fehler beginnt von vorn,
+// richtig am fälligen Tag führt eine Stufe weiter, nach der letzten ist die Aufgabe gelernt. Richtig vor dem fälligen
+// Tag ändert nichts. Verben aus dem Drill stehen als «v:tener» in derselben Liste.
+const SR_TAGE=[1,3,7];
+function srNach(sr,id,richtig,jetzt){
+  const heute=tagVon(jetzt),s=sr[id];
+  if(!richtig){sr[id]={b:0,d:plusTage(heute,SR_TAGE[0]),t:jetzt};return}
+  if(!s||s.d>heute)return;
+  if(s.b>=SR_TAGE.length-1)delete sr[id];
+  else sr[id]={b:s.b+1,d:plusTage(heute,SR_TAGE[s.b+1]),t:jetzt};
+}
+const faellig=(sr,heute)=>Object.keys(sr).filter(k=>sr[k].d<=heute).sort((a,b)=>sr[a].d.localeCompare(sr[b].d));
+
+// Tageseinheit: zuerst fällige Wiederholungen (die ältesten zuerst), dann neue Aufgaben reihum über die Themen
+// (Zusatz zuletzt), dann die am längsten nicht mehr geübten. schon: Aufgaben, die vorne im Plan bleiben.
+function planTag(n,S,heute,ziel,schon=[]){
+  const ids=[...schon],da=new Set(n.E.map(e=>e.id));
+  const nimm=id=>{if(ids.length<ziel&&da.has(id)&&!ids.includes(id))ids.push(id)};
+  for(const id of faellig(S.sr,heute))nimm(id);
+  const zus=n.zusatz||[];
+  for(const top of [n.top.filter(t=>!zus.includes(t[0])),n.top.filter(t=>zus.includes(t[0]))]){
+    const neu=top.map(([t])=>n.E.filter(e=>e.t===t&&!S.r[e.id]&&!S.sr[e.id]));
+    for(let i=0;neu.some(l=>i<l.length);i++)for(const l of neu)if(l[i])nimm(l[i].id);
+  }
+  n.E.filter(e=>S.r[e.id]).sort((a,b)=>S.r[a.id][2]-S.r[b.id][2]).forEach(e=>nimm(e.id));
+  return ids;
+}
+// Tage am Stück: ein Tag zählt, sobald das Tagesziel erreicht ist
+const serieNach=(s,heute)=>s.d===heute?s:{n:s.d===plusTage(heute,-1)?s.n+1:1,d:heute};
+const serieZahl=(s,heute)=>s.d===heute||s.d===plusTage(heute,-1)?s.n:0;
+
+// Lernstand: Einstellungen für alle Niveaus, in lv pro Niveau Eingaben (v), Ergebnisse (r: richtig, Lücken, Zeit),
+// Probeprüfungen (x laufend, h die letzten 10), Drill (ds), Wiederholungen (sr) und der Plan des Tages (tag)
+const ZIELE=[4,6,8,10];
+function neuerStand(){return {app:"spanisch-trainer",v:2,niv:"",rules:true,var:"es",ziel:6,serie:{n:0,d:""},lv:{}}}
+function stufe(s){
+  const o=Object.assign({cv:0,v:{},r:{},x:null,h:[],tab:"heute",top:"alle",dm:"vt",dg:"mix",du:"kurz",ds:{},sr:{},tag:null},s&&typeof s==="object"?s:{});
+  for(const k of ["v","r","ds","sr"])if(!o[k]||typeof o[k]!=="object"||Array.isArray(o[k]))o[k]={};
+  if(!Array.isArray(o.h))o.h=[];
+  return o;
+}
+// Stand des Trainers A1 bis Dezember 2026 (ein Niveau, Schlüssel spa1-luecken-v1): wird lv.a1, Aufgaben mit Fehlern
+// sind ab heute zum Wiederholen fällig
+function ausAlt(o,jetzt){
+  const G=neuerStand(),s=stufe(Object.assign({},o)),heute=tagVon(jetzt);
+  G.rules=o.rules!==false;delete s.rules;delete s.tempo;
+  for(const [id,r] of Object.entries(s.r))if(Array.isArray(r)&&r[0]<r[1]&&!s.sr[id])s.sr[id]={b:0,d:heute,t:jetzt};
+  G.niv="a1";G.lv.a1=s;return G;
+}
+// Sichern: ohne Eingaben, laufende Probeprüfung und Plan des Tages, die bleiben auf dem Gerät
+function exportStand(G,jetzt){
+  const o=JSON.parse(JSON.stringify(G));
+  for(const s of Object.values(o.lv)){delete s.v;delete s.x;delete s.tag}
+  o.gespeichert=new Date(jetzt).toISOString();
+  return o;
+}
+const kodieren=o=>{let t="";for(const c of new TextEncoder().encode(JSON.stringify(o)))t+=String.fromCharCode(c);return btoa(t)};
+// liest eine Datei oder einen Code; wirft einen Fehler, wenn es kein Lernstand ist
+function dekodieren(text){
+  const t=String(text).trim();
+  const j=t.startsWith("{")?t:new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s+/g,"")),c=>c.charCodeAt(0)));
+  const o=JSON.parse(j);
+  if(!o||o.app!=="spanisch-trainer"||!o.lv||typeof o.lv!=="object")throw new Error("Kein Lernstand des Spanisch-Trainers");
+  return o;
+}
+// Lernstand eines anderen Geräts übernehmen, ohne etwas zu verlieren: pro Aufgabe gilt das neuere Ergebnis samt
+// Wiederholung, die Probeprüfungen kommen zusammen, beim Drill zählt der Stand mit mehr Antworten, bei den Tagen am
+// Stück der neuere. Die Einstellungen kommen nur mit, wenn dieses Gerät noch keine Ergebnisse hat. Gibt zurück, wie
+// viele Ergebnisse neu dazukamen.
+function zusammen(G,F){
+  let neu=0;
+  const leer=Object.values(G.lv).every(s=>!s.r||!Object.keys(s.r).length);
+  for(const [id,f] of Object.entries(F.lv)){
+    const s=G.lv[id]=stufe(G.lv[id]),o=stufe(f);
+    const zeit=(x,k)=>Math.max(x.r[k]?x.r[k][2]||0:0,x.sr[k]?x.sr[k].t||0:0);
+    for(const k of new Set([...Object.keys(o.r),...Object.keys(o.sr)])){
+      if(zeit(o,k)<=zeit(s,k))continue;
+      neu++;
+      if(o.r[k])s.r[k]=o.r[k];
+      if(o.sr[k])s.sr[k]=o.sr[k];else delete s.sr[k];
+    }
+    const h=new Map([...s.h,...o.h].map(x=>[x.d,x]));
+    s.h=[...h.values()].sort((a,b)=>b.d-a.d).slice(0,10);
+    for(const [k,d] of Object.entries(o.ds))if(Array.isArray(d)&&(!s.ds[k]||d[1]>s.ds[k][1]))s.ds[k]=d;
+  }
+  const a=G.serie||{n:0,d:""},b=F.serie||{n:0,d:""};
+  G.serie=b.d>a.d||(b.d===a.d&&b.n>a.n)?b:a;
+  if(leer)for(const k of ["niv","rules","var","ziel"])if(k in F)G[k]=F[k];
+  return neu;
+}
+
+// trainer/a1.js
+// Spanisch A1: Aufgaben des Trainers zu Aula internacional Plus 1, Unidades 1 bis 6 (FHNW, Prüfung am 17.12.2026).
+// Neue Aufgaben unten im Katalog E ergänzen (Format steht dort), dann npm run spanisch. Bei geänderten Lücken cv
+// erhöhen: das leert die Eingaben im Browser, die Ergebnisse bleiben.
+NIVEAU((() => {
+// Themen: Lesen zuerst (Teil 2 der Prüfung beginnt damit), dann Grammatik in der Reihenfolge des Kurses
+const TOP=[["les","Lesen"],["vor","Sich vorstellen, Berufe"],["fra","Fragen"],["pre","Präsens"],["art","Artikel, Adjektive"],["por","por, para, porque (Zusatz)"],["see","ser, estar, hay"],["muy","muy, mucho"],["tie","Wetter"],["rop","Kleidung, Farben, Laden"],["dem","Demonstrativa"],["asp","Aussehen"],["fam","Familie, Possessiva"],["gus","gustar, Freizeit"],["hor","Zahlen, Uhrzeit"],["dia","Tagesablauf, Präpositionen"],["voc","Vokalwechsel"],["com","Essen (Zusatz)"]];
+const R_POR="por + Nomen (Grund): por la familia, por curiosidad · para + Infinitiv (Ziel): para aprender · porque + ganzer Satz: porque me gusta · Frage: ¿por qué? (zwei Wörter, Akzent).";
+const R_SEE="ser: was oder wie etwas ist (Berna es la capital, es bonita) · estar: wo etwas Bestimmtes liegt (el lago está cerca) · hay: dass es etwas gibt, mit un, una, Zahl, mucho oder ohne Artikel (hay un parque, hay bares) · hay bleibt immer gleich.";
+const R_MUY="muy + Adjektiv oder Adverb: muy alto, muy rápido · mucho, mucha, muchos, muchas + Nomen, passt sich an: mucho dinero, mucha agua, muchos coches, muchas casas · Verb + mucho bleibt gleich: duerme mucho · Achtung: hace mucho calor (calor ist ein Nomen).";
+const R_POS="mi, tu, su vor einem Nomen, mis, tus, sus vor mehreren · nuestro und vuestro passen sich in Genus und Zahl an: nuestra casa, vuestros coches · su heisst sein, ihr und Ihr (usted).";
+const R_GUS="me, te, le, nos, os, les + gusta (ein Ding oder ein Infinitiv) oder gustan (mehrere Dinge) · a + eine Person: le (a Pedro le gusta) · a + mehrere Personen: les · encantar funktioniert gleich.";
+const R_ROP="Die Farbe steht nach dem Nomen und passt sich an: un abrigo negro, unas botas negras · Farben auf -e oder Konsonant ändern sich nur im Plural: verde, verdes; azul, azules · rosa, naranja und lila: nur der Plural ändert sich (faldas naranjas).";
+const R_DEM="este + männliches Nomen (este jersey), esta + weibliches (esta falda), estos und estas im Plural (estos zapatos, estas gafas) · ohne Nomen zeigen sie auf Personen oder Dinge: Este es mi hermano, estas son mis primas · esto ist neutral und steht nie vor einem Nomen: ¿Qué es esto?";
+const R_LES="Erst die Fragen lesen, dann im Text die passende Stelle suchen · auf no, nunca, también, pero und Zahlen achten · eine Aussage ist falsch, sobald ein Detail nicht stimmt.";
+// Farben der Zeichnungen
+const C={rojo:"#d62828",azul:"#1d4ed8",verde:"#15803d",amarillo:"#facc15",negro:"#1b1b1b",blanco:"#ffffff",gris:"#8c8c8c",marron:"#7a4a1e",pelo:"#6b3f1d",rubio:"#e0b04a"};
+
+// Katalog im Stil der Probeprüfung auf Moodle. Felder: id, t Thema, h Titel, i Aufgabe (Auswahl mit « / » trennen),
+// r Regel, x Text mit [Lösung|Variante], l:1 nummerierte Sätze, b Wortkasten zum Antippen, w Verben zum Konjugieren,
+// ej Beispiel mit {Lösung}, f Zeichnung (Kleidung: top, tt tee/shirt/sweater, bot, bt trousers/skirt, shoe, hair, long, cap, glasses, beard).
+// Lesen: tx Lesetext («Name:» am Zeilenanfang wird fett), Fragen als Auswahl [*richtig|falsch|...] (der Stern markiert
+// die Lösung) oder als Lücke für eine Zahl oder Uhrzeit. Kein Hören: die Sprachausgabe der Browser spricht Spanisch
+// nicht zuverlässig aus.
+// Jede Lücke braucht einen eindeutigen Hinweis: Auswahl in der Anweisung, Klammer direkt nach der Lücke (Infinitiv,
+// Person, Wort auf Englisch wie in der Prüfung), Bild, Beispiel oder Wortkasten. Klammern im Text nur für Hinweise.
+// Höchstens 8 Lücken pro Aufgabe, nur gustar mit Pronomen und Verb hat 12. Zeilen mit «Name:» am Anfang sind Dialog.
+// Alles eigene Texte, nichts aus den Unterlagen oder Prüfungen kopiert.
+const E=[
+{id:"les1",t:"les",h:"Un correo de Laura",i:"Lee el correo y decide si las afirmaciones son verdaderas o falsas.",r:R_LES,l:1,tx:"¡Hola, Julia!\n¿Qué tal? Yo estoy muy bien en Valencia. Vivo en un piso pequeño en el centro con dos chicas: Carmen, que es de Granada, y Ana, que es italiana. Las dos son muy simpáticas. El piso tiene tres habitaciones, una cocina y un balcón con vistas al mar.\nTrabajo en una escuela de idiomas: por las mañanas doy clases de alemán y por las tardes estudio español. Los fines de semana voy a la playa o salgo con mis compañeras de piso.\n¿Por qué no vienes a visitarme en marzo? En primavera hace muy buen tiempo aquí.\nUn beso,\nLaura",x:"Laura vive sola. [verdadero|*falso]\nCarmen es italiana. [verdadero|*falso]\nEl piso tiene un balcón. [*verdadero|falso]\nLaura es profesora de alemán. [*verdadero|falso]\nPor las tardes Laura trabaja en la escuela. [verdadero|*falso]\nLaura invita a Julia en primavera. [*verdadero|falso]"},
+{id:"les2",t:"les",h:"Anuncios",i:"Lee los anuncios y elige la opción correcta.",r:R_LES,l:1,tx:"A. Clases de salsa para principiantes. Martes y jueves de 19:00 a 20:30. Escuela Ritmo, calle del Sol 12.\nB. Busco compañero de piso. Habitación grande, 350 euros al mes, cerca de la universidad. Pregunta por Pedro en el bar Central.\nC. Intercambio de idiomas: soy español y quiero practicar alemán. Tú me ayudas con el alemán y yo te ayudo con el español. Los miércoles en la biblioteca.\nD. Vendo bicicleta de montaña, casi nueva, de color rojo. 120 euros. Pregunta en la tienda Deportes Luna.",x:"Quieres aprender a bailar: anuncio [*A|B|C|D].\nBuscas una habitación: anuncio [A|*B|C|D].\nQuieres hablar alemán con un español: anuncio [A|B|*C|D].\nNecesitas una bici: anuncio [A|B|C|*D].\nLas clases de salsa son [*dos veces a la semana|todos los días|los fines de semana].\nLa habitación cuesta [*350 euros al mes|120 euros al mes|350 euros a la semana]."},
+{id:"les3",t:"les",h:"La rutina de Marina",i:"Lee el texto y elige la opción correcta.",r:R_LES,l:1,tx:"Me llamo Marina y soy enfermera. Trabajo en un hospital de Sevilla, casi siempre por la noche. Por eso mi rutina es un poco especial: me levanto a las dos de la tarde, como algo rápido y voy al gimnasio. A las siete ceno con mi novio. Empiezo a trabajar a las nueve de la noche y vuelvo a casa a las siete de la mañana. Me ducho y me acuesto a las ocho. Los fines de semana no trabajo y duermo por la noche, como todo el mundo.",x:"Marina se levanta [*a las dos de la tarde|a las siete de la mañana|a las ocho de la mañana].\nDespués de comer va [*al gimnasio|al hospital|a la playa].\nCena [*con su novio|sola|con sus compañeros].\nEmpieza a trabajar [*a las nueve de la noche|a las siete de la mañana|a las dos de la tarde].\nSe acuesta [*a las ocho de la mañana|a las once de la noche|a las dos de la tarde].\nLos fines de semana [*no trabaja|trabaja por la mañana|trabaja por la noche]."},
+{id:"les4",t:"les",h:"La familia de Diego",i:"Lee el texto y elige la opción correcta.",r:R_LES,l:1,tx:"Hola, soy Diego. Tengo veinticinco años y vivo en Málaga. Mi familia es bastante grande. Mis padres se llaman Antonio y Rosa. Tengo una hermana mayor, Lucía, que está casada con Hugo. Ellos tienen dos hijos: Pablo, de cinco años, y Sara, de tres. Mis abuelos, los padres de mi madre, viven en un pueblo cerca de Granada. Los domingos comemos todos juntos en casa de mis padres.",x:"Diego tiene [*25|35|52] años.\nLucía es [*la hermana|la prima|la madre] de Diego.\nHugo es [*el marido de Lucía|el hermano de Diego|el padre de Diego].\nPablo y Sara son [*los sobrinos|los hijos|los primos] de Diego.\nLos abuelos son los padres [*de Rosa|de Antonio|de Hugo].\nLos domingos comen en casa [*de los padres de Diego|de los abuelos|de Lucía]."},
+{id:"les7",t:"les",h:"Busco tándem",i:"Lee el anuncio y elige la opción correcta.",r:R_LES,l:1,tx:"¡Hola! Me llamo Sofía Martín, tengo veintiocho años y soy de Salamanca, pero vivo en Basilea desde hace un año. Soy arquitecta y trabajo en una empresa suiza. Hablo español, inglés y francés, y ahora estudio alemán.\nBusco un tándem: yo te ayudo con el español y tú me ayudas con el alemán. Me gustan mucho el cine y la música, y los fines de semana voy a la montaña. Tengo tiempo los martes y los jueves por la tarde.\n¡Escríbeme!",x:"Sofía tiene [*28|38|18] años.\nEs de [*Salamanca|Basilea|Madrid].\nEs [*arquitecta|profesora|médica].\nQuiere aprender [*alemán|francés|inglés].\nLos fines de semana [*va a la montaña|va al cine|estudia alemán].\nTiene tiempo [*los martes y los jueves|los lunes y los miércoles|los fines de semana]."},
+{id:"les6",t:"les",h:"Tom en Zúrich",i:"Lee el texto y decide si las afirmaciones son verdaderas o falsas.",r:R_LES,l:1,tx:"Me llamo Tom y vivo en Zúrich desde hace dos años. Zúrich no es la capital de Suiza, pero es la ciudad más grande del país. Está en el norte, al lado de un lago. Mi piso está cerca de la estación. En mi calle hay una panadería, dos restaurantes y una farmacia. No hay supermercado, pero hay uno a cinco minutos. La vida en Zúrich es cara, pero me gusta mucho porque hay muchos museos y la gente es muy amable.",x:"Zúrich es la capital de Suiza. [verdadero|*falso]\nZúrich está al lado de un lago. [*verdadero|falso]\nEl piso de Tom está lejos de la estación. [verdadero|*falso]\nEn la calle de Tom hay un supermercado. [verdadero|*falso]\nEn la calle hay dos restaurantes. [*verdadero|falso]\nA Tom no le gusta vivir en Zúrich. [verdadero|*falso]"},
+{id:"les8",t:"les",h:"Me presento",i:"Lee el texto y elige la opción correcta.",r:R_LES,l:1,tx:"Hola, me llamo Lucía Romero. Tengo treinta y dos años. Soy de Bilbao, pero vivo en Barcelona desde hace cinco años. Soy enfermera y trabajo en un hospital. Hablo español, euskera y un poco de inglés. Ahora estudio alemán porque quiero trabajar en Suiza. Tengo un perro que se llama Rufo.",x:"Lucía tiene [*32|23|42] años.\nEs de [*Bilbao|Barcelona|Sevilla].\nVive en [*Barcelona|Bilbao|Madrid].\nEs [*enfermera|médica|profesora].\nHabla español, euskera y un poco de [*inglés|alemán|francés].\nEstudia alemán porque [*quiere trabajar en Suiza|tiene un novio suizo|le gusta la gramática]."},
+{id:"les9",t:"les",h:"La rutina de Andrés",i:"Lee el texto y decide si las afirmaciones son verdaderas o falsas.",r:R_LES,l:1,tx:"Me llamo Andrés y trabajo en un banco. Me levanto a las seis y media y me ducho. Desayuno un café con leche y salgo de casa a las siete y cuarto. Empiezo a trabajar a las ocho. A la una y media almuerzo con mis compañeros. Vuelvo a casa a las seis. Los martes y los jueves juego al fútbol con mis amigos. Normalmente me acuesto a las once, pero los fines de semana duermo mucho.",x:"Andrés trabaja en una escuela. [verdadero|*falso]\nSe levanta a las seis y media. [*verdadero|falso]\nEmpieza a trabajar a las nueve. [verdadero|*falso]\nAlmuerza solo. [verdadero|*falso]\nJuega al fútbol dos veces a la semana. [*verdadero|falso]\nLos fines de semana duerme poco. [verdadero|*falso]"},
+{id:"les10",t:"les",h:"En la tienda de ropa",i:"Lee el diálogo. Elige la opción correcta o escribe el número con cifras.",r:R_LES,l:1,tx:"Dependiente: Buenas tardes. ¿Qué desea?\nClienta: Hola. Busco un jersey para mi padre.\nDependiente: ¿De qué color?\nClienta: Gris o azul. Es para su cumpleaños.\nDependiente: ¿Y qué talla usa?\nClienta: La L.\nDependiente: Mire, tenemos este jersey gris. Es de lana.\nClienta: Es muy bonito. ¿Cuánto cuesta?\nDependiente: Cuarenta y cinco euros.\nClienta: Perfecto, me lo llevo. ¿Puedo pagar con tarjeta?\nDependiente: Sí, claro.",x:"La clienta busca un jersey para [*su padre|su hermano|su novio].\nQuiere un jersey [*gris o azul|negro o blanco|verde o rojo].\nSu padre usa la talla [*L|M|XL].\nEl jersey cuesta [45|cuarenta y cinco] euros.\nPaga [*con tarjeta|en efectivo]."},
+{id:"les11",t:"les",h:"Números y horas",i:"Lee las frases y escribe los números y las horas con cifras (por ejemplo 16:40).",r:R_LES,l:1,tx:"El tren para Madrid sale a las nueve y veinte.\nLa entrada del museo cuesta doce euros.\nMi abuela tiene ochenta y siete años.\nLa clase de español empieza a las seis y media de la tarde.\nVivo en la calle Mayor, número ciento cuarenta y tres.\nEl supermercado cierra a las nueve menos cuarto de la noche.",x:"El tren sale a las [9:20|09:20|21:20].\nLa entrada cuesta [12] euros.\nLa abuela tiene [87] años.\nLa clase empieza a las [18:30|6:30|06:30].\nVive en el número [143].\nEl supermercado cierra a las [20:45|8:45|08:45]."},
+{id:"les12",t:"les",h:"El tiempo de hoy",i:"Lee el texto. Elige la opción correcta o escribe el número con cifras.",r:R_LES,l:1,tx:"Buenos días. Este es el tiempo para hoy. En el norte de España llueve y hace frío. En Bilbao, por ejemplo, hace ocho grados. En el centro está nublado; en Madrid hace doce grados. En el sur hace sol y muy buen tiempo: en Sevilla hace veinte grados. En la costa del Mediterráneo hace mucho viento. Y en los Pirineos nieva.",x:"En el norte [*llueve|nieva|hace sol].\nEn Bilbao hace [8] grados.\nEn Madrid [*está nublado|hace sol|llueve].\nEn Sevilla hace [20] grados.\nEn la costa del Mediterráneo [*hace viento|hace calor|está nublado].\nEn los Pirineos [*nieva|llueve|hace sol]."},
+{id:"les13",t:"les",h:"La familia de Pablo",i:"Lee el texto y decide si las afirmaciones son verdaderas o falsas.",r:R_LES,l:1,tx:"Me llamo Pablo y esta es mi familia. Mi padre se llama Ramón y es taxista. Mi madre, Elena, es profesora de inglés. Tengo dos hermanas: Marta tiene veinte años y estudia medicina, y Clara tiene quince años. Mis abuelos viven con nosotros. Mi abuelo es muy divertido y mi abuela cocina muy bien. También tenemos un gato, se llama Michi.",x:"El padre de Pablo es taxista. [*verdadero|falso]\nSu madre es profesora de alemán. [verdadero|*falso]\nPablo tiene un hermano. [verdadero|*falso]\nMarta estudia medicina. [*verdadero|falso]\nLos abuelos viven en otra ciudad. [verdadero|*falso]\nLa familia tiene un perro. [verdadero|*falso]"},
+{id:"les14",t:"les",h:"El fin de semana",i:"Lee el diálogo y elige la opción correcta.",r:R_LES,l:1,tx:"Sara: Oye, Leo, ¿qué haces los fines de semana?\nLeo: Los sábados juego al baloncesto y los domingos voy a la montaña.\nSara: ¿Y te gusta leer?\nLeo: No mucho. Prefiero ver series. ¿Y a ti?\nSara: A mí me encanta leer. También me gusta bailar: los viernes voy a clases de salsa.\nLeo: ¡Qué bien! A mí no me gusta nada bailar.",x:"Los sábados Leo [*juega al baloncesto|va a la montaña|ve series].\nLos domingos Leo [*va a la montaña|juega al baloncesto|lee].\nA Leo [*no le gusta mucho|le encanta] leer.\nA Sara le encanta [*leer|ver series|el baloncesto].\nSara va a clases de salsa los [*viernes|sábados|domingos].\nA Leo [*no le gusta nada|le encanta] bailar."},
+{id:"les15",t:"les",h:"Tres profesiones",i:"Lee los tres textos y elige la opción correcta.",r:R_LES,l:1,tx:"Me llamo Carmen y soy cocinera. Trabajo en un restaurante en el centro de Valencia. Empiezo a las once de la mañana y termino a las once de la noche. Es un trabajo difícil, pero me encanta.\nYo soy Javier y soy profesor de matemáticas en un instituto. Trabajo de lunes a viernes por la mañana. Por las tardes preparo las clases en casa.\nHola, me llamo Nuria. Soy médica y trabajo en un hospital. A veces trabajo por la noche y los fines de semana. Me gusta mi trabajo porque ayudo a la gente.",x:"Carmen es [*cocinera|camarera|médica].\nCarmen trabaja en [*un restaurante|un hotel|un hospital].\nCarmen termina a las [*once de la noche|once de la mañana|diez de la noche].\nJavier es profesor de [*matemáticas|inglés|historia].\nPor las tardes Javier [*prepara las clases|da clases|hace deporte].\nA Nuria le gusta su trabajo porque [*ayuda a la gente|gana mucho dinero|trabaja poco]."},
+{id:"les16",t:"les",h:"Un mensaje de Jorge",i:"Lee el mensaje. Elige la opción correcta o escribe la hora con cifras.",r:R_LES,l:1,tx:"Hola, Marta, soy Jorge. ¿Quieres venir al cine esta noche? La película empieza a las nueve y cuarto. El cine está en la plaza Mayor, al lado del museo. Si quieres, antes cenamos en un restaurante italiano a las siete y media. ¡Llámame! Hasta luego.",x:"Jorge quiere ir [*al cine|al teatro|a un concierto].\nLa película empieza a las [21:15|9:15|09:15].\nEl cine está [*al lado del museo|enfrente de la estación|cerca de la playa].\nAntes quiere cenar en un restaurante [*italiano|mexicano|japonés].\nQuiere cenar a las [19:30|7:30|07:30]."},
+{id:"les17",t:"les",h:"Mi barrio",i:"Lee el texto y decide si las afirmaciones son verdaderas o falsas.",r:R_LES,l:1,tx:"Vivo en un barrio muy tranquilo. En mi calle hay una panadería, un supermercado y dos bares. La farmacia está al lado del supermercado. No hay cine, pero hay un parque muy grande. La estación de metro está a cinco minutos de mi casa.",x:"El barrio es muy tranquilo. [*verdadero|falso]\nEn la calle hay tres bares. [verdadero|*falso]\nLa farmacia está al lado del supermercado. [*verdadero|falso]\nEn el barrio hay un cine. [verdadero|*falso]\nEl parque es pequeño. [verdadero|*falso]\nEl metro está a cinco minutos. [*verdadero|falso]"},
+{id:"vor1",t:"vor",h:"Me presento",i:"Completa la presentación de Lena con los siguientes verbos. Usa cada verbo una vez.",w:["llamarse","tener","ser","vivir","trabajar","hablar","estudiar","querer"],r:"yo-Form: regelmässige Verben enden auf -o (bailo, bebo, abro) · ser und tener sind bei yo unregelmässig · bei llamarse steht me vor dem Verb · das Alter steht immer mit tener.",x:"¡Hola! Yo [me llamo] Lena y [tengo] 26 años. [Soy] alemana, de Hamburgo, pero [vivo] en Basilea. [Trabajo] de camarera en un hotel y allí [hablo] inglés con los clientes. Por las tardes [estudio] español en una academia porque [quiero] viajar por Sudamérica."},
+{id:"vor2",t:"vor",h:"Nacionalidades",i:"Escribe la nacionalidad. Atención: masculino o femenino, singular o plural.",r:"-o wird -a: argentino, argentina · Konsonant + a: holandés, holandesa (der Akzent fällt weg) · Plural mit -s oder -es: holandeses · Mann und Frau zusammen: männlicher Plural.",l:1,x:"Marco es de Roma. Es [italiano].\nClaire es de París. Es [francesa].\nAnna es de Zúrich. Es [suiza].\nTom y Kate son de Londres. Son [ingleses].\nLucía y Carmen son de Madrid. Son [españolas].\nJoão es de Lisboa. Es [portugués].\nMi amiga Lisa es de Berlín. Es [alemana]."},
+{id:"vor3",t:"vor",h:"Profesiones",i:"Completa con la profesión. Atención: masculino o femenino.",ej:"Él sirve cafés en un bar, es {camarero}.",r:"Beruf ohne Artikel: es enfermera (nicht es una enfermera) · -o wird -a: abogado, abogada · -or wird -ora: pintor, pintora · -ista bleibt gleich: el dentista, la dentista · auch el estudiante, la estudiante.",l:1,x:"Ella prepara la comida en un restaurante, es [cocinera].\nÉl arregla coches en un taller, es [mecánico].\nElla escribe artículos para un periódico, es [periodista].\nÉl corta el pelo en una peluquería, es [peluquero].\nElla diseña casas y edificios, es [arquitecta].\nÉl juega al fútbol en un club, es [futbolista|jugador de fútbol].\nElla canta en conciertos, es [cantante]."},
+{id:"vor4",t:"vor",h:"Ser, tener o llamarse",i:"Completa con la forma correcta de ser / tener / llamarse.",r:"ser: Herkunft, Beruf, Charakter · tener: Alter und Besitz · llamarse: Name, mit Pronomen davor (me, te, se, nos, os, se).",l:1,x:"Mi hermana [se llama] Sofía.\nElla [tiene] veinte años.\nMis padres [son] de Valencia.\n¿Cómo [te llamas] (tú)?\n¿Cuántos años [tienes] (tú)?\nNosotros [somos] estudiantes."},
+{id:"vor5",t:"vor",h:"Mi compañero de piso",i:"Completa la presentación de Mateo con los siguientes verbos. Usa cada verbo una vez.",w:["llamarse","tener","ser","vivir","trabajar","hablar","aprender","querer"],r:"él-Form: -ar wird -a (trabaja, habla), -er und -ir werden -e (aprende, vive) · ser: es, tener: tiene, querer: quiere · llamarse: se llama.",x:"Mi compañero de piso [se llama] Mateo y [tiene] treinta años. [Es] de Valencia, pero [vive] en Zúrich con su novia. [Trabaja] en un banco. [Habla] español, inglés y un poco de alemán. Ahora [aprende] francés porque [quiere] trabajar en Ginebra."},
+{id:"vor6",t:"vor",h:"Él o ella",i:"Escribe la profesión en masculino o en femenino.",r:"-o wird -a: el enfermero, la enfermera · -or wird -ora: el profesor, la profesora · -ista und -e bleiben gleich, nur der Artikel ändert sich: el dentista, la dentista; el estudiante, la estudiante · unregelmässig: el actor, la actriz.",l:1,x:"el profesor → la [profesora]\nla camarera → el [camarero]\nel dentista → la [dentista]\nla actriz → el [actor]\nel enfermero → la [enfermera]\nla estudiante → el [estudiante]\nel pintor → la [pintora]\nla abogada → el [abogado]"},
+{id:"fra1",t:"fra",h:"Una entrevista",i:"Completa las preguntas con las palabras del cuadro.",b:["cómo","de dónde","cuántos","dónde","a qué","cuál","qué"],r:"Fragewörter tragen immer einen Akzent · Herkunft mit de · cuánto passt sich an das Nomen an · ¿Cuál es...? für Angaben wie Name, Nummer oder Adresse.",l:1,x:"¿[Cómo] te llamas? Me llamo Iker.\n¿[De dónde] eres? Soy de Bilbao.\n¿[Cuántos] años tienes? Veintidós.\n¿[Dónde] vives? En Barcelona.\n¿[A qué] te dedicas? Soy enfermero.\n¿[Cuál] es tu número de móvil? El 612 345 789.\n¿[Qué] lenguas hablas? Español, euskera e inglés."},
+{id:"fra2",t:"fra",h:"Qué, cuál o cuáles",i:"Completa con: qué / cuál / cuáles.",r:"qué + Nomen (¿Qué libro?) und qué + Verb (¿Qué comes?) · ¿Qué es...? fragt nach einer Erklärung · cuál oder cuáles + ser oder allein, wenn man aus einer Auswahl wählt.",l:1,x:"¿[Qué] haces los fines de semana?\n¿[Cuál] es la capital de Suiza?\n¿[Cuáles] son tus colores favoritos?\n¿[Qué] idiomas hablas?\nTengo dos camisetas, una roja y una azul. ¿[Cuál] prefieres?\n¿[Qué] es esto? Es un regalo para ti."},
+{id:"fra3",t:"fra",h:"Más preguntas",i:"Completa las preguntas con las palabras del cuadro.",b:["quién","cuánto","cuántas","por qué","cuándo","a qué hora","cómo"],r:"cuánto passt sich an: cuánto dinero, cuánta agua, cuántos libros, cuántas personas · ¿Por qué? fragt (zwei Wörter, Akzent), porque antwortet · Uhrzeit: ¿A qué hora...?",l:1,x:"¿[Quién] es esa chica? Es mi prima Marta.\n¿[Cuánto] cuesta este jersey? Treinta y cinco euros.\n¿[Cuántas] horas trabajas al día? Ocho.\n¿[Por qué] estudias español? Porque quiero viajar a México.\n¿[Cuándo] es tu cumpleaños? El tres de mayo.\n¿[A qué hora] empieza la clase? A las seis y media.\n¿[Cómo] es tu novio? Es alto y muy simpático."},
+{id:"fra4",t:"fra",h:"Preguntas personales",i:"Escribe la pregunta. Trata a la persona de tú.",r:"Fragezeichen am Anfang und am Ende: ¿...? · tú-Form: -as oder -es (¿Dónde trabajas? ¿Qué comes?) · Beruf: mit dedicarse oder trabajar · Name, Nummer, Adresse: ¿Cuál es...?",l:1,x:"[¿Cómo te llamas?|¿Cuál es tu nombre?] Me llamo Ana.\n[¿De dónde eres?] Soy de Valencia.\n[¿Cuántos años tienes?] Tengo veinticinco años.\n[¿Dónde vives?] Vivo en Zúrich.\n[¿A qué te dedicas?|¿En qué trabajas?|¿Qué haces?|¿Cuál es tu profesión?] Soy enfermera.\n[¿Cuál es tu número de teléfono?|¿Cuál es tu número de móvil?|¿Cuál es tu número?|¿Cuál es tu teléfono?|¿Cuál es tu móvil?] Es el 612 345 789."},
+{id:"fra5",t:"fra",h:"En la recepción",i:"Escribe la pregunta. Trata a la persona de usted.",r:"usted wie él: ¿Dónde vive? ¿De dónde es? · mit Pronomen se: ¿Cómo se llama? ¿A qué se dedica? · Besitz mit su: ¿Cuál es su profesión? · Fragezeichen am Anfang und am Ende.",l:1,x:"[¿Cómo se llama?|¿Cómo se llama usted?|¿Cuál es su nombre?] Me llamo Ramón Gil.\n[¿De dónde es?|¿De dónde es usted?] Soy de Granada.\n[¿Dónde vive?|¿Dónde vive usted?] Vivo en Berna.\n[¿A qué se dedica?|¿A qué se dedica usted?|¿En qué trabaja?|¿En qué trabaja usted?|¿Cuál es su profesión?] Soy arquitecto.\n[¿Cuántos años tiene?|¿Cuántos años tiene usted?] Tengo cuarenta y dos años.\n[¿Qué lenguas habla?|¿Qué idiomas habla?|¿Qué lenguas habla usted?|¿Qué idiomas habla usted?] Hablo español, inglés y un poco de alemán."},
+{id:"fra6",t:"fra",h:"¿Cuánto?",i:"Completa con: cuánto / cuánta / cuántos / cuántas.",r:"cuánto passt sich an das Nomen an: cuántos hermanos, cuántas horas, cuánta agua (agua ist weiblich) · vor einem Verb bleibt es gleich: ¿Cuánto cuesta?",l:1,x:"¿[Cuántos] hermanos tienes? Dos.\n¿[Cuántas] lenguas hablas? Tres.\n¿[Cuánto] cuesta la camiseta? Quince euros.\n¿[Cuánta] agua bebes al día? Dos litros.\n¿[Cuántas] horas duermes? Siete.\n¿[Cuántos] años tiene tu abuela? Ochenta y cinco.\n¿[Cuánto] dinero necesitas? Cincuenta euros."},
+{id:"pre1",t:"pre",h:"Verbos regulares",i:"Conjuga los verbos en presente.",r:"-ar: o, as, a, amos, áis, an · -er: o, es, e, emos, éis, en · -ir: o, es, e, imos, ís, en · vosotros immer mit Akzent.",l:1,x:"Mis padres [viven] (vivir) en Lucerna.\n¿Tú [hablas] (hablar) francés?\nNosotros [comemos] (comer) a las doce.\n¿Vosotros [estudiáis] (estudiar) en la universidad?\nMi novia [trabaja] (trabajar) en un banco.\nYo [leo] (leer) el periódico por la mañana.\nUstedes [escriben] (escribir) muchos correos."},
+{id:"pre2",t:"pre",h:"Verbos irregulares",i:"Conjuga los verbos en presente. Atención: son irregulares.",r:"Nur yo unregelmässig: hacer, salir und poner enden auf -go · tener: tengo, tienes, tiene, tenemos, tenéis, tienen · ir: voy, vas, va, vamos, vais, van.",l:1,x:"Yo [hago] (hacer) deporte tres veces por semana.\nLos lunes mi hermana y yo [vamos] (ir) al gimnasio.\nLos viernes [salgo] (salir, yo) con mis amigos.\n¿Qué [haces] (hacer, tú) los domingos?\nMis primos [tienen] (tener) una casa en la playa.\n¿[Vas] (ir, tú) al cine esta noche?"},
+{id:"pre3",t:"pre",h:"Nosotros y vosotros",i:"Conjuga los verbos en presente.",r:"nosotros: -amos, -emos, -imos · vosotros: -áis, -éis, -ís, immer mit Akzent · ser ist ganz unregelmässig.",l:1,x:"¿Vosotros [vivís] (vivir) en Basilea?\nNosotros [aprendemos] (aprender) español los jueves.\n¿[Habláis] (hablar, vosotros) inglés?\n¿Qué [coméis] (comer, vosotros) normalmente?\nNosotros [somos] (ser) de Suiza.\nVosotros [tenéis] (tener) un perro muy bonito."},
+{id:"pre4",t:"pre",h:"Una familia muy activa",i:"Conjuga los verbos en presente.",r:"-ar: o, as, a, amos, áis, an · -er: o, es, e, emos, éis, en · -ir: o, es, e, imos, ís, en · «mi abuela y yo» ist nosotros · leer bei vosotros: leéis.",l:1,x:"Mi padre [corre] (correr) todas las mañanas.\nMis hermanas [bailan] (bailar) flamenco.\nYo [aprendo] (aprender) a tocar la guitarra.\n¿Tú [nadas] (nadar) en el lago en verano?\nMi abuela y yo [cocinamos] (cocinar) los domingos.\n¿Vosotros [leéis] (leer) mucho?\nMi madre [escribe] (escribir) libros para niños.\nMis primos [viven] (vivir) en el campo."},
+{id:"pre5",t:"pre",h:"Yo hago, yo pongo",i:"Conjuga los verbos en presente. Atención: son irregulares.",r:"Nur yo unregelmässig: hago, pongo, conozco, doy, veo (sonst regelmässig: haces, pones, conoces, das) · ver und dar: vosotros ohne Akzent (veis, dais) · ser, estar und tener ganz lernen.",l:1,x:"Yo [pongo] (poner) la mesa todos los días.\nYo no [conozco] (conocer) Madrid.\nYo [doy] (dar) clases de alemán.\nYo [hago] (hacer) la compra los sábados.\n¿[Veis] (ver, vosotros) la tele por la noche?\nNosotros [estamos] (estar) en la biblioteca.\nMis amigos [son] (ser) muy simpáticos.\nMi hermano [tiene] (tener) dos perros."},
+{id:"pre6",t:"pre",h:"Un correo de Pablo",i:"Conjuga los verbos en presente.",r:"yo: estoy, vivo, trabajo · tener: tenemos ohne Vokalwechsel · salir: salimos · ir: vamos · hacer: haces (nur yo hago ist unregelmässig).",x:"Hola, Elena:\n¿Qué tal? Yo [estoy] (estar) muy bien. Ahora [vivo] (vivir) en Lausana y [trabajo] (trabajar) en un hotel. Mi novia y yo [tenemos] (tener) un piso pequeño en el centro. Los fines de semana [salimos] (salir, nosotros) con amigos o [vamos] (ir, nosotros) a la montaña. ¿Y tú? ¿Qué [haces] (hacer)? ¿[Estudias] (estudiar) todavía en Madrid?\nUn abrazo,\nPablo"},
+{id:"art1",t:"art",h:"El, la, los, las",i:"Completa con el artículo: el / la / los / las.",r:"-o meist männlich, -a meist weiblich · Wörter auf -ma aus dem Griechischen sind männlich: el tema, el clima · Kurzwörter behalten das Genus: la radio, la tele · dazu einzelne Ausnahmen wie el día.",l:1,x:"[El] problema es muy difícil.\n[La] foto de mi familia está en la mesa.\n¿Dónde está [el] mapa de la ciudad?\nDespués de comer me lavo [las] manos.\n[El] idioma oficial de Chile es el español.\n[La] moto de mi hermano es roja."},
+{id:"art2",t:"art",h:"Un, una, unos, unas",i:"Completa con el artículo: un / una / unos / unas.",r:"un, una: eins von vielen, zum ersten Mal genannt · unos, unas: einige oder ein Paar (unos guantes) · hay steht mit un, una, unos, unas, nie mit el oder la.",l:1,x:"Barcelona es [una] ciudad muy grande.\nEn mi barrio hay [un] parque muy bonito.\nNecesito [unos] zapatos nuevos.\nHoy es [un] día especial: es mi cumpleaños.\nQuiero comprar [unas] gafas de sol.\nPerdone, tengo [una] pregunta."},
+{id:"art3",t:"art",h:"Concordancia",i:"Escribe la palabra entre paréntesis en la forma correcta.",r:"Das Adjektiv passt sich an das Nomen an: chico alto, chicas altas · Plural: Vokal + s, Konsonant + es · -z wird -ces: la voz, las voces · -e und Konsonant ändern sich nur im Plural: verde, verdes.",l:1,x:"Mis hermanas son muy [simpáticas] (simpático).\nEn Zúrich hay muchos [museos] (museo) [interesantes] (interesante).\nSuiza y Austria son dos [países] (país) [europeos] (europeo).\nEn mi estuche tengo tres [lápices] (lápiz) [azules] (azul).\nLos trenes suizos son muy [puntuales] (puntual)."},
+{id:"art4",t:"art",h:"El o la",i:"Completa con el artículo: el / la.",r:"-dad und -ción sind weiblich: la ciudad, la canción · Wochentage sind männlich: el lunes · Wörter auf -e einzeln lernen: el coche, la calle, la leche, la clase · el sofá ist männlich.",l:1,x:"[La] ciudad es muy grande.\n[La] canción es muy triste.\n[El] coche de mi padre es azul.\n[La] calle está cerca de la plaza.\n[El] lunes tengo clase de español.\n[La] leche está en la nevera.\n[El] sofá está en el salón.\n[La] clase de hoy es muy interesante."},
+{id:"art5",t:"art",h:"Mi calle",i:"Completa con: el / la / los / las / un / una / unos / unas.",r:"hay + un, una, unos, unas (oder ohne Artikel) · schon Genanntes oder Bekanntes: el, la, los, las · tener + un oder una: tiene un balcón · Strassen mit Namen: la calle Mayor.",x:"Vivo en [la] calle Mayor. [El] piso es pequeño, pero tiene [un] balcón muy bonito. En mi calle hay [una] farmacia y [unos] bares muy buenos. [Los] bares están al lado de la farmacia. ¿Hay [un] parque en tu barrio?"},
+{id:"art6",t:"art",h:"Del singular al plural",i:"Escribe en plural.",r:"Plural: Vokal + s, Konsonant + es · -z wird -ces: el lápiz, los lápices · der Akzent kann kommen oder gehen: el examen, los exámenes; la canción, las canciones; joven, jóvenes · das Adjektiv steht auch im Plural.",l:1,x:"el chico alto → los [chicos altos]\nla ciudad grande → las [ciudades grandes]\nel lápiz azul → los [lápices azules]\nla mujer joven → las [mujeres jóvenes]\nel examen difícil → los [exámenes difíciles]\nla canción española → las [canciones españolas]"},
+{id:"por1",t:"por",h:"Por, para, porque",i:"Completa con: por / para / porque / por qué.",r:R_POR,l:1,x:"Aprendo español [para] viajar a México.\nEstudio español [porque] mi pareja es de Perú.\nMuchas personas aprenden idiomas [por] trabajo.\n¿[Por qué] estudias español?\nVivo en Madrid [por] amor.\nNecesito un diccionario [para] hacer los deberes.\nNo voy a la fiesta [porque] estoy cansado."},
+{id:"por2",t:"por",h:"Kenji en Madrid",i:"Completa el texto con: por / para / porque / por qué.",r:R_POR,x:"Kenji es japonés y vive en Madrid [por] trabajo. Estudia español [para] hablar con sus compañeros y [porque] quiere conocer bien la ciudad. Su mujer también estudia español [para] leer libros en español. ¿Y vosotros? ¿[Por qué] estudiáis español?"},
+{id:"see1",t:"see",h:"Lucerna",i:"Completa con: es / son / está / están / hay.",r:R_SEE,l:1,x:"Lucerna [es] una ciudad suiza.\nLucerna [está] en el centro de Suiza.\nEn el centro [hay] un puente de madera muy famoso.\nLas montañas [están] muy cerca de la ciudad.\nLos restaurantes del centro [son] bastante caros.\n¿[Hay] un supermercado por aquí?"},
+{id:"see2",t:"see",h:"Hay o estar",i:"Completa con: hay / está / están.",r:R_SEE,l:1,x:"En mi calle [hay] una farmacia.\nLa farmacia [está] al lado del supermercado.\n¿Dónde [está] la estación de tren?\nEn Madrid [hay] muchos museos.\nMis llaves [están] encima de la mesa.\nEn nuestra clase [hay] doce estudiantes.\n¿Dónde [están] mis gafas?"},
+{id:"see3",t:"see",h:"Ser o estar",i:"Completa con la forma correcta de ser / estar.",r:"ser: Herkunft, Beruf, Charakter, Definition (es de Roma, es médico, es simpático) · estar: Ort und Befinden (está en casa, está contento, ¿cómo está usted?).",l:1,x:"Mi madre [es] profesora.\nYo hoy [estoy] muy cansado.\nNosotros [somos] de Berna.\n¿Dónde [estáis] vosotros?\nLa paella [es] un plato típico de Valencia.\n¿Qué tal [estás] (tú)?\nGinebra [está] en el oeste de Suiza."},
+{id:"see4",t:"see",h:"Basilea",i:"Completa con: es / son / está / están / hay.",r:R_SEE,x:"Basilea [es] una ciudad suiza. [Está] en el norte de Suiza, cerca de Alemania y de Francia. En Basilea [hay] muchos museos y un río muy grande, el Rin. El centro histórico [es] muy antiguo y las calles [son] estrechas. La universidad [está] en el centro. ¿[Hay] una buena pizzería por aquí?"},
+{id:"see5",t:"see",h:"Ser y estar",i:"Completa con la forma correcta de ser / estar.",r:"ser: wer oder wie jemand ist (Herkunft, Beruf, Charakter, Aussehen) · estar: wo jemand ist und wie es jemandem geht (cansado, contento, enfermo).",l:1,x:"Mis padres [están] en Italia.\n¿De dónde [eres] (tú)?\nHoy [estoy] (yo) un poco enfermo.\nNosotros [estamos] muy contentos con el piso nuevo.\nMi hermano [es] muy alto.\n¿Cómo [está] usted?\nVosotros [sois] muy simpáticos.\nEl libro [está] encima de la mesa."},
+{id:"see6",t:"see",h:"En casa y en el barrio",i:"Completa con: hay / está / están.",r:R_SEE,l:1,x:"En la mesa [hay] un ordenador y dos libros.\nEl ordenador [está] al lado de la lámpara.\n¿Dónde [están] las llaves?\nLas llaves [están] debajo del sofá.\nEn la nevera no [hay] leche.\n¿[Hay] un banco cerca de aquí?\nEl banco [está] en la plaza, a cinco minutos."},
+{id:"muy1",t:"muy",h:"Muy o mucho",i:"Completa con: muy / mucho / mucha / muchos / muchas.",r:R_MUY,l:1,x:"En Suiza hay [muchos] lagos.\nZúrich es una ciudad [muy] cara.\nEn invierno hay [mucha] nieve en los Alpes.\nLos trenes suizos son [muy] puntuales.\nMi abuelo tiene [muchas] fotos antiguas.\nHoy hace [mucho] frío.\nHablas español [muy] bien."},
+{id:"muy2",t:"muy",h:"Bilbao",i:"Completa el texto con: muy / mucho / mucha / muchos / muchas.",r:R_MUY,x:"Me llamo Inés y vivo en Bilbao. Es una ciudad [muy] bonita y tiene [muchos] museos. En invierno llueve [mucho]. En el centro siempre hay [mucha] gente y [muchas] tiendas pequeñas. La comida es [muy] buena."},
+{id:"muy3",t:"muy",h:"Frases cortas",i:"Completa con: muy / mucho / mucha / muchos / muchas.",r:R_MUY,l:1,x:"Mi hermano trabaja [mucho].\nTengo [mucha] hambre.\nNo tengo [mucho] tiempo.\nEstoy [muy] cansada.\nLos domingos hay [muchos] turistas en el centro.\nMis amigas leen [mucho].\nHoy hace [mucho] viento."},
+{id:"muy4",t:"muy",h:"En la montaña",i:"Completa con: muy / mucho / mucha / muchos / muchas.",r:R_MUY,x:"Este fin de semana estoy en los Alpes con [muchos] amigos. Aquí hace [mucho] frío y hay [mucha] nieve. Las montañas son [muy] altas. Comemos [mucho] queso y por la noche estamos [muy] cansados. ¡Dormimos [mucho]!"},
+{id:"muy5",t:"muy",h:"El trabajo de Pablo",i:"Completa el diálogo con: muy / mucho / mucha / muchos / muchas.",r:R_MUY,x:"Ana: ¿Qué tal tu nuevo trabajo?\nPablo: Me gusta [mucho]. Mis compañeros son [muy] simpáticos.\nAna: ¿Trabajas [muchas] horas?\nPablo: Sí, y por la noche estoy [muy] cansado.\nAna: ¿Está lejos la oficina?\nPablo: No, está [muy] cerca. Pero hay [mucho] tráfico.\nAna: ¿Y tienes [mucho] tiempo libre?\nPablo: No, pero los fines de semana duermo [mucho]."},
+{id:"muy6",t:"muy",h:"Muy, mucho, mucha",i:"Completa con muy o con la forma correcta de mucho.",r:R_MUY+" · gente und agua sind weiblich: mucha gente, mucha agua.",l:1,x:"Mi abuela tiene [muchos] (many) nietos.\nEl examen es [muy] (very) fácil.\nEn verano hay [mucha] (a lot of) gente en la playa.\nMis amigos y yo hablamos [mucho] (a lot).\nLas calles de Zúrich son [muy] (very) limpias.\nTengo [muchas] (many) preguntas.\nBebo [mucha] (a lot of) agua.\nHoy hace [muy] (very) buen tiempo."},
+{id:"tie1",t:"tie",h:"¿Qué tiempo hace?",i:"Mira los símbolos y escribe qué tiempo hace.",ej:"☀️ {Hace sol}.",r:"hace + Nomen (Wärme, Kälte, Wind) · llover und nevar sind Verben: 3. Person ohne hace · bewölkt mit estar · Gewitter und Nebel mit hay.",l:1,x:"🌧️ [Llueve|Llueve mucho].\n❄️ [Nieva|Nieva mucho].\n💨 [Hace viento|Hace mucho viento].\n☁️ [Está nublado|Hay nubes].\n🥵 [Hace calor|Hace mucho calor].\n🥶 [Hace frío|Hace mucho frío].\n⛈️ [Hay tormenta]."},
+{id:"tie2",t:"tie",h:"El clima en España",i:"Escribe la palabra en español.",r:"Jahreszeiten: nach en ohne Artikel (en otoño), sonst mit Artikel (el otoño) · Himmelsrichtungen mit Artikel: en el este, en el oeste.",x:"En España, en [verano] (summer) hace mucho calor, sobre todo en el [sur] (south). En el [norte] (north) llueve mucho. En [invierno] (winter) nieva en las montañas. La [primavera] (spring) y el [otoño] (autumn) son ideales para visitar Madrid."},
+{id:"tie3",t:"tie",h:"Hace, está, llueve, nieva",i:"Completa con: hace / está / llueve / nieva. Puedes usar las palabras más de una vez.",r:"hace + Nomen (calor, frío, sol, viento, buen tiempo) · está + Adjektiv (nublado) · llover und nevar sind eigene Verben: kein hace davor.",l:1,x:"En Sevilla, en verano, [hace] mucho calor.\nEn Londres [llueve] mucho en otoño.\nHoy el cielo [está] nublado.\nEn los Alpes [nieva] mucho en invierno.\nEn la playa [hace] viento.\nHoy [hace] muy buen tiempo."},
+{id:"tie4",t:"tie",h:"Meses y estaciones",i:"Escribe el mes o la estación en español.",r:"Monate und Jahreszeiten klein: en marzo, en verano · en + Monat oder Jahreszeit ohne Artikel · September: septiembre (auch setiembre).",l:1,x:"Mi cumpleaños es en [marzo] (March).\nEn [agosto] (August) hace mucho calor en Sevilla.\nLas vacaciones de Navidad son en [diciembre] (December).\nEn [otoño] (autumn) llueve mucho en Galicia.\nEn [primavera] (spring) hay muchas flores.\nEl curso empieza en [septiembre|setiembre] (September).\nEn [enero] (January) nieva en los Pirineos."},
+{id:"tie5",t:"tie",h:"El tiempo de mañana",i:"Mira los símbolos y completa el texto con las palabras del cuadro.",b:["llueve","hace","nieva","está","hay","sol","grados","viento"],r:"llover und nevar ohne hace: llueve, nieva · hace + Nomen: hace frío, hace sol, hace viento · está nublado · hay tormenta · Temperatur: hace 25 grados.",x:"Mañana en el norte [llueve] (🌧️) y [hace] frío. En los Pirineos [nieva] (❄️). En el centro [está] nublado (☁️) y por la tarde [hay] tormentas (⛈️). En el sur hace [sol] (☀️): en Málaga hace veinticinco [grados] (°C). En la costa hace mucho [viento] (💨)."},
+{id:"tie6",t:"tie",h:"Una llamada",i:"Completa con: hace / está / llueve / nieva. Puedes usar las palabras más de una vez.",r:"hace + Nomen (calor, frío, sol) · está + nublado · llover und nevar sind eigene Verben: llueve, nieva · Frage: ¿Qué tiempo hace?",x:"Lena: ¡Hola, Carlos! ¿Qué tiempo [hace] en Sevilla?\nCarlos: Aquí [hace] mucho calor: ¡treinta grados!\nLena: ¡Qué suerte! En Berna [llueve] (🌧️) todo el día y [hace] frío.\nCarlos: ¿Y [nieva] (❄️) también?\nLena: No, pero el cielo [está] muy nublado.\nCarlos: Pues aquí [hace] sol todos los días."},
+{id:"rop1",t:"rop",h:"La chica",i:"Mira el dibujo y completa con la ropa y los colores que lleva.",f:{top:C.amarillo,tt:"tee",bot:C.azul,bt:"skirt",shoe:C.blanco,hair:C.pelo,long:1},r:R_ROP,x:"La chica lleva una [camiseta] (T-shirt) [amarilla] y una [falda] (skirt) [azul]. Sus [zapatillas|zapatillas de deporte] (trainers) son [blancas]."},
+{id:"rop2",t:"rop",h:"El chico",i:"Mira el dibujo y completa con la ropa y los colores que lleva.",f:{top:C.verde,tt:"sweater",bot:C.gris,bt:"trousers",shoe:C.negro,hair:C.negro,cap:C.rojo},r:R_ROP,x:"El chico lleva un [jersey] (sweater) [verde] y unos [pantalones] (trousers) [grises]. Sus [zapatos] (shoes) son [negros]. En la cabeza lleva una [gorra] (cap) [roja]."},
+{id:"rop3",t:"rop",h:"Los colores",i:"Escribe el color en la forma correcta.",r:R_ROP,l:1,x:"una camisa [blanca] (white)\nunos calcetines [negros] (black)\nunas botas [marrones] (brown)\nun vestido [rojo] (red)\nunos vaqueros [grises] (grey)\nuna chaqueta [verde] (green)\nunas camisetas [rosas|rosa] (pink)\nun bolso [amarillo] (yellow)"},
+{id:"rop4",t:"rop",h:"En la tienda",i:"Completa la conversación con las palabras del cuadro.",b:["desea","busco","color","talla","cuánto","euros","tarjeta"],r:"Im Laden spricht man mit usted: ¿Qué talla usa? · ¿Cuánto cuesta? für eins, ¿Cuánto cuestan? für mehrere · bezahlen: con tarjeta oder en efectivo.",x:"Dependienta: Buenos días. ¿Qué [desea]?\nCliente: Hola. [Busco] una camiseta para mi hermano.\nDependienta: ¿De qué [color]?\nCliente: Azul o verde.\nDependienta: ¿Y qué [talla] usa?\nCliente: La M.\nDependienta: Mire, tenemos estas dos.\nCliente: ¿[Cuánto] cuesta la azul?\nDependienta: Veinticinco [euros].\nCliente: Perfecto. ¿Puedo pagar con [tarjeta]?\nDependienta: Sí, claro."},
+{id:"rop6",t:"rop",h:"En verano",i:"Mira el dibujo y completa con la ropa y los colores que lleva.",f:{top:C.rojo,tt:"tee",bot:C.azul,bt:"shorts",shoe:C.blanco,hair:C.pelo,cap:C.amarillo},r:R_ROP,x:"El chico lleva una [camiseta] (T-shirt) [roja] y unos [pantalones cortos|shorts] (shorts) [azules]. Lleva unas [zapatillas|zapatillas de deporte|deportivas] (trainers) [blancas] y una [gorra] (cap) [amarilla]."},
+{id:"rop7",t:"rop",h:"Unas botas",i:"Completa la conversación. Escribe la palabra en español.",r:"¿Cuánto cuesta? für eins, ¿Cuánto cuestan? für mehrere (costar: o wird ue) · Farben und Adjektive passen sich an: unas botas marrones, baratas · me las llevo: ich nehme sie.",x:"Dependienta: Buenas tardes. ¿Qué desea?\nCliente: Hola. Busco unas [botas] (boots) para el invierno.\nDependienta: ¿De qué color?\nCliente: [Marrones] (brown) o negras.\nDependienta: Mire, tenemos estas. Son muy cómodas.\nCliente: ¿Cuánto [cuestan] (costar)?\nDependienta: Noventa euros.\nCliente: Uf, son un poco [caras] (expensive). ¿Tiene otras más [baratas] (cheap)?\nDependienta: Sí, estas negras cuestan sesenta euros.\nCliente: Perfecto, me las [llevo] (llevar)."},
+{id:"rop5",t:"dem",h:"Este, esta, estos, estas",i:"Completa con: este / esta / estos / estas / esto.",r:"este (m), esta (f), estos (m Plural), estas (f Plural) vor einem Nomen · esto ist neutral: für etwas Unbekanntes, ohne Nomen.",l:1,x:"¿Cuánto cuesta [este] jersey?\nMe gustan mucho [estas] gafas.\n[Estos] zapatos son muy caros.\n¿Qué es [esto]?\n[Esta] camiseta es muy bonita.\n¿Tiene [esta] falda en negro?"},
+{id:"dem1",t:"dem",h:"Las fotos de Ana",i:"Ana enseña fotos de su familia. Completa con: este / esta / estos / estas.",r:R_DEM,l:1,x:"Mira, [este] es mi hermano Pablo.\n[Esta] es mi madre, se llama Rosa.\n[Estos] son mis abuelos de Sevilla.\n[Estas] son mis primas Lucía y Eva.\n¿Y [este] chico? Es mi novio, Marc.\n[Esta] foto es de mi cumpleaños."},
+{id:"dem2",t:"dem",h:"Ojo con el género",i:"Completa con: este / esta / estos / estas. Ojo con el género del nombre.",r:R_DEM+" · Achtung: el día und el mapa sind männlich, la foto ist weiblich, las gafas und los pantalones stehen im Plural.",l:1,x:"[Esta] semana trabajo mucho.\n[Este] fin de semana voy a la montaña.\n[Este] mapa es de Suiza.\n[Esta] foto es de mis vacaciones.\n[Estas] gafas son de mi padre.\n[Este] día es muy especial para mí.\n[Estos] pantalones son nuevos.\n[Esta] ciudad es muy bonita."},
+{id:"dem3",t:"dem",h:"En clase",i:"Completa con: este / esta / estos / estas / esto.",r:R_DEM,l:1,x:"¿De quién es [este] bolígrafo?\n[Estas] sillas son nuevas.\n¿Cómo se dice [esto] en español?\n[Este] ordenador no funciona.\n[Estos] libros son de Marta.\n[Esta] mochila es de Juan.\n[Estas] palabras son muy difíciles."},
+{id:"dem4",t:"dem",h:"Uno y muchos",i:"Escribe en plural.",r:R_DEM+" · Plural des Nomens: Vokal + s, Konsonant + es, -z wird -ces.",l:1,x:"este chico → [estos chicos]\nesta casa → [estas casas]\neste país → [estos países]\nesta flor → [estas flores]\neste reloj → [estos relojes]\nesta luz → [estas luces]\neste día → [estos días]"},
+{id:"dem5",t:"dem",h:"Palabras con trampa",i:"Elige la forma correcta.",r:R_DEM+" · Achtung: el idioma, el problema, el clima und el sofá sind männlich, la moto und la radio weiblich.",l:1,x:"[*Este|Esta|Estos|Estas] idioma es difícil.\n[*Esta|Este|Estos|Estas] moto es de mi hermano.\n[*Este|Esta|Estos|Estas] problema es importante.\n[*Esta|Este|Estos|Estas] radio es de mi abuelo.\n[*Este|Esta|Estos|Estas] sofá es grande.\n[*Estas|Este|Esta|Estos] fotos son de Ibiza.\n[*Este|Esta|Estos|Estas] clima es ideal para mí."},
+{id:"asp1",t:"asp",h:"Ser, tener o llevar",i:"Completa con la forma correcta de ser / tener / llevar.",r:"ser + Adjektiv: es guapo, es bajita · tener + Körpermerkmal: tiene el pelo corto, tiene los ojos verdes · llevar: Brille, Kleidung, Schmuck (lleva un sombrero) · Bart: tener oder llevar.",l:1,x:"Mi amiga Clara [es] alta y delgada.\nClara [tiene] el pelo largo y rubio.\nPara leer, Clara [lleva] gafas.\nSu novio Marcos [es] moreno y bastante bajo.\nMarcos [tiene|lleva] barba.\nLos dos [son] muy simpáticos.\nMis abuelos [tienen] los ojos azules."},
+{id:"asp2",t:"asp",h:"Mi abuelo y mi prima",i:"Escribe la palabra en español en la forma correcta.",r:"-o wird -a: alto, alta · -or wird -ora: hablador, habladora · -e bleibt: inteligente · höflich für ältere Menschen: mayor statt viejo.",x:"Mi abuelo Antonio es [mayor|viejo] (old) y [calvo] (bald). Lleva [bigote] (moustache) y es muy [divertido] (funny). Mi prima Elena es [joven] (young) y [pelirroja] (red-haired). Es muy [trabajadora] (hard-working), pero un poco [tímida] (shy)."},
+{id:"asp3",t:"asp",h:"¿Cómo es este hombre?",i:"Mira el dibujo y completa la descripción.",f:{top:C.azul,tt:"shirt",bot:C.negro,bt:"trousers",shoe:C.marron,hair:C.negro,glasses:1,beard:1},r:"tener el pelo + Länge + Farbe: tiene el pelo largo y rubio · llevar: Brille, Bart, Kleidung · Farbe nach dem Nomen, passt sich an.",x:"Este hombre tiene el pelo [corto] (short) y [negro|moreno]. Lleva [gafas] (glasses) y [barba] (beard). Lleva una [camisa] (shirt) [azul] y unos [zapatos] (shoes) [marrones]."},
+{id:"asp4",t:"asp",h:"¿Cómo es esta mujer?",i:"Mira el dibujo y completa la descripción.",f:{top:C.rojo,tt:"sweater",bot:C.negro,bt:"trousers",shoe:C.marron,hair:C.rubio,long:1,glasses:1},r:"tener el pelo + Länge + Farbe: tiene el pelo largo y rubio · llevar: Brille und Kleidung · Farbe nach dem Nomen, passt sich an.",x:"Esta mujer tiene el pelo [largo] (long) y [rubio] (blond). Lleva [gafas] (glasses). Lleva un [jersey] (sweater) [rojo] y unos [pantalones] (trousers) [negros]."},
+{id:"asp5",t:"asp",h:"Al contrario",i:"Escribe el adjetivo contrario en la forma correcta.",r:"Gegenteile: simpático und antipático, divertido und aburrido, alto und bajo, gordo und delgado, trabajador und perezoso, tímido und abierto, joven und mayor · das Adjektiv passt sich an: delgadas, divertida.",l:1,x:"Mi hermano no es antipático, es muy [simpático].\nMi abuela no es aburrida, es muy [divertida].\nCarlos no es alto, es [bajo].\nMis primas no son gordas, son [delgadas].\nMi jefe no es perezoso, es muy [trabajador].\nLaura no es tímida, es muy [abierta|extrovertida|habladora|sociable].\nMi abuelo no es joven, es [mayor|viejo]."},
+{id:"asp6",t:"asp",h:"Mi hermana Marta",i:"Escribe la palabra en español en la forma correcta.",r:"ser + Adjektiv: es baja, es delgada · tener el pelo + Form + Farbe: tiene el pelo rizado y castaño · tener los ojos + Farbe: tiene los ojos verdes · das Adjektiv passt sich an.",x:"Mi hermana Marta tiene veinte años. Es [baja|bajita] (short) y [delgada|flaca] (slim). Tiene el pelo [rizado] (curly) y [castaño|marrón] (brown). Tiene los ojos [verdes] (green). Es muy [guapa|bonita] (pretty) y [simpática|amable|maja] (nice)."},
+{id:"fam1",t:"fam",h:"La familia",i:"Completa con la palabra de la familia.",r:"-o wird -a: el hermano, la hermana · männlicher Plural für gemischte Gruppen: los hermanos (Geschwister), los hijos (Kinder).",l:1,x:"El padre de mi padre es mi [abuelo].\nLa hermana de mi madre es mi [tía].\nLos hijos de mis tíos son mis [primos].\nLa hija de mi hermano es mi [sobrina].\nYo soy el [nieto] de mis abuelos.\nLa madre de mi madre es mi [abuela].\nEl marido de mi tía es mi [tío]."},
+{id:"fam2",t:"fam",h:"Los posesivos",i:"Completa con un posesivo. La persona está entre paréntesis.",r:R_POS,l:1,x:"[Mis] padres viven en Lucerna. (yo)\n¿Cómo se llama [tu] hermana? (tú)\n[Su] coche es rojo. (él)\n[Nuestra] profesora es de Sevilla. (nosotros)\n¿Dónde está [vuestro] piso? (vosotros)\nSeñora, ¿es este [su] abrigo? (usted)\n[Nuestros] vecinos son muy simpáticos. (nosotros)\n¿Son estos [tus] libros? (tú)"},
+{id:"fam3",t:"fam",h:"La foto de Nuria",i:"Completa con: mi / mis / su / sus / nuestros.",r:R_POS,x:"Me llamo Nuria. En esta foto está toda [mi] familia. Los señores mayores son [mis] abuelos. Al lado está mi tío Luis con [sus] dos hijos. Mi prima Ana tiene un perro: [su] perro se llama Toby. Mis padres siempre dicen: «[Nuestros] hijos son muy diferentes»."},
+{id:"fam4",t:"fam",h:"La familia de Carmen",i:"Lee el texto y completa con la palabra de la familia.",tx:"Me llamo Carmen y tengo treinta años. Mis padres se llaman Pilar y Jorge. Tengo un hermano mayor, Raúl. Raúl está casado con Eva y tienen una hija, Inés.",r:"padre und madre (los padres), hijo und hija, hermano und hermana, abuelo und abuela, nieto und nieta, tío und tía · Ehepaar: marido und mujer (oder esposo und esposa).",l:1,x:"Pilar es la [madre] de Carmen.\nRaúl es el [hermano] de Carmen.\nEva es la [mujer|esposa] de Raúl.\nInés es la [hija] de Raúl y Eva.\nInés es la [nieta] de Pilar y Jorge.\nCarmen es la [tía] de Inés.\nJorge es el [abuelo] de Inés.\nPilar y Jorge son los [padres] de Raúl."},
+{id:"fam5",t:"fam",h:"En la fiesta",i:"Completa con un posesivo. Si hace falta, la persona está entre paréntesis.",r:R_POS,x:"Ana: Leo, ¿es este [tu] (tú) hermano?\nLeo: Sí, es [mi] hermano Dani.\nAna: ¿Y dónde están [tus] (tú) padres?\nLeo: [Mis] (yo) padres están de viaje.\nAna: ¿Está cerca [vuestra] (vosotros) casa?\nLeo: Sí, [nuestra] (nosotros) casa está al lado del parque.\nAna: ¿Y Dani vive con [su] novia?\nLeo: Sí, y con [sus] dos gatos."},
+{id:"fam6",t:"fam",h:"Su o sus",i:"Completa con: su / sus.",r:R_POS+" · su oder sus richtet sich nach dem, was jemand hat: su casa (eine), sus padres (mehrere).",l:1,x:"Pedro vive con [sus] padres.\nMis abuelos tienen una casa en el campo. [Su] casa es muy grande.\nSeñora García, ¿cómo se llama [su] perro?\nLaura y [su] novio viven en Bilbao.\nMis vecinos tienen tres hijos. [Sus] hijos son muy simpáticos.\nAna busca [sus] gafas.\nLos niños juegan con [su] perro.\nSeñores, ¿son estas [sus] maletas?"},
+{id:"gus1",t:"gus",h:"Gustar",i:"Completa con el pronombre y la forma correcta de gustar.",r:R_GUS,l:1,x:"A mí [me] [gusta] bailar.\nA nosotros [nos] [gustan] los perros.\n¿A ti [te] [gusta] la música clásica?\nA mis padres [les] [gusta] viajar.\nA Marco [le] [gustan] las películas de acción.\n¿A vosotros [os] [gusta] el chocolate?"},
+{id:"gus2",t:"gus",h:"A mí también",i:"Reacciona con: también / tampoco / sí / no.",r:"Gleiche Meinung: Me gusta. A mí también. · No me gusta. A mí tampoco. · Andere Meinung: Me gusta. A mí no. · No me gusta. A mí sí.",x:"Ana: Me encanta el cine.\nBen: A mí [también]. Voy todas las semanas.\nAna: No me gusta el fútbol.\nBen: A mí [tampoco]. Es muy aburrido.\nAna: Me gustan mucho los gatos.\nBen: Pues a mí [no]. Prefiero los perros.\nAna: No me gusta levantarme temprano.\nBen: Pues a mí [sí]. Me encantan las mañanas.\nAna: Me gusta mucho cocinar.\nBen: A mí [también]. Hago pasta casi todos los días.\nAna: No me gustan las fiestas grandes.\nBen: Pues a mí [sí]. ¡Me encanta bailar!"},
+{id:"gus3",t:"gus",h:"Actividades",i:"Mira los símbolos y escribe el verbo (infinitivo).",r:"Infinitiv endet auf -ar, -er oder -ir · jugar a + Spiel oder Sport: jugar al tenis · ein Instrument spielen heisst nicht jugar.",l:1,x:"🏊 [nadar] en el lago\n📖 [leer] un libro\n🍳 [cocinar] para los amigos\n🎸 [tocar] la guitarra\n🏃 [correr] por el parque\n💃 [bailar] salsa\n📷 [sacar|hacer] fotos"},
+{id:"gus4",t:"gus",h:"Me, te, le",i:"Completa con el pronombre: me / te / le / nos / os / les.",r:"a mí me, a ti te, a él, a ella und a usted le · a nosotros nos, a vosotros os · a ellos, a ellas und a ustedes les · zwei Personen mit yo zählen als nosotros.",l:1,x:"A mi hermana [le] encanta el tenis.\n¿A vosotros [os] gusta el jazz?\nA mis abuelos [les] gustan los museos.\nA mí no [me] gusta levantarme temprano.\n¿A ti [te] gustan los gatos?\nA Pedro y a mí [nos] encanta la paella."},
+{id:"gus5",t:"gus",h:"Gustos en familia",i:"Completa con el pronombre y la forma correcta de gustar, por ejemplo: le gusta.",r:R_GUS,x:"En mi familia somos muy diferentes. A mi padre [le gusta] mucho el fútbol, pero a mi madre [le gustan] más los libros. A mis hermanos [les gustan] los videojuegos. A mí [me gusta] tocar el piano. A mi abuela y a mí [nos gusta] cocinar. ¿Y a ti? ¿Qué [te gusta] hacer?"},
+{id:"gus6",t:"gus",h:"Juego, toco, voy, hago",i:"Completa con: juego / toco / voy / hago. Puedes usar las palabras más de una vez.",r:"jugar a + Spiel oder Sport: juego al tenis · tocar + Instrument: toco la guitarra · ir a + Ort: voy al cine · hacer + deporte, yoga oder natación.",l:1,x:"Los sábados [juego] al tenis con mi padre.\n[Toco] la guitarra en un grupo.\nLos domingos [voy] al cine.\nTodos los días [hago] deporte.\nEn verano [voy] a la playa.\n[Hago] yoga dos veces por semana.\n[Juego] al ajedrez con mi abuelo.\n[Toco] el piano todos los días."},
+{id:"hor1",t:"hor",h:"¿Qué hora es?",i:"Escribe la hora en letras.",ej:"9:00 → {Son las nueve}.",r:"Es la una, sonst son las · bis :30 mit y: y cuarto, y media · ab :35 mit menos und der nächsten Stunde: 6:50 = son las siete menos diez.",l:1,x:"10:30 → [Son las diez y media|Son las diez y media de la mañana].\n13:15 → [Es la una y cuarto|Es la una y cuarto de la tarde].\n7:50 → [Son las ocho menos diez|Son las ocho menos diez de la mañana].\n12:45 → [Es la una menos cuarto].\n18:20 → [Son las seis y veinte|Son las seis y veinte de la tarde].\n15:35 → [Son las cuatro menos veinticinco|Son las cuatro menos veinticinco de la tarde]."},
+{id:"hor2",t:"hor",h:"¿A qué hora?",i:"Escribe la hora en letras con a la o a las.",r:"Auf ¿A qué hora...? antwortet man mit a las (a las ocho) oder a la (a la una) · ohne a: Es la una. Son las dos.",l:1,x:"18:00 La clase de español empieza [a las seis] de la tarde.\n14:00 Normalmente como [a las dos].\n13:30 El tren sale [a la una y media].\n7:15 Me levanto [a las siete y cuarto].\n21:00 El supermercado cierra [a las nueve] de la noche.\n23:00 ¿A qué hora te acuestas? [A las once|A las once de la noche]."},
+{id:"hor3",t:"hor",h:"Números hasta 100",i:"Escribe el número en letras.",r:"16 bis 29 in einem Wort: dieciocho, veinticinco · Akzent bei -dós, -trés und -séis · ab 31 mit y: treinta y dos.",l:1,x:"13 → [trece]\n22 → [veintidós]\n17 → [diecisiete]\n26 → [veintiséis]\n45 → [cuarenta y cinco]\n68 → [sesenta y ocho]\n81 → [ochenta y uno]\n99 → [noventa y nueve]"},
+{id:"hor4",t:"hor",h:"Números grandes",i:"Escribe el número en letras.",r:"100 = cien, ab 101 ciento: ciento dos · Hunderter mit -cientos: doscientos, trescientos · unregelmässig sind 500, 700 und 900.",l:1,x:"100 → [cien]\n120 → [ciento veinte]\n230 → [doscientos treinta]\n500 → [quinientos]\n750 → [setecientos cincuenta]\n900 → [novecientos]"},
+{id:"hor5",t:"hor",h:"Precios y números",i:"Escribe el número en letras.",r:"bis 30 ein Wort, ab 31 mit y: treinta y cuatro · 100 cien, ab 101 ciento: ciento cincuenta · y nur zwischen Zehnern und Einern: doscientos doce, trescientos cuarenta.",l:1,x:"El billete de tren cuesta [treinta y cuatro] (34) euros.\nMi abuelo tiene [noventa y dos] (92) años.\nEn mi clase hay [dieciséis] (16) estudiantes.\nEl hotel tiene [ciento cincuenta] (150) habitaciones.\nVivo en el número [doscientos doce] (212).\nEl jersey cuesta [cincuenta y cinco] (55) euros.\nLa bici cuesta [trescientos cuarenta] (340) euros."},
+{id:"hor6",t:"hor",h:"Con prisa",i:"Escribe la hora en letras.",r:"¿Qué hora es? Es la una, son las ... · ¿A qué hora? a la una, a las ... · ab :35 mit menos und der nächsten Stunde · de la mañana, de la tarde, de la noche dürfen dazu.",x:"Ana: Perdona, ¿qué hora es?\nBen: [Son las cinco menos diez|Son las cinco menos diez de la tarde] (16:50).\nAna: ¡Uf! Mi tren sale [a las cinco y cuarto|a las cinco y cuarto de la tarde] (17:15).\nBen: ¿Y a qué hora llegas a Zúrich?\nAna: [A las seis y media|A las seis y media de la tarde] (18:30).\nBen: ¿Y la clase de salsa?\nAna: Empieza [a las siete|a las siete de la tarde|a las siete en punto|a las siete en punto de la tarde] (19:00) y termina [a las nueve menos cuarto|a las nueve menos cuarto de la noche|a las nueve menos cuarto de la tarde] (20:45).\nBen: ¿Comemos juntos mañana?\nAna: Vale, [a la una|a la una del mediodía|a la una de la tarde|a la una en punto|a la una en punto del mediodía|a la una en punto de la tarde] (13:00)."},
+{id:"dia1",t:"dia",h:"Verbos reflexivos",i:"Conjuga los verbos reflexivos.",r:"Pronomen vor dem Verb: me, te, se, nos, os, se · der Vokalwechsel bleibt: acostarse o wird ue, despertarse e wird ie, vestirse e wird i (nicht bei nosotros und vosotros).",l:1,x:"¿Tú [te levantas] (levantarse) temprano?\nMi hermano [se ducha] (ducharse) por la noche.\nNosotros [nos vestimos] (vestirse) muy rápido.\n¿Vosotros [os laváis] (lavarse) los dientes después de comer?\nMis padres [se acuestan] (acostarse) a las once.\nYo [me despierto] (despertarse) a las seis."},
+{id:"dia2",t:"dia",h:"Un día de Marc",i:"Completa con una preposición: a / de / en / por / con.",r:"a las + Uhrzeit · de la mañana, de la noche · en + Verkehrsmittel: en coche · de ... a ...: von ... bis ... · por la mañana, por la noche (ohne Uhrzeit) · con: mit.",x:"Marc se levanta todos los días [a] las siete [de] la mañana. Va [a] la oficina [en] bici. Trabaja [de] nueve [a] cinco. [Por] la tarde juega al tenis [con] su hermano."},
+{id:"dia3",t:"dia",h:"¿Con qué frecuencia?",i:"Escribe la palabra en español.",r:"los lunes heisst jeden Montag · Wochentage klein · Häufigkeit von oft bis nie: siempre, casi siempre, a menudo, a veces, casi nunca, nunca · nunca vor dem Verb ohne no.",x:"Los [lunes] (Mondays) y los [jueves] (Thursdays) tengo clase de español. Los [viernes] (Fridays) [a menudo|muchas veces] (often) salgo con mis amigos. [Nunca] (never) me acuesto antes de las once. Los domingos [a veces] (sometimes) voy a la montaña con mi perro y [siempre] (always) como con mis padres."},
+{id:"dia4",t:"dia",h:"Un día de Julia",i:"Conjuga los verbos en presente.",r:"Reflexivpronomen vor das Verb · ir: voy, vas, va, vamos, vais, van · volver: o wird ue · hacer: nur yo unregelmässig.",x:"Julia [se levanta] (levantarse) a las siete. Primero [se ducha] (ducharse) y después [desayuna] (desayunar). A las ocho [va] (ir) al trabajo. Por la tarde [vuelve] (volver) a casa y [hace] (hacer) deporte. [Se acuesta] (acostarse) a las once."},
+{id:"dia5",t:"dia",h:"Mi día",i:"Conjuga los verbos en presente (yo).",r:"yo: me + Verb (me levanto, me ducho) · der Vokalwechsel bleibt: me despierto, me acuesto · salir: yo salgo · nicht reflexiv: desayuno, ceno.",x:"Normalmente [me despierto] (despertarse) a las siete, pero no [me levanto] (levantarse) hasta las siete y cuarto. [Me ducho] (ducharse) y [desayuno] (desayunar) un café con tostadas. Después [me lavo] (lavarse) los dientes y [salgo] (salir) de casa. Por la noche [ceno] (cenar) con mi pareja y [me acuesto] (acostarse) a las once."},
+{id:"dia6",t:"dia",h:"¿Con o sin pronombre?",i:"Elige la forma correcta.",r:"reflexiv, mit Pronomen: levantarse, ducharse, acostarse, despertarse, vestirse · ohne Pronomen: hacer, trabajar, estudiar.",l:1,x:"Mi hermano [*se levanta|levanta] a las seis.\nYo [*hago|me hago] deporte por la tarde.\nNosotros [*nos acostamos|acostamos] tarde los sábados.\nMi padre [*trabaja|se trabaja] en una fábrica.\n¿Tú [*te duchas|duchas] por la mañana?\n¿A qué hora [*os despertáis|despertáis] vosotros?\nYo [*me visto|visto] muy rápido.\nAna [*estudia|se estudia] por la tarde."},
+{id:"voc1",t:"voc",h:"El verbo querer",i:"Completa con la forma correcta de querer.",r:"e wird ie bei yo, tú, él und ellos, nicht bei nosotros und vosotros · Muster wie pensar: pienso, piensas, piensa, pensamos, pensáis, piensan · usted wie él.",l:1,x:"Yo [quiero] aprender español para viajar.\n¿Tú [quieres] un café?\nMi hermano [quiere] estudiar en Madrid.\nNosotros [queremos] hablar con la profesora.\n¿Vosotros [queréis] venir a la fiesta?\nMis padres [quieren] visitar Sevilla.\nSeñor, ¿usted [quiere] algo más?"},
+{id:"voc2",t:"voc",h:"Cambio vocálico",i:"Conjuga los verbos de cambio vocálico.",r:"Wechsel nur bei yo, tú, él und ellos: e wird ie, o wird ue, u wird ue (nur jugar), e wird i (pedir, servir, vestirse) · nosotros und vosotros ohne Wechsel.",l:1,x:"El concierto [empieza] (empezar) a las nueve.\nMi hijo [duerme] (dormir) diez horas.\n¿[Puedes] (poder, tú) ayudarme?\nNosotros [preferimos] (preferir) el mar.\nLos niños [juegan] (jugar) al fútbol.\nEn el restaurante siempre [pido] (pedir, yo) pescado.\n¿A qué hora [volvéis] (volver, vosotros) a casa?\n¿Cuánto [cuestan] (costar) estos zapatos?"},
+{id:"voc3",t:"voc",h:"Un día de Andrés",i:"Conjuga los verbos. Atención al cambio vocálico.",r:"Im Stiefel (yo, tú, él, ellos) wechselt der Vokal · Reflexivpronomen vor das Verb.",x:"Andrés [se despierta] (despertarse) a las seis. Su trabajo [empieza] (empezar) a las siete. [Almuerza] (almorzar) a la una. Los martes [juega] (jugar) al baloncesto. [Vuelve] (volver) a casa a las ocho y [duerme] (dormir) siete horas."},
+{id:"voc4",t:"voc",h:"e → ie",i:"Conjuga los verbos en presente.",r:"e wird ie bei yo, tú, él und ellos: cierra, entiendo, piensas, quiere, prefieren · nosotros und vosotros ohne Wechsel: empezamos, entendéis.",l:1,x:"La tienda [cierra] (cerrar) a las ocho.\nYo no [entiendo] (entender) la pregunta.\n¿Qué [piensas] (pensar, tú) de Madrid?\nNosotros [empezamos] (empezar) a trabajar a las nueve.\nMis padres [prefieren] (preferir) la montaña.\n¿Vosotros [entendéis] (entender) el alemán?\nMi hermana [quiere] (querer) ser médica.\nYo [prefiero] (preferir) el té."},
+{id:"voc5",t:"voc",h:"o → ue, u → ue",i:"Conjuga los verbos en presente.",r:"o wird ue bei yo, tú, él und ellos: puedo, duermen, encuentro, cuestan · jugar: u wird ue (juega) · nosotros und vosotros ohne Wechsel: podemos, dormís.",l:1,x:"¿[Puedo] (poder, yo) abrir la ventana?\nLos niños [duermen] (dormir) en su habitación.\nNo [encuentro] (encontrar, yo) mis llaves.\n¿A qué hora [almuerzas] (almorzar, tú)?\nNosotros [podemos] (poder) ir en bici.\nMi hermano [juega] (jugar) al baloncesto.\nLas entradas [cuestan] (costar) veinte euros.\n¿Vosotros [dormís] (dormir) bien?"},
+{id:"voc6",t:"voc",h:"e → i",i:"Conjuga los verbos en presente. Atención al cambio vocálico.",r:"e wird i bei yo, tú, él und ellos: pido, pides, pide, piden · nosotros und vosotros ohne Wechsel: pedimos, pedís · gleich: servir, repetir, vestirse.",x:"Mi hermana Eva es camarera. Por la mañana [se viste] (vestirse) muy rápido y sale de casa a las siete. En el bar [sirve] (servir) cafés y bocadillos. Muchos clientes [piden] (pedir) churros. Cuando un cliente no entiende, Eva [repite] (repetir) la pregunta. Los domingos nosotros también [pedimos] (pedir) churros. ¿Y tú? ¿Qué [pides] (pedir) en un bar?"},
+{id:"com1",t:"com",h:"La compra",i:"Escribe la palabra en español.",r:"Lebensmittel nach comprar oder necesitar meist ohne Artikel: compro manzanas · Fisch als Essen: el pescado, im Wasser: el pez.",x:"En el mercado compro [fruta|frutas] (fruit) y [verdura|verduras] (vegetables). En la carnicería compro [carne] (meat). Para el desayuno necesito [pan] (bread), [leche] (milk) y [huevos] (eggs). Para beber compro [agua] (water)."},
+{id:"com2",t:"com",h:"En el restaurante",i:"Completa el diálogo con las palabras del cuadro.",b:["primero","segundo","beber","gas","postre","cuenta","tarjeta"],r:"Im Restaurant: de primero, de segundo, de postre, para beber · Wasser: con gas oder sin gas · am Schluss: La cuenta, por favor.",x:"Camarero: Buenas noches. ¿Qué van a tomar?\nCliente: De [primero], una ensalada mixta.\nCamarero: ¿Y de [segundo]?\nCliente: Pollo con patatas fritas.\nCamarero: ¿Y para [beber]?\nCliente: Agua sin [gas], por favor.\nCamarero: ¿Algo de [postre]?\nCliente: Sí, un flan. Y después la [cuenta], por favor.\nCamarero: Son veintiocho euros. ¿Paga con [tarjeta] o en efectivo?"},
+{id:"com3",t:"com",h:"¿Qué es?",i:"Completa con: carne / pescado / fruta / verdura / bebida.",r:"Fleisch: el pollo, la ternera · Fisch: la merluza, el atún · Obst: la naranja, la pera · Gemüse: la zanahoria, el tomate · Getränke: el café, el vino.",l:1,x:"La manzana es una [fruta].\nEl salmón es un [pescado].\nLa lechuga es una [verdura].\nEl jamón es [carne].\nEl zumo de naranja es una [bebida].\nEl plátano es una [fruta]."}
+];
+return {
+  id: "a1", name: "A1", titel: "Prüfungstrainer A1", kurs: "Aula internacional Plus 1, Unidades 1 bis 6", cv: 2,
+  top: TOP,
+  // nicht auf der Themenliste der Dozentin (Unidades 1 bis 6): bleiben zum Üben, die Probeprüfung lässt sie weg
+  zusatz: ["por", "com"],
+  // Probeprüfung wie Teil 2 der echten: ein Lesetext und n Aufgaben aus n Themen in min Minuten
+  pruefung: { min: 50, n: 8, info: "Wie Teil 2 am 17.12.: Leseverstehen, Grammatik und Wortschatz",
+    hoeren: "Das Hörverstehen (Teil 1, 10 Minuten) übst du mit den Audios des Buchs auf Moodle." },
+  E,
+};
+})());
+
+// trainer/programm.js
+// Spanisch-Trainer, Programm: Ansichten Heute, Üben, Drill und Probeprüfung, Lernstand im Browser.
+// Aufgaben kommen aus den Niveaus (a1.js …), reine Logik aus logik.js; scripts/spanisch.mjs setzt alles zusammen.
+
+// Drill: Verbtabellen, Verbformen, Zahlen und Uhrzeiten werden erzeugt, darum gehen die Aufgaben nie aus
+const DM=[["vt","Verben: ganze Tabelle"],["vb","Verben: einzelne Formen"],["zs","Zahlen schreiben"],["us","Uhrzeit schreiben"]];
+const DG=[["mix","gemischt"],["reg","regelmässig"],["irr","unregelmässig"],["voc","Vokalwechsel"],["ref","reflexiv"]];
+const DU=[["kurz","nur Uhrzeit"],["tz","mit Tageszeit"]];
+const DI={vt:"Konjugiere im Präsens für alle sechs Personen, reflexive Verben mit Pronomen (me levanto). Enter springt ins nächste Feld, im letzten wird geprüft.",vtla:"Konjugiere im Präsens, wie in Lateinamerika ohne vosotros (ustedes steht bei ellos). Reflexive Verben mit Pronomen (me levanto). Enter springt ins nächste Feld, im letzten wird geprüft.",vb:"Konjugiere im Präsens.",zs:"Schreib die Zahl in Buchstaben.",us:"Schreib die Uhrzeit in Buchstaben, mit Es la oder Son las.",ustz:"Schreib die Uhrzeit in Buchstaben, mit Es la oder Son las und der Tageszeit (de la mañana, de la tarde …)."};
+const TABS=["heute","ueben","drill","pruef"];
+const ALLV=new Set([...V_REG,...Object.keys(V_IRR),...Object.keys(V_VOC),...Object.keys(V_REF)]);
+const vGruppe=inf=>V_IRR[inf]?"irr":inf in V_REF?"ref":V_VOC[inf]?"voc":"reg";
+const rnd=n=>Math.floor(Math.random()*n);
+
+// Lernstand im Browser (Aufbau in logik.js bei neuerStand). Der alte Schlüssel des Trainers A1 bleibt als Sicherung.
+const KEY="spanisch-trainer-v2",ALT="spa1-luecken-v1";
+let G=neuerStand(),N,E,TOP,TL,BY,ZUSATZ,P,S;
+try{
+  const o=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(o&&typeof o==="object"&&o.lv)G=Object.assign(G,o);
+  else{const a=JSON.parse(localStorage.getItem(ALT)||"null");if(a&&typeof a==="object")G=ausAlt(a,Date.now())}
+}catch(err){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(err){}};
+const heute=()=>tagVon(Date.now());
+// Niveau wählen: seine Aufgaben, Themen und Probeprüfung, sein Stand
+function niveau(id){
+  N=NIVEAUS.find(n=>n.id===id)||NIVEAUS[0];G.niv=N.id;
+  E=N.E;TOP=N.top;TL=Object.fromEntries(TOP);BY=Object.fromEntries(E.map(e=>[e.id,e]));ZUSATZ=N.zusatz||[];P=N.pruefung;
+  S=G.lv[N.id]=stufe(G.lv[N.id]);
+  migrate();
+}
+function migrate(){
+  if(!["es","la"].includes(G.var))G.var="es";
+  if(!ZIELE.includes(G.ziel))G.ziel=6;
+  if(typeof G.rules!=="boolean")G.rules=true;
+  if(!G.serie||typeof G.serie!=="object"||typeof G.serie.d!=="string")G.serie={n:0,d:""};
+  // neue Fassung des Katalogs (cv): alte Eingaben passen nicht mehr zu den Lücken, die Ergebnisse bleiben
+  if(S.cv!==N.cv){S.v={};S.x=null;S.cv=N.cv}
+  if(S.x&&!(Array.isArray(S.x.ids)&&S.x.ids.every(id=>BY[id])))S.x=null;
+  if(!TABS.includes(S.tab))S.tab="heute";
+  if(!["alle","fehler",...TOP.map(t=>t[0])].includes(S.top))S.top="alle";
+  if(!DM.some(d=>d[0]===S.dm))S.dm="vt";
+  if(!DG.some(d=>d[0]===S.dg))S.dg="mix";
+  if(!DU.some(d=>d[0]===S.du))S.du="kurz";
+  for(const k of Object.keys(S.ds))if(!DM.some(d=>d[0]===k))delete S.ds[k];
+  for(const [k,s] of Object.entries(S.sr))if(!s||typeof s.d!=="string"||!(BY[k]||ALLV.has(k.slice(2))&&k.startsWith("v:")))delete S.sr[k];
+}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const fine=()=>matchMedia("(pointer:fine)").matches;
+const isDone=e=>{const r=S.r[e.id];return !!r&&r[0]===r[1]};
+const isErr=e=>{const r=S.r[e.id];return !!r&&r[0]<r[1]};
+const doneToday=id=>{const r=S.r[id];return !!r&&tagVon(r[2])===heute()};
+const MSG={akzent:"Akzent falsch",enye:"ñ fehlt",pron:"Pronomen fehlt",art:"Es la oder Son las fehlt",tz:"Tageszeit fehlt",tzf:"Tageszeit falsch"};
+
+function gap(e,k,pre){
+  const id=`${pre}${e.id}-${k}`,sol=`<em class="sol" id="s-${id}"></em>`;
+  if(e.o[k])return `<select class="gp" id="${id}" aria-label="Frage ${k+1}"><option value="">auswählen</option>${e.o[k].map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join("")}</select>${sol}`;
+  const len=Math.max(...e.g[k].map(a=>a.length));
+  return `<input class="gp" id="${id}" style="width:${Math.min(Math.max(len+2,5),30)}ch" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Lücke ${k+1}">${sol}`;
+}
+function meta(e,x,tag){
+  const r=S.r[e.id];
+  const last=!x&&r?` · <span class="${r[0]===r[1]?"done":"part"}">zuletzt ${r[0]}/${r[1]}</span>`:"";
+  const t=tag?(doneToday(e.id)?`<span class="tag fertig">✓ ${esc(tag)}</span> · `:`<span class="tag">${esc(tag)}</span> · `):"";
+  return `${t}${esc(TL[e.t])} · ${e.g.length} ${PART(e.t)==="gram"?"Lücken":"Fragen"}${last}`;
+}
+// Text ohne Lücken: Klammern sind Hinweise und werden grau gesetzt
+const seg=s=>esc(s).replace(/\(([^()]*)\)/g,'<span class="cue">($1)</span>');
+// Zeichnung für Aufgaben mit Kleidung; der Hintergrund bleibt hell, damit die Farben auch im dunklen Modus stimmen
+function figure(f){
+  const ink="#3a2a1a",skin="#f2c9a5",st=`stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"`,p=[];
+  const dress=f.bt==="dress",low=dress?f.top:f.bot;
+  p.push(`<rect width="120" height="240" rx="12" fill="#f4efe4"/>`);
+  if(f.long)p.push(`<path d="M41 40 Q41 14 60 14 Q79 14 79 40 L82 86 L38 86 Z" fill="${f.hair}" ${st}/>`);
+  const leg=(y,fill)=>`<rect x="46" y="${y}" width="12" height="${224-y}" rx="3" fill="${fill}" ${st}/><rect x="62" y="${y}" width="12" height="${224-y}" rx="3" fill="${fill}" ${st}/>`;
+  if(f.bt==="trousers")p.push(leg(122,low));
+  else{p.push(leg(140,skin));if(f.bt==="shorts")p.push(`<rect x="44" y="122" width="15" height="34" rx="3" fill="${low}" ${st}/><rect x="61" y="122" width="15" height="34" rx="3" fill="${low}" ${st}/>`)}
+  p.push(`<ellipse cx="50" cy="226" rx="10" ry="5" fill="${f.shoe}" ${st}/><ellipse cx="70" cy="226" rx="10" ry="5" fill="${f.shoe}" ${st}/>`);
+  if(f.bt==="skirt"||dress)p.push(`<path d="M41 120 H79 L88 170 H32 Z" fill="${low}" ${st}/>`);
+  for(const x of [29,80]){
+    p.push(`<rect x="${x}" y="64" width="11" height="58" rx="5" fill="${skin}" ${st}/><circle cx="${x+5.5}" cy="126" r="5" fill="${skin}" ${st}/>`);
+    p.push(`<rect x="${x}" y="64" width="11" height="${f.tt==="tee"||dress?22:56}" rx="5" fill="${f.top}" ${st}/>`);
+  }
+  p.push(`<rect x="55" y="48" width="10" height="14" fill="${skin}" ${st}/>`);
+  p.push(`<path d="M41 62 Q60 56 79 62 L80 128 H40 Z" fill="${f.top}" ${st}/>`);
+  if(f.tt==="shirt")p.push(`<path d="M52 59 L60 69 L68 59" fill="none" ${st}/><circle cx="60" cy="82" r="1.5" fill="${ink}"/><circle cx="60" cy="96" r="1.5" fill="${ink}"/><circle cx="60" cy="110" r="1.5" fill="${ink}"/>`);
+  else if(f.tt==="sweater")p.push(`<path d="M52 59 Q60 65 68 59" fill="none" ${st}/><path d="M41 121 H79" ${st}/>`);
+  else p.push(`<path d="M53 59 Q60 66 67 59" fill="none" ${st}/>`);
+  p.push(`<circle cx="60" cy="36" r="16" fill="${skin}" ${st}/>`);
+  if(f.beard)p.push(`<path d="M44 37 Q45 55 60 56 Q75 55 76 37 Q70 48 60 48 Q50 48 44 37 Z" fill="${f.hair}" ${st}/>`);
+  p.push(`<circle cx="54" cy="35" r="1.7" fill="${ink}"/><circle cx="66" cy="35" r="1.7" fill="${ink}"/><path d="M55 43 Q60 46 65 43" fill="none" stroke="${ink}" stroke-width="1.5" stroke-linecap="round"/>`);
+  if(f.glasses)p.push(`<g fill="none" stroke="${ink}" stroke-width="1.6"><circle cx="54" cy="35" r="5"/><circle cx="66" cy="35" r="5"/><path d="M59 35 H61 M49 34 L44 32 M71 34 L76 32"/></g>`);
+  if(f.cap)p.push(`<path d="M43 31 Q43 15 60 15 Q77 15 77 31 Z" fill="${f.cap}" ${st}/><path d="M62 28 H87 Q87 33 82 33 H62 Z" fill="${f.cap}" ${st}/>`);
+  else p.push(`<path d="M44 33 Q44 18 60 18 Q76 18 76 33 Q69 25 60 26 Q51 26 44 33 Z" fill="${f.hair}" ${st}/>`);
+  return `<svg class="fig" viewBox="0 0 120 240" role="img" aria-label="Zeichnung einer Person">${p.join("")}</svg>`;
+}
+const dlg=h=>h.replace(/^([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+):/,"<b>$1:</b>");
+// mode p: Üben und Heute (tag: Wiederholung, Neu, Auffrischen), x: Probeprüfung
+function card(e,mode,tag){
+  const x=mode==="x",pre=x?"x-":"";
+  let k=-1;
+  const lines=e.x.split("\n").map(raw=>{
+    let h="",at=0;
+    for(const m of raw.matchAll(GAP)){h+=seg(raw.slice(at,m.index))+gap(e,++k,pre);at=m.index+m[0].length}
+    h+=seg(raw.slice(at));
+    return e.l?`<li>${h}</li>`:`<p>${dlg(h)}</p>`;
+  }).join("");
+  let body=e.l?`<ol class="txt">${lines}</ol>`:`<div class="txt">${lines}</div>`;
+  if(e.f)body=`<div class="figrow">${figure(e.f)}${body}</div>`;
+  const words=e.b||e.w,sorted=words?[...words].sort((a,b)=>a.localeCompare(b,"es")):[];
+  // Wortkasten: antippen setzt das Wort in die Lücke. Verben zum Konjugieren: antippen streicht durch, wie auf Papier
+  const bank=e.b?`<div class="bank" role="group" aria-label="Wortkasten">${sorted.map(w=>`<button type="button" class="bw" data-w="${esc(w)}">${esc(w)}</button>`).join("")}</div>`
+    :e.w?`<div class="bank static" role="group" aria-label="Verben, antippen streicht durch">${sorted.map(w=>`<button type="button" class="bw" data-st="${esc(w)}" aria-pressed="false">${esc(w)}</button>`).join("")}</div>`:"";
+  const ej=e.ej?`<p class="ej"><span>Ejemplo:</span> ${seg(e.ej).replace(/\{([^}]*)\}/g,"<u>$1</u>")}</p>`:"";
+  const rule=!x&&G.rules?`<p class="rule"><b>Regel</b>${esc(e.r)}</p>`:"";
+  // Lesetext: Namen im Dialog und die Buchstaben der Anzeigen fett
+  const lese=e.tx?`<div class="lese">${e.tx.split("\n").map(l=>`<p>${dlg(esc(l).replace(/^([A-D])\. /,"<b>$1.</b> "))}</p>`).join("")}</div>`:"";
+  const act=x?"":`<div class="act"><button class="btn main" data-do="check">Prüfen</button><button class="btn" data-do="show">Lösung zeigen</button><button class="btn" data-do="clear">Leeren</button><span class="res" role="status"></span></div>`;
+  return `<article class="card" id="c-${pre}${e.id}" data-id="${e.id}" data-mode="${mode}"${tag?` data-tag="${esc(tag)}"`:""}><p class="meta">${meta(e,x,tag)}</p><h2>${esc(e.h)}</h2><p class="inst">${esc(e.i)}</p>${rule}${lese}${bank}${ej}${body}${act}</article>`;
+}
+// Schweizer Tastatur unter Windows; im Safe Exam Browser gibt es keine Tasten für Sonderzeichen
+const TIPP=`<details class="tipp"><summary>Akzente ohne Sonderzeichen-Tasten tippen, wie im Safe Exam Browser</summary><ul><li><b>é</b> Shift + ö (Schweizer Tastatur)</li><li><b>á í ó ú</b> AltGr + Taste rechts neben der 0 (´), loslassen, dann den Vokal</li><li><b>ñ</b> AltGr + Taste ^ (~), loslassen, dann n</li><li><b>ü</b> eigene Taste</li><li><b>¿ ¡</b> Alt halten und auf dem Ziffernblock 0191 oder 0161 tippen. Im Trainer zählen sie nicht, in der Prüfung sicherheitshalber setzen.</li><li><b>Mac</b> Vokal oder n gedrückt halten, dann die Zahl im Menü wählen</li></ul><p>Vor der Prüfung einmal im Safe Exam Browser ausprobieren.</p></details>`;
+const ART={w:"Wiederholung",n:"Neu",a:"Auffrischen"};
+
+// Heute: der Plan des Tages wird beim ersten Öffnen des Tages festgelegt und bleibt, auch nach Prüfen und Neuladen
+function plan(){
+  const d=heute();
+  if(!S.tag||S.tag.d!==d||!Array.isArray(S.tag.ids)||!S.tag.ids.every(id=>BY[id])){S.tag={d,ids:[],art:{}};planDazu(G.ziel)}
+  return S.tag;
+}
+function planDazu(ziel,schon){
+  const T=S.tag,ids=planTag(N,S,T.d,ziel,schon||T.ids);
+  for(const id of ids)if(!T.art[id]){
+    T.art[id]=S.sr[id]&&S.sr[id].d<=T.d?"w":S.r[id]?"a":"n";
+    // alte Eingaben weg, damit die Wiederholung leer beginnt
+    if(S.r[id]){BY[id].g.forEach((_,k)=>delete S.v[`${id}-${k}`]);delete S.v[`${id}-st`]}
+  }
+  T.ids=ids;save();
+}
+// Tagesziel erreicht: der Tag zählt für «Tage am Stück»
+function zielCheck(){
+  const T=S.tag;if(!T||T.d!==heute()||!T.ids.length)return;
+  if(T.ids.filter(doneToday).length>=Math.min(G.ziel,T.ids.length))G.serie=serieNach(G.serie,T.d);
+}
+const verbenFaellig=()=>faellig(S.sr,heute()).filter(k=>k.startsWith("v:")).map(k=>k.slice(2)).filter(v=>ALLV.has(v));
+function viewToday(){
+  const T=plan(),fv=verbenFaellig();
+  const cards=T.ids.map(id=>card(BY[id],"p",ART[T.art[id]])).join("");
+  const verben=fv.length?` Fällig zum Wiederholen: ${esc(fv.slice(0,6).join(", "))}${fv.length>6?" …":""}.`:"";
+  return `<section class="panel heute"><h2>Heute</h2><p class="hstat" id="hstat"></p><div class="prog" aria-hidden="true"><span id="hbar"></span></div><p class="hint">Zuerst fällige Wiederholungen, dann neue Aufgaben. Was falsch war, kommt nach 1, 3 und 7 Tagen wieder. Erledigt ist eine Aufgabe, sobald du sie geprüft hast.</p></section>${cards}<section class="panel"><h2>Danach</h2><p>Ein paar Minuten Drill mit ganzen Verbtabellen.${verben}</p><div class="act"><button class="btn main" data-do="hdrill">Zum Drill</button><button class="btn" data-do="mehr">3 Aufgaben mehr</button></div></section>${settingsHtml()}`;
+}
+function hStat(){
+  const el=$("#hstat");if(!el||!S.tag)return;
+  const n=S.tag.ids.length,k=S.tag.ids.filter(doneToday).length,z=serieZahl(G.serie,heute());
+  el.textContent=(n&&k>=n?`Geschafft: alle ${n} erledigt`:`${k} von ${n} erledigt`)+(z?` · ${z} ${z===1?"Tag":"Tage"} am Stück`:"");
+  $("#hbar").style.width=`${n?Math.round(100*k/n):0}%`;
+}
+function settingsHtml(){
+  const ch=(a,k,l,on)=>`<button class="chip" data-${a}="${k}" aria-pressed="${on}">${esc(l)}</button>`;
+  const niv=NIVEAUS.length>1?`<p class="lab">Niveau</p><div class="chips">${NIVEAUS.map(n=>ch("niv",n.id,n.name,n.id===N.id)).join("")}</div>`:"";
+  return `<section class="panel einst"><h2>Einstellungen</h2>${niv}<p class="lab">Spanisch</p><div class="chips">${ch("var","es","Spanien (vosotros)",G.var==="es")}${ch("var","la","Lateinamerika (ustedes)",G.var==="la")}</div><p class="hint">Lateinamerika: Der Drill fragt vosotros nicht mehr ab. Die Aufgaben bleiben, wie sie im Kurs stehen.</p><p class="lab">Tagesziel</p><div class="chips">${ZIELE.map(z=>ch("ziel",z,`${z} Aufgaben`,G.ziel===z)).join("")}</div>`
+    +`<h3>Lernstand sichern und übertragen</h3><p>Der Lernstand liegt nur in diesem Browser. Sichere ihn als Datei oder Code und lade ihn auf dem anderen Gerät, etwa vom Laptop aufs Handy. Pro Aufgabe gilt das neuere Ergebnis, es geht nichts verloren.</p><div class="act"><button class="btn" data-do="datei">Als Datei sichern</button><button class="btn" data-do="dateiladen">Datei laden</button><input type="file" id="ladedatei" accept=".json,application/json" hidden></div><textarea id="codetext" rows="3" spellcheck="false" autocomplete="off" aria-label="Code des Lernstands" placeholder="Code vom anderen Gerät hier einfügen, dann Code laden"></textarea><div class="act"><button class="btn" data-do="code">Code erzeugen und kopieren</button><button class="btn" data-do="codeladen">Code laden</button></div><p class="res" id="lstat" role="status"></p></section>`;
+}
+function chipsHtml(){
+  const c=(k,l,b)=>`<button class="chip" data-top="${k}" aria-pressed="${S.top===k}">${esc(l)} <small>${b}</small></button>`;
+  return c("alle","Alle",E.length)+c("fehler","Meine Fehler",E.filter(isErr).length)+TOP.map(([k,l])=>{const es=E.filter(e=>e.t===k);return c(k,l,`${es.filter(isDone).length}/${es.length}`)}).join("");
+}
+function viewPractice(){
+  const list=S.top==="alle"?E:S.top==="fehler"?E.filter(isErr):E.filter(e=>e.t===S.top);
+  const empty=`<p class="empty">${S.top==="fehler"?"Keine offenen Fehler. Aufgaben mit Fehlern landen nach dem Prüfen hier.":"Keine Aufgaben."}</p>`;
+  return `<p class="hint">Hinweis zur Lücke: Auswahl in der Anweisung, graue Klammer (Infinitiv, Person, Wort auf Englisch wie in der Prüfung), Bild oder Beispiel. Akzente zählen, Enter springt weiter.</p>${TIPP}<div class="chips" id="chips">${chipsHtml()}</div>${list.length?list.map(e=>card(e,"p")).join(""):empty}`;
+}
+function viewExam(){
+  const X=S.x;
+  if(!X){
+    const hist=S.h.length?`<h3>Letzte Probeprüfungen</h3><ul class="hist">${S.h.map(h=>`<li>${new Date(h.d).toLocaleString("de-CH",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"})}: Note ${grade(h.ok,h.n)} (${h.ok} von ${h.n})</li>`).join("")}</ul>`:"";
+    return `<section class="panel"><h2>Probeprüfung</h2><p>${esc(P.info)}, ${P.min} Minuten. 1 Lesetext und ${P.n} Aufgaben aus ${P.n} Themen, jedes Mal neu gemischt.</p><p>Wie in der Prüfung: keine Regeln, keine Sonderzeichen-Tasten, Akzente zählen, Auswertung erst am Schluss.</p>${P.hoeren?`<p>${esc(P.hoeren)}</p>`:""}${TIPP}<button class="btn main big" data-do="start">Probeprüfung starten</button>${hist}</section>`;
+  }
+  const cards=X.ids.map(id=>card(BY[id],"x")).join("");
+  if(!X.done)return `<section class="panel slim"><p>${X.ids.length} Aufgaben · ${P.min} Minuten · Auswertung am Schluss</p><button class="btn" data-do="quit">Abbrechen</button></section>${cards}<div class="submit"><button class="btn main big" id="submit" data-do="submit">Abgeben und auswerten</button></div>`;
+  const sub={les:[0,0],gram:[0,0]};
+  const rows=X.ids.map(id=>{const [o,m]=X.res[id],s=sub[PART(BY[id].t)];s[0]+=o;s[1]+=m;return `<li><a href="#c-x-${id}">${esc(TL[BY[id].t])}: ${esc(BY[id].h)}</a><span class="${o===m?"done":"part"}">${o}/${m}</span></li>`}).join("");
+  const subs=[["les","Lesen"],["gram","Grammatik und Wortschatz"]].filter(([k])=>sub[k][1]).map(([k,l])=>`${l} ${sub[k][0]}/${sub[k][1]}`).join(" · ");
+  return `<section class="panel"><p class="grade">Note ${grade(X.ok,X.n)}</p><p>${X.ok} von ${X.n} Punkten (${Math.round(100*X.ok/X.n)} %) in ${fmt(X.t1-X.t0)} Minuten. Genügend ab 4.0.</p><p>${subs}. Die Fehler stehen rot bei den Aufgaben.</p><ul class="rows">${rows}</ul><div class="act"><button class="btn main" data-do="start">Neue Probeprüfung</button><button class="btn" data-do="errors">Fehler üben</button></div></section>${cards}`;
+}
+function viewDrill(){
+  const pc=k=>{const s=S.ds[k];return s&&s[1]?` <small>${Math.round(100*s[0]/s[1])} %</small>`:""};
+  const ia='autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"';
+  const chips=(L,a,v)=>`<div class="chips">${L.map(([k,l])=>`<button class="chip" data-${a}="${k}" aria-pressed="${v===k}">${esc(l)}</button>`).join("")}</div>`;
+  const groups=S.dm==="vt"||S.dm==="vb"?chips(DG,"dg",S.dg):S.dm==="us"?chips(DU,"du",S.du):"";
+  // ganze Tabelle: ein Feld pro Person untereinander, wie im Buch (Lateinamerika ohne vosotros)
+  const ps=personen(G.var),last=ps[ps.length-1];
+  const body=S.dm==="vt"
+    ?`<div class="vtab">${ps.map(p=>`<label for="vt-${p}">${esc(PERS[p].join(", "))}</label><input class="dinp" id="vt-${p}" ${ia} enterkeyhint="${p<last?"next":"done"}"><em class="sol" id="s-vt-${p}"></em>`).join("")}</div><div class="act"><button class="btn main" id="dgo" data-do="dgo">Prüfen</button></div>`
+    :`<div class="drow"><input class="dinp" id="dinp" ${ia} enterkeyhint="done" aria-label="Antwort"><button class="btn main" id="dgo" data-do="dgo">Prüfen</button></div>`;
+  return `<p class="hint">Unbegrenzt neue Aufgaben, sofort korrigiert, Fehler kommen nach drei anderen nochmals. Verben Schritt für Schritt: ganze Tabelle mit Regeln, dann ohne Regeln, dann einzelne Formen, dann im Üben anwenden. Verben mit Fehlern in der Tabelle kommen nach 1, 3 und 7 Tagen wieder.</p><div class="chips">${DM.map(([k,l])=>`<button class="chip" data-dm="${k}" aria-pressed="${S.dm===k}">${esc(l)}${pc(k)}</button>`).join("")}</div>${groups}<section class="card drill"><p class="meta" id="dstat"></p><p class="inst" id="dinst"></p><div class="dq" id="dq"></div><p class="rule" id="dhelp" hidden></p>${body}<p class="dfb" id="dfb" role="status"></p></section>${TIPP}`;
+}
+function render(){
+  $("#app").innerHTML=S.tab==="pruef"?viewExam():S.tab==="drill"?viewDrill():S.tab==="ueben"?viewPractice():viewToday();
+  cur=null;fill();chrome();tick();hStat();
+  if(S.tab==="drill")dShow(false);
+}
+function fill(){
+  const X=S.x;
+  for(const inp of document.querySelectorAll(".gp")){
+    const ex=inp.id.startsWith("x-"),v=ex?(X&&X.v[inp.id]):S.v[inp.id];
+    if(v)inp.value=v;
+    if(ex&&X&&X.done){if(inp.tagName==="SELECT")inp.disabled=true;else inp.readOnly=true}
+  }
+  for(const b of document.querySelectorAll(".bw[data-st]")){
+    const c=b.closest(".card"),st=c.dataset.mode==="x"?X&&X.v[stKey(c)]:S.v[stKey(c)];
+    b.setAttribute("aria-pressed",String(Array.isArray(st)&&st.includes(b.dataset.st)));
+  }
+  if(S.tab==="pruef"&&X&&X.done)for(const id of X.ids)mark(id,"x-");
+  for(const c of document.querySelectorAll(".card[data-id]"))bankState(c);
+  for(const c of document.querySelectorAll('.card[data-mode="p"]')){const r=S.r[c.dataset.id];if(r)c.querySelector(".res").textContent=`Zuletzt ${r[0]} von ${r[1]} richtig`}
+}
+function chrome(){
+  const last=S.h[0],f=faellig(S.sr,heute()).filter(k=>BY[k]).length;
+  $("#titel").textContent=N.titel;document.title=N.titel;
+  $("#sum").textContent=`${E.filter(isDone).length} von ${E.length} Aufgaben fehlerfrei`+(f?` · ${f} zum Wiederholen`:"")+(last?` · letzte Probeprüfung: Note ${grade(last.ok,last.n)}`:"");
+  for(const b of document.querySelectorAll(".tab"))b.setAttribute("aria-pressed",String(b.dataset.tab===S.tab));
+  const rb=$("#rules");rb.hidden=S.tab==="pruef";rb.setAttribute("aria-pressed",String(G.rules));rb.textContent=G.rules?"Regeln: an":"Regeln: aus";
+  const tc=$("#chips");if(tc)tc.innerHTML=chipsHtml();
+  // auf dem Handy scrollen die Chips quer: den gewählten in die Mitte holen
+  for(const ch of document.querySelectorAll(".chips")){const pc=ch.querySelector('[aria-pressed="true"]');if(pc&&ch.scrollWidth>ch.clientWidth)ch.scrollLeft=pc.offsetLeft-ch.offsetLeft-(ch.clientWidth-pc.offsetWidth)/2}
+  // laufende Probeprüfung: keine Sonderzeichen-Tasten, wie im Safe Exam Browser
+  document.body.classList.toggle("exam",S.tab==="pruef"&&!!S.x&&!S.x.done);
+}
+function tick(){
+  const t=$("#timer"),X=S.x,run=S.tab==="pruef"&&!!X&&!X.done;
+  t.hidden=!run;if(!run)return;
+  const left=P.min*60000-(Date.now()-X.t0);
+  t.textContent=left>0?`Noch ${fmt(left)}`:`Zeit um, +${fmt(-left)}`;
+  t.classList.toggle("late",left<=0);
+}
+function mark(id,pre){
+  let ok=0;
+  BY[id].g.forEach((ans,k)=>{
+    const inp=document.getElementById(`${pre}${id}-${k}`),sol=document.getElementById(`s-${pre}${id}-${k}`);
+    if(!inp)return;
+    const res=judge(inp.value,ans);
+    inp.classList.remove("ok","no","shown");
+    if(res==="ok"){ok++;inp.classList.add("ok");sol.textContent=""}
+    else{inp.classList.add("no");sol.textContent=(MSG[res]?MSG[res]+": ":"→ ")+ans[0]}
+  });
+  return ok;
+}
+function doCheck(c){
+  const e=BY[c.dataset.id],n=e.g.length,seen=!!c.querySelector(".gp.shown"),ok=mark(e.id,""),res=c.querySelector(".res");
+  if(seen){res.textContent=`${ok} von ${n} richtig. Zählt nicht, weil die Lösung eingeblendet war.`;res.classList.remove("all");return}
+  const t=Date.now();
+  S.r[e.id]=[ok,n,t];srNach(S.sr,e.id,ok===n,t);zielCheck();save();
+  res.textContent=ok===n?`Alle ${n} richtig.`:`${ok} von ${n} richtig. Kommt morgen nochmals.`;res.classList.toggle("all",ok===n);
+  c.querySelector(".meta").innerHTML=meta(e,false,c.dataset.tag);
+  chrome();hStat();
+}
+function doShow(c){
+  const e=BY[c.dataset.id];
+  e.g.forEach((ans,k)=>{const inp=document.getElementById(`${e.id}-${k}`);inp.value=ans[0];S.v[inp.id]=ans[0];inp.classList.remove("ok","no");inp.classList.add("shown");document.getElementById("s-"+inp.id).textContent=""});
+  // Lösung gebraucht: zählt wie ein Fehler und kommt morgen wieder
+  srNach(S.sr,e.id,false,Date.now());
+  save();bankState(c);chrome();
+  const res=c.querySelector(".res");res.textContent="Lösung eingeblendet. Leeren und nochmals versuchen.";res.classList.remove("all");
+}
+function doClear(c){
+  for(const inp of c.querySelectorAll(".gp")){inp.value="";delete S.v[inp.id];inp.classList.remove("ok","no","shown");document.getElementById("s-"+inp.id).textContent=""}
+  delete S.v[stKey(c)];for(const b of c.querySelectorAll(".bw[data-st]"))b.setAttribute("aria-pressed","false");
+  save();bankState(c);
+  const res=c.querySelector(".res");res.textContent="";res.classList.remove("all");
+  const f=c.querySelector(".gp");if(f&&fine())f.focus();
+}
+// Probeprüfung wie Teil 2 der echten: ein Lesetext und Grammatik aus verschiedenen Themen
+function newExam(){
+  const has=t=>E.some(e=>e.t===t);
+  const order=TOP.map(t=>t[0]).filter(t=>PART(t)==="gram"&&!ZUSATZ.includes(t)&&has(t));
+  const pick=t=>{const es=E.filter(e=>e.t===t);return es[Math.floor(Math.random()*es.length)].id};
+  const tops=shuffle(order).slice(0,P.n).sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+  S.x={ids:[...(has("les")?[pick("les")]:[]),...tops.map(pick)],t0:Date.now(),v:{},done:false};S.tab="pruef";save();render();window.scrollTo(0,0);
+}
+function submitExam(){
+  const X=S.x;if(!X||X.done)return;
+  let ok=0,n=0;X.res={};const t=Date.now();
+  for(const id of X.ids){const o=mark(id,"x-"),m=BY[id].g.length;X.res[id]=[o,m];ok+=o;n+=m;S.r[id]=[o,m,t];srNach(S.sr,id,o===m,t)}
+  Object.assign(X,{done:true,ok,n,t1:t});
+  S.h.unshift({d:X.t1,ok,n});S.h=S.h.slice(0,10);
+  zielCheck();save();render();window.scrollTo(0,0);
+}
+function bankState(c){
+  const vals=[...c.querySelectorAll("input.gp")].map(i=>norm(i.value));
+  for(const b of c.querySelectorAll(".bw[data-w]"))b.classList.toggle("used",vals.includes(norm(b.dataset.w)));
+}
+// Durchgestrichene Verben einer Aufgabe: gespeichert wie die Eingaben (S.v, in der Probeprüfung S.x.v), bis «Leeren»
+const stKey=c=>`${c.dataset.mode==="x"?"x-":""}${c.dataset.id}-st`;
+function bankStrike(btn){
+  const c=btn.closest(".card");
+  btn.setAttribute("aria-pressed",String(btn.getAttribute("aria-pressed")!=="true"));
+  const st=[...c.querySelectorAll('.bw[data-st][aria-pressed="true"]')].map(b=>b.dataset.st);
+  if(c.dataset.mode!=="x")S.v[stKey(c)]=st;else if(S.x&&!S.x.done)S.x.v[stKey(c)]=st;
+  save();
+}
+let cur=null;
+function setCur(inp){if(cur&&cur!==inp)cur.classList.remove("cur");cur=inp;if(cur)cur.classList.add("cur")}
+function bankInsert(btn){
+  const c=btn.closest(".card"),ins=[...c.querySelectorAll("input.gp")].filter(i=>!i.readOnly);
+  const t=cur&&c.contains(cur)&&!cur.readOnly?cur:ins.find(i=>!i.value);
+  if(!t)return;
+  t.value=btn.dataset.w;t.dispatchEvent(new Event("input",{bubbles:true}));
+  const nx=ins.slice(ins.indexOf(t)+1).find(i=>!i.value)||ins.find(i=>!i.value);
+  if(nx){setCur(nx);if(fine())nx.focus()}
+}
+function insertChar(ch){
+  const t=cur;if(!t||t.tagName!=="INPUT"||t.readOnly||!t.isConnected)return;
+  const a=t.selectionStart??t.value.length,b=t.selectionEnd??a;
+  t.value=t.value.slice(0,a)+ch+t.value.slice(b);t.focus();t.setSelectionRange(a+ch.length,a+ch.length);
+  t.dispatchEvent(new Event("input",{bubbles:true}));
+}
+
+// Drill: eine Aufgabe nach der anderen; was falsch war, kommt nach drei anderen nochmals
+const D={item:null,wait:false,q:[],k:0,streak:0,bag:{}};
+const pickNum=()=>{const r=Math.random();return r<.3?rnd(31):r<.6?31+rnd(69):r<.94?101+rnd(899):[100,200,500,700,900,1000][rnd(6)]};
+// Verben aus einem gemischten Stapel: jedes Verb der Gruppe kommt dran, bevor sich eines wiederholt
+function bagPick(g){
+  if(!D.bag[g]||!D.bag[g].length)D.bag[g]=shuffle(g==="reg"?V_REG:Object.keys(g==="irr"?V_IRR:g==="voc"?V_VOC:V_REF));
+  return D.bag[g].pop();
+}
+// ganze Tabelle: fällige Verben (Fehler an früheren Tagen) zuerst
+function vPick(m){
+  if(m==="vt"){const f=verbenFaellig().find(v=>(S.dg==="mix"||vGruppe(v)===S.dg)&&!(D.item&&D.item.inf===v));if(f)return f}
+  return bagPick(S.dg==="mix"?["reg","irr","voc","ref"][rnd(4)]:S.dg);
+}
+function dMake(m){
+  if(m==="zs"){const n=pickNum(),w=num(n);return {m,key:"n"+n,q:String(n),a:[w],sol:w}}
+  if(m==="us"){const h=rnd(24),mi=5*rnd(12),q=`${h}:${pad(mi)}`,tz=S.du==="tz";return {m,key:q,q,h,mi,tz,a:timeVariants(h,mi,tz),sol:timeSol(h,mi,tz)}}
+  const inf=vPick(m);
+  if(m==="vt")return {m,key:inf,inf,a:PERS.map((_,p)=>conj(inf,p))};
+  const ps=personen(G.var),p=ps[rnd(ps.length)],lab=PERS[p][rnd(PERS[p].length)],f=conj(inf,p);
+  return {m,key:inf+p,inf,lab,a:[f],sol:f};
+}
+function dGen(){
+  let it=dMake(S.dm);
+  for(let i=0;i<8&&D.item&&it.key===D.item.key;i++)it=dMake(S.dm);
+  return it;
+}
+function dJudge(it,v){
+  const s=it.lab?dStrip(v,[it.lab]):norm(v),r=judge(s,it.a);
+  if(r!=="falsch"||it.m!=="us")return r;
+  const kurz=timeVariants(it.h,it.mi,false);
+  if(it.tz&&judge(s,kurz)!=="falsch")return "tz";
+  const ohne=s.replace(DAYPART,"");
+  if(ohne!==s&&judge(ohne,kurz)!=="falsch")return "tzf";
+  if(it.a.some(a=>norm(a).replace(/^(son las|es la) /,"")===s))return "art";
+  return r;
+}
+const dSol=it=>it.lab?`${it.inf} (${it.lab}): ${it.sol}`:it.q?`${it.q}: ${it.sol}`:it.sol;
+// Hilfe bei «Regeln: an»: das Muster, ohne die Formen zu verraten
+const DR={zs:"0 bis 30 je ein Wort (dieciséis, veintidós), ab 31 mit y (treinta y uno) · 100 cien, ab 101 ciento (ciento uno) · 500 quinientos, 700 setecientos, 900 novecientos · Akzent bei dieciséis, veintidós, veintitrés, veintiséis",us:"Stunde auf 12 umrechnen (17:00 son las cinco) · 1 Uhr: Es la una, sonst Son las · bis :30 mit y, ab :35 mit menos und der nächsten Stunde · :15 cuarto, :30 media",tz:"Tageszeit: 1 bis 5 Uhr de la madrugada · 6 bis 11 de la mañana · 12 del mediodía · 13 bis 18 de la tarde · 19 und 20 de la tarde oder de la noche · ab 21 und um 0 Uhr de la noche · ohne Uhrzeit heisst es por la tarde (in Lateinamerika auch en la tarde)"};
+function dHelp(){
+  const h=$("#dhelp");if(!h)return;
+  const it=D.item,t=it&&it.inf?vHelp(it.inf):it&&it.tz?DR.us+" · "+DR.tz:DR[S.dm]||"";
+  h.hidden=!G.rules||!t;h.innerHTML=`<b>Regel</b>${esc(t)}`;
+}
+function dStat(){
+  const el=$("#dstat");if(!el)return;
+  const vt=S.dm==="vt",s=S.ds[S.dm]||[0,0],n=D.q.filter(x=>x.it.m===S.dm).length;
+  el.textContent=(s[1]?`${s[0]} von ${s[1]} ${vt?"Formen ":""}richtig`:"Noch keine Antwort")+(D.streak>1?` · ${D.streak} ${vt?"Verben fehlerfrei ":""}in Folge`:"")+(n?` · ${n} zum Wiederholen`:"");
+}
+const dFelder=it=>it.m==="vt"?personen(G.var).map(p=>$("#vt-"+p)):[$("#dinp")];
+function dShow(keepFb){
+  const q=$("#dq");if(!q)return;
+  if(!D.item||D.item.m!==S.dm||D.item.m==="us"&&D.item.tz!==(S.du==="tz"))D.item=dGen();
+  const it=D.item,fb=$("#dfb"),ins=dFelder(it);
+  // auf dem Handy nur weiterspringen, wenn die Tastatur schon offen ist
+  const typing=document.activeElement&&document.activeElement.classList.contains("dinp");
+  D.wait=false;
+  $("#dinst").textContent=DI[S.dm+(S.dm==="vt"&&G.var==="la"?"la":it.tz?"tz":"")];
+  q.innerHTML=it.lab?`${esc(it.inf)} <span class="dpers">${esc(it.lab)}</span>`:esc(it.q||it.inf);
+  for(const inp of ins){inp.value="";inp.readOnly=false;inp.classList.remove("ok","no")}
+  for(const el of document.querySelectorAll(".drill .sol"))el.textContent="";
+  $("#dgo").textContent="Prüfen";
+  if(!keepFb){fb.textContent="";fb.className="dfb"}
+  dHelp();dStat();
+  if(fine()||typing)ins[0].focus();
+}
+function dNext(keepFb){
+  const i=D.q.findIndex(x=>x.due<=D.k&&x.it.m===S.dm&&(x.it.m!=="us"||x.it.tz===(S.du==="tz")));
+  D.item=i>=0?D.q.splice(i,1)[0].it:dGen();
+  dShow(keepFb);
+}
+// ganze Tabelle: alle Formen auf einmal prüfen, ein leeres Feld zählt als falsch
+function dTable(){
+  const it=D.item,st=S.ds.vt=S.ds.vt||[0,0],fb=$("#dfb"),ps=personen(G.var),n=ps.length;let ok=0;
+  for(const p of ps){
+    const inp=$("#vt-"+p),r=judge(dStrip(inp.value,PERS[p]),[it.a[p]]);
+    inp.readOnly=true;inp.classList.add(r==="ok"?"ok":"no");
+    if(r==="ok")ok++;else $("#s-vt-"+p).textContent=(MSG[r]?MSG[r]+": ":"→ ")+it.a[p];
+  }
+  st[0]+=ok;st[1]+=n;D.k++;srNach(S.sr,"v:"+it.inf,ok===n,Date.now());
+  if(ok===n){D.streak++;fb.className="dfb ok";fb.textContent=`✓ ${it.inf}: alle ${n===6?"sechs":"fünf"} richtig`}
+  else{D.streak=0;D.q.push({it,due:D.k+3});fb.className="dfb no";fb.textContent=`${ok} von ${n} richtig. ${it.inf} kommt nach drei anderen Verben nochmals und morgen wieder.`}
+  save();D.wait=true;$("#dgo").textContent="Nächstes Verb";dStat();
+}
+function dEnter(){
+  if(!D.item)return;
+  if(D.wait){dNext(false);return}
+  if(D.item.m==="vt"){dTable();return}
+  const inp=$("#dinp");if(!inp||!inp.value.trim())return;
+  const it=D.item,r=dJudge(it,inp.value),st=S.ds[S.dm]=S.ds[S.dm]||[0,0],fb=$("#dfb");
+  st[1]++;D.k++;
+  if(r==="ok"){st[0]++;D.streak++;save();fb.className="dfb ok";fb.textContent="✓ "+dSol(it);dNext(true);return}
+  D.streak=0;save();D.q.push({it,due:D.k+3});
+  fb.className="dfb no";fb.textContent=(MSG[r]?MSG[r]+": ":"Lösung: ")+it.sol;
+  inp.classList.add("no");D.wait=true;$("#dgo").textContent="Weiter";dStat();
+}
+
+// Lernstand sichern und laden (Datei oder Code), Aufbau in logik.js bei exportStand und zusammen
+function meld(t,ok){const el=$("#lstat");if(el){el.textContent=t;el.classList.toggle("all",!!ok);el.classList.toggle("part",ok===false)}}
+function sichern(){
+  const name=`spanisch-lernstand-${heute()}.json`;
+  const url=URL.createObjectURL(new Blob([JSON.stringify(exportStand(G,Date.now()),null,1)],{type:"application/json"}));
+  const a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+  meld(`Datei ${name} erstellt. Erscheint kein Download, nimm den Code.`,true);
+}
+async function codeErzeugen(){
+  const t=$("#codetext");t.value=kodieren(exportStand(G,Date.now()));t.focus();t.select();
+  let ok=false;
+  try{await navigator.clipboard.writeText(t.value);ok=true}catch(err){try{ok=document.execCommand("copy")}catch(err2){}}
+  meld(ok?"Code kopiert. Auf dem anderen Gerät hier einfügen und Code laden.":"Code markiert: kopieren und auf dem anderen Gerät hier einfügen.",true);
+}
+function laden(text){
+  let F;
+  try{F=dekodieren(text)}catch(err){meld("Das ist kein Lernstand des Spanisch-Trainers. Datei oder Code prüfen.",false);return}
+  const neu=zusammen(G,F);niveau(G.niv);save();render();
+  meld(neu?`Lernstand geladen: ${neu} neuere Ergebnisse übernommen.`:"Lernstand geladen: hier war schon alles aktuell.",true);
+}
+
+function onGap(inp){
+  if(inp.id.startsWith("x-")){if(S.x&&!S.x.done)S.x.v[inp.id]=inp.value}else S.v[inp.id]=inp.value;
+  if(inp.classList.contains("ok")||inp.classList.contains("no")||inp.classList.contains("shown")){inp.classList.remove("ok","no","shown");document.getElementById("s-"+inp.id).textContent=""}
+  bankState(inp.closest(".card"));save();
+}
+document.addEventListener("focusin",ev=>{const t=ev.target;if(t.matches&&t.matches("input.gp,input.dinp"))setCur(t)});
+document.addEventListener("input",ev=>{const t=ev.target;if(t.classList&&t.classList.contains("gp"))onGap(t)});
+document.addEventListener("change",ev=>{
+  const t=ev.target;
+  if(t.tagName==="SELECT"&&t.classList.contains("gp"))onGap(t);
+  else if(t.id==="ladedatei"&&t.files&&t.files[0])t.files[0].text().then(laden,()=>meld("Die Datei liess sich nicht lesen.",false));
+});
+document.addEventListener("keydown",ev=>{
+  const t=ev.target;if(ev.key!=="Enter"||ev.isComposing||!t.classList)return;
+  if(t.classList.contains("dinp")){
+    ev.preventDefault();
+    // Tabelle: Enter springt ins nächste Feld, im letzten wird geprüft
+    const p=t.id.startsWith("vt-")?+t.id.slice(3):-1,ps=personen(G.var),i=ps.indexOf(p);
+    if(i>=0&&i<ps.length-1&&!D.wait){$("#vt-"+ps[i+1]).focus();return}
+    dEnter();return;
+  }
+  if(!t.classList.contains("gp"))return;
+  ev.preventDefault();
+  const c=t.closest(".card"),ins=[...c.querySelectorAll(".gp")],i=ins.indexOf(t);
+  if(i<ins.length-1){ins[i+1].focus();return}
+  if(c.dataset.mode==="p"){doCheck(c);return}
+  const cards=[...document.querySelectorAll('.card[data-mode="x"]')],nx=cards[cards.indexOf(c)+1];
+  if(nx)nx.querySelector(".gp").focus();else{const s=$("#submit");if(s)s.focus()}
+});
+document.addEventListener("pointerdown",ev=>{if(ev.target.closest&&ev.target.closest(".key,.bw"))ev.preventDefault()});
+document.addEventListener("click",ev=>{
+  const t=ev.target.closest&&ev.target.closest("button");if(!t)return;
+  if(t.classList.contains("bw")){if(t.dataset.st!==undefined)bankStrike(t);else bankInsert(t);return}
+  if(t.dataset.key){insertChar(t.dataset.key);return}
+  if(t.dataset.top){S.top=t.dataset.top;save();render();return}
+  if(t.dataset.tab){S.tab=t.dataset.tab;save();render();window.scrollTo(0,0);return}
+  if(t.dataset.dm){S.dm=t.dataset.dm;D.item=null;D.streak=0;save();render();return}
+  if(t.dataset.dg){S.dg=t.dataset.dg;D.item=null;save();render();return}
+  if(t.dataset.du){S.du=t.dataset.du;D.item=null;save();render();return}
+  if(t.dataset.var){G.var=t.dataset.var;D.item=null;save();render();return}
+  if(t.dataset.ziel){G.ziel=+t.dataset.ziel;planDazu(G.ziel,plan().ids.filter(doneToday));zielCheck();save();render();return}
+  if(t.dataset.niv){niveau(t.dataset.niv);D.item=null;D.q=[];save();render();window.scrollTo(0,0);return}
+  const d=t.dataset.do;if(!d)return;
+  const c=t.closest(".card");
+  if(d==="check")doCheck(c);
+  else if(d==="show")doShow(c);
+  else if(d==="clear")doClear(c);
+  else if(d==="dgo")dEnter();
+  else if(d==="rules"){G.rules=!G.rules;save();if(S.tab==="drill"){chrome();dHelp()}else render()}
+  else if(d==="start")newExam();
+  else if(d==="submit")submitExam();
+  else if(d==="errors"){S.tab="ueben";S.top="fehler";save();render();window.scrollTo(0,0)}
+  else if(d==="hdrill"){S.tab="drill";S.dm="vt";if(verbenFaellig().length)S.dg="mix";D.item=null;save();render();window.scrollTo(0,0)}
+  else if(d==="mehr"){planDazu(plan().ids.length+3);render()}
+  else if(d==="datei")sichern();
+  else if(d==="dateiladen")$("#ladedatei").click();
+  else if(d==="code")codeErzeugen();
+  else if(d==="codeladen")laden($("#codetext").value);
+  else if(d==="quit"){
+    if(t.dataset.arm){S.x=null;save();render();return}
+    t.dataset.arm="1";t.textContent="Nochmals tippen zum Abbrechen";
+    setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent="Abbrechen"}},4000);
+  }
+});
+setInterval(tick,1000);
+
+// Start; im Artefakt von Claude bleibt der Stand beim Neuladen über window.claude.hot erhalten
+function start(data){
+  if(data&&typeof data==="object"){
+    if(data.lv&&typeof data.lv==="object")G=Object.assign(neuerStand(),data);
+    else if(data.v&&data.r)G=ausAlt(data,Date.now());
+  }
+  niveau(G.niv);save();render();
+}
+window.claude?.hot?.snapshot?.(()=>G);
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+})();
+</script>
+</body>
+</html>

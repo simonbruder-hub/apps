@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de-CH" data-design="wald" data-scheme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Semesterplaner · ViaTempo</title>
+<meta name="description" content="Semesterplaner für die Technik der FHNW: Module suchen, den Stundenplan fürs Semester zusammenstellen, Konflikte sehen und exportieren.">
+<!-- Nachbau des Modulplaners, unabhängig von der Hochschule: nicht in Suchmaschinen, damit ihn niemand für das Original hält -->
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#2d6a4f">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<script>
+  // Design und Hell/Dunkel vor dem ersten Paint setzen (kein Aufblitzen), gleiche Schlüssel wie src/state/appearance.ts;
+  // hell oder dunkel gilt für ganz ViaTempo
+  (function () {
+    var root = document.documentElement;
+    var design = "wald";
+    var scheme = "auto";
+    try {
+      design = localStorage.getItem("semesterplaner.design") || design;
+      scheme = localStorage.getItem("viatempo.theme") || scheme;
+    } catch (e) {}
+    if (scheme !== "light" && scheme !== "dark") {
+      scheme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    root.setAttribute("data-design", design);
+    root.setAttribute("data-scheme", scheme);
+  })();
+</script>
+  <script type="module" crossorigin src="./assets/index-MlAx2bz4.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CtPvG0K1.css">
+<link rel="manifest" href="./manifest.webmanifest"></head>
+<body>
+<div id="app"></div>
+</body>
+</html>
