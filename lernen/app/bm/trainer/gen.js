@@ -3513,6 +3513,340 @@ GEN.kette_expfn2 = () => kette('expfn', 'Gebrochenrationale Funktionen', 'Pol, L
 GEN.kette_vektor2 = () => kette('vektor', 'Vektoren zusammensetzen', 'Linearkombination, parallel, Schwerpunkt, Winkel mit den Achsen.', [GEN.vk_kombi(), GEN.vk_koll(), GEN.vk_schwer(), GEN.vk_achse()]);
 GEN.kette_raum2 = () => kette('raum', 'Zwei Ebenen', 'Lage, Schnittgerade, Lotfusspunkt, Spurpunkt.', [GEN.ra_ebenen(), GEN.ra_schnittg(), GEN.ra_lot(), GEN.ra_spur()]);
 
+// ---------- 22 Kombinatorik ----------
+const fak = n => (n <= 1 ? 1 : n * fak(n - 1));
+const tief = (n, k) => { let b = 1; for (let i = 1; i <= k; i++) b = b * (n - k + i) / i; return Math.round(b); };
+const fallend = (n, k) => (k ? n * fallend(n - 1, k - 1) : 1);
+const abwaerts = (n, k) => Array.from({length: k}, (_, i) => n - i).join(' \\cdot ');
+const binT = (n, k) => T`\binom{${n}}{${k}}`;
+const zg = (v, warum) => ({text: M(zahl(v, 10)), wert: v, warum}); // Anzahlen ohne Rundung
+const KBPROD = [
+  (a, b, c) => `Ein Velo gibt es in ${a} Farben, ${b} Rahmengr\u00f6ssen und mit ${c} verschiedenen Lenkern.`,
+  (a, b, c) => `Ein Men\u00fc besteht aus einer von ${a} Vorspeisen, einem von ${b} Hauptg\u00e4ngen und einem von ${c} Desserts.`,
+  (a, b, c) => `Einen Leitungsschutzschalter gibt es mit ${a} Nennstr\u00f6men, ${b} Ausl\u00f6sekennlinien und ${c} Polzahlen.`];
+B.kbprod = ({a, was}) => {
+  const [x, y, z] = a, p = x * y * z;
+  return sc('komb', {frage: KBPROD[was](x, y, z) + ' Wie viele Varianten sind m\u00f6glich?',
+    ok: zg(p, 'Die Entscheidungen folgen aufeinander, also malnehmen.'),
+    falsch: [zg(x + y + z, 'Zusammengez\u00e4hlt. Das gilt nur bei \u00abentweder oder\u00bb.'), zg(x * y, 'Die dritte Entscheidung fehlt.'),
+      zg(x * y + z, 'Die dritte Entscheidung dazugez\u00e4hlt statt malgenommen.'), zg(x * (y + z), 'Die letzten zwei zusammengez\u00e4hlt statt malgenommen.')],
+    hinweis: 'Und danach: malnehmen.', zw: T`$${x} \cdot ${y} \cdot ${z}$`,
+    weg: [T`Jede Wahl l\u00e4sst sich mit jeder anderen verbinden: $${x} \cdot ${y} \cdot ${z} = ${zahl(p, 10)}$.`],
+    chk: {orakel: 'kb_prod', a}, min: 1});
+};
+GEN.kb_prod = () => B.kbprod({a: [rnd(3, 9), rnd(2, 6), rnd(2, 5)], was: rnd(0, 2)});
+
+const KBWORT = ['DIODE', 'MOTOR', 'SENSOR', 'LEITER', 'TASSE', 'WASSER', 'MAMMUT', 'BANANE', 'KOMMA', 'PAPPEL', 'TENNIS', 'KAKAO', 'RENNEN', 'TATORT', 'NENNER', 'SOMMER'];
+B.kbwort = ({w}) => {
+  const z = {}; for (const b of w) z[b] = (z[b] || 0) + 1;
+  const g = Object.entries(z).filter(e => e[1] > 1), n = w.length, teiler = g.reduce((s, e) => s * fak(e[1]), 1), ok = fak(n) / teiler;
+  const text = g.map(([b, k]) => `${b} ${['', '', 'zweimal', 'dreimal', 'viermal'][k]}`).join(', ');
+  return sc('komb', {frage: `Wie viele verschiedene W\u00f6rter, auch sinnlose, gibt es aus allen Buchstaben von ${w}?`,
+    ok: zg(ok, 'Durch die Fakult\u00e4t jeder Gruppe gleicher Buchstaben geteilt.'),
+    falsch: [zg(fak(n), 'Vertauschte gleiche Buchstaben als neue W\u00f6rter gez\u00e4hlt.'),
+      g.length > 1 ? zg(fak(n) / fak(g[0][1]), 'Nur eine Gruppe gleicher Buchstaben ber\u00fccksichtigt.') : null,
+      teiler !== g.reduce((s, e) => s * e[1], 1) ? zg(fak(n) / g.reduce((s, e) => s * e[1], 1), 'Durch die Anzahl statt durch ihre Fakult\u00e4t geteilt.') : null,
+      zg(n * (n - 1), 'Nur die ersten zwei Pl\u00e4tze gez\u00e4hlt.'), zg(tief(n, 2), 'Das sind Paare von Buchstaben, keine W\u00f6rter.')],
+    hinweis: T`$n!$ geteilt durch die Fakult\u00e4t jeder Gruppe.`, zw: `${n} Buchstaben, ${text}`,
+    weg: [`${n} Buchstaben, ${text}.`, T`$\frac{${n}!}{${g.map(e => e[1] + '!').join(' \\cdot ')}} = \frac{${zahl(fak(n), 10)}}{${teiler}} = ${zahl(ok, 10)}$.`],
+    chk: {orakel: 'kb_wort', w}, min: 2});
+};
+GEN.kb_wort = () => B.kbwort({w: pick(KBWORT)});
+
+B.kbausw = ({n, k, art}) => {
+  const w = {team: tief(n, k), rang: fallend(n, k), code: n ** k};
+  const warum = {
+    team: {rang: 'Mit Reihenfolge gez\u00e4hlt, aber in einer Gruppe ist sie egal.', code: 'Mit Reihenfolge und Wiederholung gez\u00e4hlt.'},
+    rang: {team: 'Ohne Reihenfolge gez\u00e4hlt, aber der erste Platz ist nicht der letzte.', code: 'So k\u00f6nnte dieselbe Person mehrere Pl\u00e4tze belegen.'},
+    code: {rang: 'Ohne Wiederholung gez\u00e4hlt, hier darf ein Zeichen mehrmals vorkommen.', team: 'Ohne Reihenfolge und ohne Wiederholung gez\u00e4hlt.'}}[art];
+  const frage = {team: `Aus ${n} Personen wird eine Gruppe von ${k} gebildet. Wie viele Gruppen sind m\u00f6glich?`,
+    rang: `${n} Personen laufen um die Wette. Auf wie viele Arten lassen sich die ersten ${k} Pl\u00e4tze besetzen?`,
+    code: `Ein Code hat ${k} Stellen, an jeder steht eines von ${n} Zeichen. Zeichen d\u00fcrfen mehrmals vorkommen. Wie viele Codes gibt es?`}[art];
+  const weg = {team: [T`Reihenfolge egal, niemand doppelt: $${binT(n, k)} = \frac{${abwaerts(n, k)}}{${abwaerts(k, k)}} = ${zahl(w.team, 10)}$.`],
+    rang: [T`Reihenfolge z\u00e4hlt, niemand doppelt: $${abwaerts(n, k)} = ${zahl(w.rang, 10)}$.`],
+    code: [T`Reihenfolge z\u00e4hlt, Wiederholung erlaubt: $${n}^${k} = ${zahl(w.code, 10)}$.`]}[art];
+  return sc('komb', {frage, ok: zg(w[art], {team: 'Reihenfolge egal, keine Wiederholung.', rang: 'Reihenfolge z\u00e4hlt, keine Wiederholung.', code: 'Reihenfolge z\u00e4hlt, Wiederholung erlaubt.'}[art]),
+    falsch: [...Object.keys(warum).map(x => zg(w[x], warum[x])), zg(n * k, 'Die beiden Zahlen nur malgenommen.'), art === 'code' ? zg(k ** n, 'Basis und Exponent vertauscht.') : zg(fak(k), T`Das sind nur die Reihenfolgen der $${k}$ Gew\u00e4hlten.`)],
+    hinweis: 'Z\u00e4hlt die Reihenfolge? Darf etwas mehrmals vorkommen?', zw: {team: 'Reihenfolge egal', rang: 'Reihenfolge z\u00e4hlt', code: 'Reihenfolge z\u00e4hlt, Wiederholung erlaubt'}[art], weg,
+    chk: {orakel: 'kb_ausw', n, k, art}, min: 2});
+};
+GEN.kb_ausw = () => { const art = pick(['team', 'team', 'rang', 'code']), k = rnd(2, 4); return B.kbausw({n: art === 'code' ? rnd(3, 10) : rnd(6, 12), k, art}); };
+
+B.kbgruppe = ({a, b, k, l}) => {
+  const x = tief(a, k), y = tief(b, l);
+  return sc('komb', {frage: `Ein Team besteht aus ${k} Personen vom Bau und ${l} aus der Planung. Zur Wahl stehen ${a} vom Bau und ${b} aus der Planung. Wie viele Teams sind m\u00f6glich?`,
+    ok: zg(x * y, 'Jede Gruppe einzeln gez\u00e4hlt, dann malgenommen.'),
+    falsch: [zg(x + y, 'Zusammengez\u00e4hlt, aber jede Auswahl vom Bau passt zu jeder aus der Planung.'), zg(tief(a + b, k + l), 'Alle Teams dieser Gr\u00f6sse, egal aus welcher Gruppe.'),
+      zg(fallend(a, k) * fallend(b, l), 'Mit Reihenfolge gez\u00e4hlt.'), zg(a * b, 'Nur je eine Person gew\u00e4hlt.')],
+    hinweis: T`$\binom{a}{k} \cdot \binom{b}{l}$.`, zw: T`$${binT(a, k)} = ${x}$`,
+    weg: [T`Bau: $${binT(a, k)} = ${x}$. Planung: $${binT(b, l)} = ${y}$.`, T`$${x} \cdot ${y} = ${zahl(x * y, 10)}$.`],
+    chk: {orakel: 'kb_gruppe', a, b, k, l}, min: 2});
+};
+GEN.kb_gruppe = () => B.kbgruppe({a: rnd(4, 8), b: rnd(4, 6), k: rnd(2, 3), l: 2});
+
+B.kbmind = ({a, b, k}) => {
+  const alle = tief(a + b, k), ohne = tief(a, k);
+  return sc('komb', {frage: `Aus ${a} Personen vom Bau und ${b} aus der Planung werden ${k} gew\u00e4hlt. Wie viele Gruppen enthalten mindestens eine Person aus der Planung?`,
+    ok: zg(alle - ohne, 'Alle Gruppen minus die ohne Planung.'),
+    falsch: [zg(alle, 'Das sind alle Gruppen, auch solche ohne Planung.'), zg(ohne, 'Das sind die Gruppen ohne Planung.'), zg(b * tief(a, k - 1), 'Das ist genau eine Person aus der Planung.'),
+      zg(b * tief(a + b - 1, k - 1), 'Zuerst eine Person gesetzt, dann aufgef\u00fcllt: Gruppen mit mehreren aus der Planung z\u00e4hlen so mehrfach.')],
+    hinweis: 'Alle minus keine.', zw: T`alle: $${binT(a + b, k)} = ${zahl(alle, 10)}$`,
+    weg: [T`Alle: $${binT(a + b, k)} = ${zahl(alle, 10)}$. Ohne Planung: $${binT(a, k)} = ${zahl(ohne, 10)}$.`, T`$${zahl(alle, 10)} - ${zahl(ohne, 10)} = ${zahl(alle - ohne, 10)}$.`],
+    chk: {orakel: 'kb_mind', a, b, k}, min: 2});
+};
+GEN.kb_mind = () => B.kbmind({a: rnd(4, 8), b: rnd(2, 5), k: rnd(3, 4)});
+
+const KBBEG = [
+  {f: 'Wann nimmst du Anzahlen mal?', ok: ['wenn Entscheidungen aufeinander folgen', 'Jede M\u00f6glichkeit passt zu jeder folgenden.'],
+    falsch: [['wenn sich die F\u00e4lle ausschliessen', 'Dann z\u00e4hlt man zusammen.'], ['wenn die Reihenfolge egal ist', 'Dann teilt man durch die Reihenfolgen.'], ['immer, wenn zwei Zahlen gegeben sind', 'Es kommt auf \u00abund danach\u00bb oder \u00abentweder oder\u00bb an.']],
+    h: 'Und danach.', z: 'nacheinander'},
+  {f: 'Bei welcher Auswahl ist die Reihenfolge egal?', ok: ['bei den Zahlen im Lotto', 'Gezogen ist gezogen, die Reihenfolge \u00e4ndert den Tipp nicht.'],
+    falsch: [['bei einem PIN', '1234 ist ein anderer PIN als 4321.'], ['bei den Pl\u00e4tzen eines Rennens', 'Der erste Platz ist nicht der letzte.'], ['bei einer Telefonnummer', 'Vertauschte Ziffern sind eine andere Nummer.']],
+    h: 'Vertauschen und schauen, ob sich etwas \u00e4ndert.', z: 'vertauschen'},
+  {f: T`Warum teilt man bei $\binom nk$ durch $k!$?`, ok: [T`weil jede Gruppe in $k!$ Reihenfolgen gez\u00e4hlt wurde`, 'So bleibt jede Gruppe genau einmal \u00fcbrig.'],
+    falsch: [['weil nichts doppelt vorkommen darf', T`Das steckt schon in $n\,(n - 1) \cdots$.`], [T`weil $k$ Dinge \u00fcbrig bleiben`, T`\u00dcbrig bleiben $n - k$.`], ['damit eine ganze Zahl herauskommt', 'Das stimmt, ist aber nicht der Grund.']],
+    h: 'Wie oft kommt dieselbe Gruppe vor?', z: 'gleiche Gruppen'},
+  {f: T`Was ist $0!$?`, ok: ['$1$', 'So festgelegt: Es gibt genau eine Art, nichts anzuordnen.'],
+    falsch: [['$0$', T`Dann w\u00e4re $\binom nn$ nicht berechenbar.`], ['nicht definiert', T`Es ist festgelegt, sonst g\u00e4be es $\binom n0$ nicht.`], [T`$\infty$`, 'Fakult\u00e4ten sind immer endlich.']],
+    h: T`$\binom nn = 1$.`, z: 'festgelegt'},
+  {f: T`Welche Zahl ist gleich gross wie $\binom{10}{3}$?`, ok: [T`$\binom{10}{7}$`, 'Wer 3 ausw\u00e4hlt, l\u00e4sst genau 7 zur\u00fcck.'],
+    falsch: [[T`$\binom{7}{3}$`, 'Die obere Zahl muss gleich bleiben.'], [T`$\binom{10}{6}$`, T`$10 - 3 = 7$, nicht $6$.`], [T`$\binom{3}{10}$`, 'Aus 3 kann man keine 10 w\u00e4hlen, das ist 0.']],
+    h: T`$\binom nk = \binom n{n - k}$.`, z: 'was \u00fcbrig bleibt'}
+];
+GEN.kb_begriff = () => ausListe('komb', KBBEG);
+RF.komb = [
+  [T`$\binom 52 = 10$`, true, T`$\frac{5 \cdot 4}{2 \cdot 1} = 10$.`],
+  [T`$5! = 5 \cdot 4!$`, true, T`$5! = 5 \cdot 4 \cdot 3 \cdot 2 \cdot 1$.`],
+  ['Aus 10 Personen gibt es mehr Dreiergruppen als Siebenergruppen.', false, 'Gleich viele: Jede Dreiergruppe l\u00e4sst eine Siebenergruppe \u00fcbrig.'],
+  [T`Ein Code aus vier Ziffern hat $4^{10}$ M\u00f6glichkeiten.`, false, T`Vier Stellen mit je zehn Ziffern: $10^4$.`],
+  [T`$(2 + 3)! = 2! + 3!$`, false, T`$120$ gegen $8$.`],
+  ['Drei verschiedene Bilder lassen sich auf 6 Arten nebeneinander aufh\u00e4ngen.', true, T`$3! = 6$.`]
+];
+GEN.rf_komb = () => rf('komb');
+GEN.kette_komb = () => kette('komb', 'Z\u00e4hlen mit System', 'Und danach, Auswahl, zwei Gruppen, mindestens eine.', [GEN.kb_prod(), GEN.kb_ausw(), GEN.kb_gruppe(), GEN.kb_mind()]);
+
+// ---------- 23 Wahrscheinlichkeit ----------
+const wk = (v, warum) => (v > 5e-5 && v < 0.99995 ? {text: M(zahl(v, 4)), wert: r6(v), warum} : null);
+B.waurne = ({r, b, art, zur}) => {
+  const n = r + b, w = d => { const gg = r / n * (r - d) / (n - d), g1 = r / n * b / (n - d); return {gg, ver: 2 * g1, mind: 1 - gg, g1}; };
+  const d = zur ? 0 : 1, x = w(d), y = w(1 - d);
+  const frage = {gg: 'Wie wahrscheinlich sind beide gut?', ver: 'Wie wahrscheinlich ist genau eine defekt?', mind: 'Wie wahrscheinlich ist mindestens eine defekt?'}[art];
+  const pfad = T`\frac{${r}}{${n}} \cdot \frac{${r - d}}{${n - d}}`;
+  const weg = {gg: [T`Entlang des Pfads malnehmen: $${pfad} = ${zahl(x.gg, 4)}$.`],
+    ver: [T`Zwei Pfade: $\frac{${r}}{${n}} \cdot \frac{${b}}{${n - d}} + \frac{${b}}{${n}} \cdot \frac{${r}}{${n - d}} = ${zahl(x.ver, 4)}$.`],
+    mind: [T`Beide gut: $${pfad} = ${zahl(x.gg, 4)}$.`, T`Mindestens eine defekt: $1 - ${zahl(x.gg, 4)} = ${zahl(x.mind, 4)}$.`]}[art];
+  const mehr = {gg: [wk(1 - x.gg, 'Das ist mindestens eine defekte.'), wk(r / n, 'Das ist nur der erste Zug.'), wk(2 * r / n, 'Zusammengez\u00e4hlt statt malgenommen.')],
+    ver: [wk(x.g1, 'Nur eine Reihenfolge gez\u00e4hlt, es gibt zwei.'), wk(x.gg, 'Das sind zwei gute.'), wk(x.mind, 'Das ist mindestens eine defekte.')],
+    mind: [wk(x.gg, 'Das ist keine defekte.'), wk(x.ver, 'Das ist genau eine defekte.'), wk(2 * b / n, 'Zusammengez\u00e4hlt: Beide defekt z\u00e4hlt so doppelt.')]}[art];
+  return sc('wahr', {frage: `In einer Schachtel liegen ${r} gute und ${b} defekte Sicherungen. ${zur ? 'Du nimmst eine heraus, legst sie zur\u00fcck und nimmst noch eine.' : 'Du nimmst nacheinander zwei heraus, ohne sie zur\u00fcckzulegen.'} ${frage}`,
+    ok: wk(x[art], {gg: 'Entlang des Pfads malgenommen.', ver: 'Beide passenden Pfade zusammengez\u00e4hlt.', mind: '1 minus keine defekte.'}[art]),
+    falsch: [wk(y[art], zur ? 'Ohne Zur\u00fccklegen gerechnet.' : 'Mit Zur\u00fccklegen gerechnet, die Br\u00fcche \u00e4ndern sich aber.'), ...mehr],
+    hinweis: 'Baumdiagramm: entlang malnehmen, passende Pfade zusammenz\u00e4hlen.', zw: T`erster Zug $\frac{${r}}{${n}}$`, weg, chk: {orakel: 'wa_urne', r, b, art, zur}, min: 2});
+};
+GEN.wa_urne = () => B.waurne({r: rnd(3, 9), b: rnd(2, 6), art: pick(['gg', 'ver', 'mind']), zur: rnd(0, 2) === 0});
+
+B.wamind = ({p, n}) => {
+  const q = p / 100, kein = (1 - q) ** n;
+  return sc('wahr', {frage: `Jede von ${n} Lampen f\u00e4llt im ersten Jahr mit ${p} % aus, alle unabh\u00e4ngig voneinander. Wie wahrscheinlich f\u00e4llt mindestens eine aus?`,
+    ok: wk(1 - kein, '1 minus \u00abkeine f\u00e4llt aus\u00bb.'),
+    falsch: [wk(kein, 'Das ist die Wahrscheinlichkeit, dass keine ausf\u00e4llt.'), wk(n * q, 'Zusammengez\u00e4hlt: Mehrere Ausf\u00e4lle z\u00e4hlen so doppelt.'), wk(n * q * (1 - q) ** (n - 1), 'Das ist genau eine.'),
+      wk(q, 'Das ist eine einzelne Lampe.'), wk(1 - q, 'Eine einzelne Lampe h\u00e4lt so.')],
+    hinweis: T`$1 - (1 - p)^n$.`, zw: T`keine: $${zahl(1 - q)}^{${n}} = ${zahl(kein, 4)}$`,
+    weg: [T`Keine f\u00e4llt aus: $${zahl(1 - q)}^{${n}} = ${zahl(kein, 4)}$.`, T`Mindestens eine: $1 - ${zahl(kein, 4)} = ${zahl(1 - kein, 4)}$.`],
+    chk: {orakel: 'wa_mind', p: q, n}, min: 2});
+};
+GEN.wa_mind = () => B.wamind({p: pick([1, 2, 3, 4, 5, 8, 10]), n: rnd(4, 20)});
+
+B.waanz = ({p, pT, ziel, was}) => {
+  const n = Math.ceil(Math.log(1 - ziel) / Math.log(1 - p) - 1e-9), z = Math.round(ziel * 100);
+  return sc('wahr', {frage: T`${was} Die Wahrscheinlichkeit pro Versuch ist $${pT}$. Wie viele Versuche braucht es, damit mit mindestens ${z} % mindestens einer gelingt?`,
+    ok: zg(n, T`$1 - (1 - p)^n \ge ${zahl(ziel)}$ nach $n$ aufgel\u00f6st und aufgerundet.`),
+    falsch: [zg(Math.ceil(ziel / p - 1e-9), 'Anteil durch Wahrscheinlichkeit geteilt, aber Versuche lassen sich nicht einfach zusammenz\u00e4hlen.'), zg(n - 1, 'Abgerundet: Das Ziel wird knapp verfehlt.'),
+      zg(Math.ceil(1 / p - 1e-9), 'So viele braucht es im Schnitt f\u00fcr einen Erfolg, nicht f\u00fcr diese Sicherheit.'), zg(2 * n, 'Doppelt so viele wie n\u00f6tig.')],
+    hinweis: T`$(1 - p)^n \le 1 - ${zahl(ziel)}$, dann logarithmieren.`, zw: T`$(1 - p)^n \le ${zahl(1 - ziel)}$`,
+    weg: [T`Keiner gelingt: $\left(1 - ${pT}\right)^n \le ${zahl(1 - ziel)}$.`, T`$n \ge \frac{\ln ${zahl(1 - ziel)}}{\ln\left(1 - ${pT}\right)} = ${zahl(Math.log(1 - ziel) / Math.log(1 - p), 4)}$, also $${n}$ Versuche.`],
+    chk: {orakel: 'wa_anz', p, ziel}, min: 3});
+};
+GEN.wa_anz = () => { const [p, pT, was] = pick([[1 / 6, T`\frac16`, 'Du w\u00fcrfelst, bis eine Sechs kommt.'], [0.1, '0.1', 'Ein Los gewinnt selten.'], [0.2, '0.2', 'Eine Funkverbindung kommt nicht immer zustande.'], [0.25, '0.25', 'Du r\u00e4tst bei Fragen mit vier Antworten.'], [0.3, '0.3', 'Ein Wurf auf den Korb trifft nicht immer.'], [0.05, '0.05', 'Ein seltener Fehler soll beim Testen einmal auftreten.']]); return B.waanz({p, pT, was, ziel: pick([0.9, 0.95, 0.99])}); };
+
+B.wabayes = ({a, s, f}) => {
+  const [x, y, z] = [a / 100, s / 100, f / 100], ja = x * y, fehl = (1 - x) * z, ok = ja / (ja + fehl), N = 10000;
+  return sc('wahr', {frage: `${a} % aller Ger\u00e4te sind defekt. Ein Pr\u00fcfstand meldet ${s} % der defekten, aber auch ${f} % der guten. Ein Ger\u00e4t wird gemeldet. Wie wahrscheinlich ist es wirklich defekt?`,
+    ok: wk(ok, 'Defekte unter allen gemeldeten.'),
+    falsch: [wk(y, 'Das ist die umgekehrte Bedingung: gemeldet unter den defekten.'), wk(ja, 'Defekt und gemeldet, aber bezogen auf alle Ger\u00e4te.'), wk(y / (y + z), 'Vergisst, dass es viel mehr gute als defekte Ger\u00e4te gibt.'),
+      wk(fehl / (ja + fehl), 'Das ist der Anteil der Fehlalarme.'), wk(x, 'Das ist der Anteil vor der Pr\u00fcfung.')],
+    hinweis: 'Mit 10 000 Ger\u00e4ten rechnen.', zw: T`richtig gemeldet: $${zahl(ja * N, 6)}$`,
+    weg: [T`Von 10 000 Ger\u00e4ten sind $${zahl(x * N, 6)}$ defekt, davon $${zahl(ja * N, 6)}$ gemeldet. Von den $${zahl((1 - x) * N, 6)}$ guten sind es $${zahl(fehl * N, 6)}$.`, T`$\frac{${zahl(ja * N, 6)}}{${zahl(ja * N, 6)} + ${zahl(fehl * N, 6)}} = ${zahl(ok, 4)}$.`],
+    chk: {orakel: 'wa_bayes', a: x, s: y, f: z}, min: 3});
+};
+GEN.wa_bayes = () => B.wabayes({a: pick([1, 2, 3, 4, 5, 8, 10]), s: pick([80, 85, 90, 95, 98, 99]), f: pick([1, 2, 3, 4, 5, 8, 10])});
+
+B.waoder = ({n, a, b, ab}) => sc('wahr', {frage: `Von ${n} Personen sprechen ${a} Franz\u00f6sisch, ${b} Englisch und ${ab} beides. Wie wahrscheinlich spricht eine zuf\u00e4llig gew\u00e4hlte Person mindestens eine der beiden Sprachen?`,
+  ok: wk((a + b - ab) / n, 'Die \u00dcberschneidung einmal abgezogen.'),
+  falsch: [wk((a + b) / n, 'Wer beides spricht, ist doppelt gez\u00e4hlt.'), wk((a + b - 2 * ab) / n, 'Das ist genau eine der beiden Sprachen.'), wk(ab / n, 'Das sind nur die mit beiden Sprachen.'), wk((n - a - b + ab) / n, 'Das sind die ohne beide Sprachen.')],
+  hinweis: T`$P(A \cup B) = P(A) + P(B) - P(A \cap B)$.`, zw: T`$${a} + ${b} - ${ab}$`,
+  weg: [T`Mindestens eine Sprache: $${a} + ${b} - ${ab} = ${a + b - ab}$ Personen.`, T`$\frac{${a + b - ab}}{${n}} = ${zahl((a + b - ab) / n, 4)}$.`],
+  chk: {orakel: 'wa_oder', n, a, b, ab}, min: 2});
+GEN.wa_oder = () => { const n = pick([20, 25, 30, 40, 50, 60, 80]), ab = rnd(3, Math.floor(n / 4)), a = ab + rnd(2, Math.floor(n / 3)), b = ab + rnd(2, Math.floor(n / 3)); return a + b - ab < n ? B.waoder({n, a, b, ab}) : null; };
+
+B.wared = ({p, q}) => {
+  const [x, y] = [p / 100, q / 100], res = 1 - (1 - y) ** 2, ok = x * res;
+  return sc('wahr', {frage: `Eine Anlage l\u00e4uft, wenn die Steuerung l\u00e4uft (${p} %) und mindestens eine von zwei Pumpen (je ${q} %). Alle Ausf\u00e4lle sind unabh\u00e4ngig. Wie wahrscheinlich l\u00e4uft die Anlage?`,
+    ok: wk(ok, 'Steuerung mal \u00abmindestens eine Pumpe\u00bb.'),
+    falsch: [wk(x * y * y, 'So m\u00fcssten beide Pumpen laufen.'), wk(x * y, 'Nur mit einer Pumpe gerechnet.'), wk(1 - (1 - x) * (1 - y) ** 2, 'Auch die Steuerung als Reserve behandelt.'), wk(res, 'Die Steuerung ist vergessen.')],
+    hinweis: 'Reserve: Ausf\u00e4lle malnehmen. Alles n\u00f6tig: Wahrscheinlichkeiten malnehmen.', tol: 0.002, zw: T`beide Pumpen aus: $${zahl((1 - y) ** 2, 4)}$`,
+    weg: [T`Mindestens eine Pumpe: $1 - ${zahl(1 - y)}^2 = ${zahl(res, 5)}$.`, T`Mit der Steuerung: $${zahl(x)} \cdot ${zahl(res, 5)} = ${zahl(ok, 4)}$.`],
+    chk: {orakel: 'wa_red', p: x, q: y}, min: 3});
+};
+GEN.wa_red = () => B.wared({p: pick([90, 92, 95, 96, 97, 98]), q: pick([70, 75, 80, 85, 90])});
+
+const WABEG = [
+  {f: 'Wann darfst du g\u00fcnstige durch m\u00f6gliche F\u00e4lle teilen?', ok: ['wenn alle gez\u00e4hlten F\u00e4lle gleich wahrscheinlich sind', 'Das ist die Bedingung von Laplace.'],
+    falsch: [['immer, wenn man die F\u00e4lle z\u00e4hlen kann', 'Bei zwei W\u00fcrfeln sind die elf Summen nicht gleich wahrscheinlich.'], ['nur bei W\u00fcrfeln und Karten', 'Es geht \u00fcberall, wo die F\u00e4lle gleich wahrscheinlich sind.'], ['wenn es weniger als 100 F\u00e4lle sind', 'Die Anzahl spielt keine Rolle.']],
+    h: 'Laplace.', z: 'gleich wahrscheinlich'},
+  {f: 'Was machst du entlang eines Pfads im Baumdiagramm?', ok: ['malnehmen', 'Jeder Schritt nimmt einen Teil vom vorherigen.'],
+    falsch: [['zusammenz\u00e4hlen', 'Das macht man mit verschiedenen Pfaden.'], ['den kleinsten Wert nehmen', 'Der Pfad ist noch unwahrscheinlicher als sein kleinster Ast.'], ['das Mittel bilden', 'Ein Mittel hat hier keine Bedeutung.']],
+    h: 'Und danach.', z: 'ein Teil vom Teil'},
+  {f: T`Was bedeutet $P(A \mid B)$?`, ok: [T`die Wahrscheinlichkeit von $A$, wenn $B$ schon eingetreten ist`, T`Man schaut nur noch auf die F\u00e4lle mit $B$.`],
+    falsch: [[T`die Wahrscheinlichkeit, dass $A$ und $B$ eintreten`, T`Das ist $P(A \cap B)$.`], [T`die Wahrscheinlichkeit, dass $A$ oder $B$ eintritt`, T`Das ist $P(A \cup B)$.`], [T`$P(A)$ geteilt durch $P(B)$`, T`Oben steht $P(A \cap B)$, nicht $P(A)$.`]],
+    h: 'Der Strich heisst \u00abwenn\u00bb.', z: T`$B$ ist bekannt`},
+  {f: 'Was heisst \u00abunabh\u00e4ngig\u00bb?', ok: ['Das eine Ereignis \u00e4ndert die Wahrscheinlichkeit des anderen nicht.', T`$P(A \mid B) = P(A)$.`],
+    falsch: [['Beide k\u00f6nnen nicht zusammen eintreten.', 'Das heisst unvereinbar.'], ['Beide sind gleich wahrscheinlich.', 'Das hat damit nichts zu tun.'], ['Beide zusammen ergeben 1.', 'Das gilt f\u00fcr ein Ereignis und sein Gegenereignis.']],
+    h: 'Verr\u00e4t das eine etwas \u00fcber das andere?', z: '\u00e4ndert nichts'},
+  {f: 'Eine M\u00fcnze zeigt f\u00fcnfmal hintereinander Kopf. Wie wahrscheinlich ist beim n\u00e4chsten Wurf Zahl?', ok: [T`$\frac12$`, 'Die M\u00fcnze hat kein Ged\u00e4chtnis, die W\u00fcrfe sind unabh\u00e4ngig.'],
+    falsch: [[T`mehr als $\frac12$, Zahl ist jetzt f\u00e4llig`, 'Das ist der Irrtum vieler Gl\u00fccksspieler.'], [T`weniger als $\frac12$, Kopf hat einen Lauf`, 'Fr\u00fchere W\u00fcrfe \u00e4ndern nichts.'], [T`$\frac{1}{64}$`, 'So wahrscheinlich ist sechsmal hintereinander Kopf.']],
+    h: 'Unabh\u00e4ngige W\u00fcrfe.', z: 'kein Ged\u00e4chtnis'}
+];
+GEN.wa_begriff = () => ausListe('wahr', WABEG);
+RF.wahr = [
+  ['Alle \u00c4ste aus einem Punkt im Baumdiagramm geben zusammen 1.', true, 'Irgendetwas passiert immer.'],
+  [T`Aus $P(A) = 0.3$ folgt $P(\bar A) = 0.7$.`, true, T`$P(\bar A) = 1 - P(A)$.`],
+  [T`$P(A \cup B) = P(A) + P(B)$ gilt immer.`, false, 'Nur wenn beide nicht zusammen eintreten k\u00f6nnen, sonst z\u00e4hlt die \u00dcberschneidung doppelt.'],
+  ['Zwei W\u00fcrfel zeigen die Summen 7 und 12 gleich oft.', false, 'F\u00fcr 7 gibt es sechs Paare, f\u00fcr 12 nur eines.'],
+  ['Unvereinbare Ereignisse sind immer unabh\u00e4ngig.', false, 'Tritt das eine ein, ist das andere ausgeschlossen. Das verr\u00e4t sehr viel.'],
+  ['Ein Ereignis mit der Wahrscheinlichkeit 0.001 kann trotzdem eintreten.', true, 'Im Schnitt einmal in 1000 Versuchen.']
+];
+GEN.rf_wahr = () => rf('wahr');
+GEN.kette_wahr = () => kette('wahr', 'Sicherungen, Lampen und ein Pr\u00fcfstand', 'Zwei Z\u00fcge, mindestens eine, Fehlalarm, Reserve.', [GEN.wa_urne(), GEN.wa_mind(), GEN.wa_bayes(), GEN.wa_red()]);
+
+// ---------- 24 Zufallsgroessen und Verteilungen ----------
+const pmf = (n, p, k) => tief(n, k) * p ** k * (1 - p) ** (n - k);
+const cdf = (n, p, k) => { let s = 0; for (let i = 0; i <= k; i++) s += pmf(n, p, i); return s; };
+// Flaeche links von z unter der Glockenkurve: Simpson von 0 bis z
+const PHI = z => { const n = 400, h = z / n, g = x => Math.exp(-x * x / 2) / Math.sqrt(2 * PI); let s = g(0) + g(z); for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * g(i * h); return 0.5 + s * h / 3; };
+B.veerw = ({w, p, e}) => {
+  const E = w[0] * p[0] + w[1] * p[1], ok = E - e;
+  const o = (v, warum) => ({text: M((v > 0 ? '+' : '') + zahl(v, 4)) + ' Franken', wert: r6(v), warum});
+  return sc('vert', {frage: `Ein Spiel zahlt ${w[0]} Franken mit der Wahrscheinlichkeit ${p[0]}, ${w[1]} Franken mit ${p[1]} und sonst nichts. Der Einsatz ist ${e} Franken. Welcher Gewinn ist pro Spiel zu erwarten?`,
+    ok: o(ok, 'Erwartete Auszahlung minus Einsatz.'),
+    falsch: [o(E, 'Der Einsatz ist vergessen.'), o((w[0] + w[1]) / 3 - e, 'Auszahlungen ohne ihre Wahrscheinlichkeiten gemittelt.'), o(w[0] * p[0] - e, 'Die zweite Auszahlung fehlt.'), o(-ok, 'Vorzeichen: So viel gewinnt die andere Seite.')],
+    hinweis: T`$\sum x_i\,p_i$ minus Einsatz.`, zw: T`Auszahlung im Schnitt $${zahl(E)}$`,
+    weg: [T`$${w[0]} \cdot ${p[0]} + ${w[1]} \cdot ${p[1]} = ${zahl(E)}$ Franken Auszahlung im Schnitt.`, T`$${zahl(E)} - ${e} = ${zahl(ok)}$ Franken.`],
+    chk: {orakel: 've_erw', w, p, e}, min: 2});
+};
+GEN.ve_erw = () => { const w = [pick([10, 20, 50]), pick([2, 4, 5])], p = [pick([0.05, 0.1]), pick([0.2, 0.25, 0.3])], e = pick([1, 2, 3, 5]); return Math.abs(w[0] * p[0] + w[1] * p[1] - e) < 0.05 ? null : B.veerw({w, p, e}); };
+
+B.vesig = ({w, p}) => {
+  const m = w.reduce((s, x, i) => s + x * p[i], 0), q = w.reduce((s, x, i) => s + x * x * p[i], 0), v = q - m * m, ok = Math.sqrt(v);
+  const o = (z, warum) => ({text: M(zahl(z, 4)), wert: r6(z), warum}), g = w.reduce((s, x) => s + x, 0) / w.length;
+  return sc('vert', {fig: T`$\begin{array}{l|${'c'.repeat(w.length)}}x_i & ${w.join(' & ')}\\\hline p_i & ${p.join(' & ')}\end{array}$`, frage: 'Wie gross ist die Standardabweichung dieser Zufallsgr\u00f6sse?',
+    ok: o(ok, T`$\sqrt{\sum x_i^2\,p_i - \mu^2}$.`),
+    falsch: [o(v, 'Das ist die Varianz, die Wurzel fehlt.'), o(Math.sqrt(q), T`$\mu^2$ ist nicht abgezogen.`), o(w.reduce((s, x, i) => s + Math.abs(x - m) * p[i], 0), 'Betr\u00e4ge der Abweichungen statt Quadrate.'),
+      o(Math.sqrt(w.reduce((s, x) => s + (x - g) ** 2, 0) / w.length), 'Ohne die Wahrscheinlichkeiten gerechnet.'), o(m, 'Das ist der Erwartungswert.')],
+    hinweis: T`Zuerst $\mu$, dann $\sum x_i^2\,p_i$.`, zw: T`$\mu = ${zahl(m)}$`,
+    weg: [T`$\mu = ${w.map((x, i) => x + ' \\cdot ' + p[i]).join(' + ')} = ${zahl(m)}$.`, T`$\sum x_i^2\,p_i = ${zahl(q)}$, also $\sigma = \sqrt{${zahl(q)} - ${zahl(m)}^2} = ${zahl(ok, 4)}$.`],
+    chk: {orakel: 've_sig', w, p}, min: 3});
+};
+GEN.ve_sig = () => { const a = rnd(0, 3), b = a + rnd(1, 4); return B.vesig({w: [a, b, b + rnd(1, 6)], p: pick([[0.1, 0.2, 0.7], [0.2, 0.5, 0.3], [0.25, 0.5, 0.25], [0.4, 0.4, 0.2], [0.1, 0.6, 0.3], [0.5, 0.3, 0.2], [0.7, 0.2, 0.1]])}); };
+
+B.vebin = ({n, q, k, art}) => {
+  const p = q / 100, g = pmf(n, p, k), h = cdf(n, p, k), u = cdf(n, p, k - 1), wort = {genau: 'genau', hoch: 'h\u00f6chstens', mind: 'mindestens'}[art];
+  const ok = {genau: g, hoch: h, mind: 1 - u}[art];
+  const falsch = {genau: [wk(g / tief(n, k), T`$\binom nk$ fehlt, das ist nur ein einzelner Pfad.`), wk(h, T`Das ist h\u00f6chstens $${k}$.`), wk(1 - u, T`Das ist mindestens $${k}$.`), wk(tief(n, k) * p ** (n - k) * (1 - p) ** k, T`$p$ und $1 - p$ vertauscht.`)],
+    hoch: [wk(g, T`Das ist genau $${k}$.`), wk(u, T`Das ist weniger als $${k}$, die $${k}$ geh\u00f6rt aber dazu.`), wk(1 - h, T`Das ist mehr als $${k}$.`), wk(1 - u, T`Das ist mindestens $${k}$.`)],
+    mind: [wk(1 - h, T`Das ist mehr als $${k}$, die $${k}$ geh\u00f6rt aber dazu.`), wk(g, T`Das ist genau $${k}$.`), wk(h, T`Das ist h\u00f6chstens $${k}$.`), wk(u, T`Das ist weniger als $${k}$.`)]}[art];
+  const summe = (a, b) => (a === b ? T`P(X = ${a})` : T`P(X = ${a}) + \dots + P(X = ${b})`);
+  const weg = {genau: [T`$${binT(n, k)} \cdot ${zahl(p)}^{${k}} \cdot ${zahl(1 - p)}^{${n - k}} = ${zahl(g, 4)}$.`],
+    hoch: [T`$P(X \le ${k}) = ${summe(0, k)} = ${zahl(h, 4)}$.`],
+    mind: [T`Gegenteil: $P(X \le ${k - 1}) = ${zahl(u, 4)}$.`, T`$P(X \ge ${k}) = 1 - ${zahl(u, 4)} = ${zahl(1 - u, 4)}$.`]}[art];
+  return sc('vert', {frage: `${q} % der LED eines grossen Postens sind defekt. Du nimmst ${n}. Wie wahrscheinlich sind ${wort} ${k} defekt?`,
+    ok: wk(ok, {genau: 'Binomialformel mit allen drei Teilen.', hoch: T`Alles von $0$ bis $${k}$ zusammengez\u00e4hlt.`, mind: T`$1 - P(X \le ${k - 1})$.`}[art]), falsch,
+    hinweis: {genau: T`$\binom nk\,p^k\,(1 - p)^{n - k}$.`, hoch: 'Alle Werte von 0 bis zur Grenze.', mind: T`$1 - P(X \le k - 1)$.`}[art], zw: T`$n = ${n}$, $p = ${zahl(p)}$, $k = ${k}$`, weg,
+    chk: {orakel: 've_bin', n, p, k, art}, min: 3});
+};
+GEN.ve_bin = () => { const n = rnd(5, 20), q = pick([5, 10, 20, 25, 30, 40]), mu = n * q / 100, k = Math.max(2, rnd(Math.floor(mu) - 1, Math.ceil(mu) + 1)); return k < n ? B.vebin({n, q, k, art: pick(['genau', 'hoch', 'mind'])}) : null; };
+
+B.vekenn = ({n, q}) => {
+  const p = q / 100, v = n * p * (1 - p), ok = Math.sqrt(v), o = (z, warum) => ({text: M(zahl(z, 4)), wert: r6(z), warum});
+  return sc('vert', {frage: T`$X$ ist binomialverteilt mit $n = ${n}$ und $p = ${zahl(p)}$. Wie gross ist die Standardabweichung?`,
+    ok: o(ok, T`$\sqrt{np(1 - p)}$.`), falsch: [o(v, 'Das ist die Varianz, die Wurzel fehlt.'), o(n * p, 'Das ist der Erwartungswert.'), o(Math.sqrt(n * p), T`Der Faktor $1 - p$ fehlt.`), o(Math.sqrt(n) * p * (1 - p), T`Die Wurzel gilt f\u00fcr alles, nicht nur f\u00fcr $n$.`)],
+    hinweis: T`$\sigma = \sqrt{np(1 - p)}$.`, zw: T`$np = ${zahl(n * p)}$`, weg: [T`$\sigma = \sqrt{${n} \cdot ${zahl(p)} \cdot ${zahl(1 - p)}} = \sqrt{${zahl(v)}} = ${zahl(ok, 4)}$.`],
+    chk: {orakel: 've_kenn', n, p}, min: 1});
+};
+GEN.ve_kenn = () => B.vekenn({n: pick([20, 25, 36, 50, 64, 80, 100, 150, 200, 400]), q: pick([5, 10, 20, 25, 30, 40, 50, 60, 75, 80, 90])});
+
+const VNORM = [[100, 5, '\\Omega', 'Der Widerstandswert eines Postens'], [10, 0.5, '\\mathrm{h}', 'Die Laufzeit eines Akkus'], [250, 20, '\\mathrm{ms}', 'Die Reaktionszeit einer Person'], [50, 4, '\\mathrm{mm}', 'Die L\u00e4nge eines zugeschnittenen St\u00fccks'], [230, 6, '\\mathrm{V}', 'Die Spannung an einer Steckdose'], [70, 8, '\\mathrm{kg}', 'Das Gewicht der S\u00e4cke auf einer Palette']];
+B.venorm = ({m, s, e, was, z1, z2, art}) => {
+  const a = m + z1 * s, b = m + z2 * s, gr = x => T`${zahl(x)}\,${e}`;
+  const ok = {unter: PHI(z1), ueber: 1 - PHI(z1), zwischen: PHI(z2) - PHI(z1)}[art];
+  const frage = {unter: T`Welcher Anteil liegt unter $${gr(a)}$?`, ueber: T`Welcher Anteil liegt \u00fcber $${gr(a)}$?`, zwischen: T`Welcher Anteil liegt zwischen $${gr(a)}$ und $${gr(b)}$?`}[art];
+  const falsch = art === 'zwischen' ? [wk(PHI(z2), T`Der Teil unter $${gr(a)}$ ist nicht abgezogen.`), wk(1 - ok, 'Das ist der Anteil ausserhalb.'), wk(PHI(z1), T`Das ist der Anteil unter $${gr(a)}$.`), wk(PHI(z2 / s) - PHI(z1 / s), 'Durch die Varianz statt durch die Standardabweichung geteilt.')]
+    : [wk(1 - ok, 'Das ist die andere Seite.'), wk(Math.abs(0.5 - ok), 'Das ist nur die Fl\u00e4che bis zur Mitte.'), wk(art === 'unter' ? PHI(z1 / s) : 1 - PHI(z1 / s), 'Durch die Varianz statt durch die Standardabweichung geteilt.'), wk(2 * Math.min(ok, 1 - ok), 'Beide Seiten zusammengez\u00e4hlt.')];
+  const phiT = z => T`\Phi(${zahl(z)}) = ${zahl(PHI(z), 4)}`;
+  const weg = {unter: [T`$z = \frac{${zahl(a)} - ${m}}{${s}} = ${zahl(z1)}$.`, T`$${phiT(z1)}$.`], ueber: [T`$z = \frac{${zahl(a)} - ${m}}{${s}} = ${zahl(z1)}$.`, T`$1 - ${phiT(z1).split(' = ')[0]} = 1 - ${zahl(PHI(z1), 4)} = ${zahl(ok, 4)}$.`],
+    zwischen: [T`$z_1 = ${zahl(z1)}$ und $z_2 = ${zahl(z2)}$.`, T`$\Phi(${zahl(z2)}) - \Phi(${zahl(z1)}) = ${zahl(PHI(z2), 4)} - ${zahl(PHI(z1), 4)} = ${zahl(ok, 4)}$.`]}[art];
+  return sc('vert', {frage: T`${was} ist normalverteilt mit $\mu = ${gr(m)}$ und $\sigma = ${gr(s)}$. ${frage}`, ok: wk(ok, 'Standardisiert und die richtige Fl\u00e4che genommen.'), falsch,
+    hinweis: T`$z = \frac{x - \mu}{\sigma}$, dann $\Phi(z)$.`, zw: T`$z = ${zahl(z1)}$`, weg, chk: {orakel: 've_norm', m, s, a, b, art}, min: 3});
+};
+GEN.ve_norm = () => {
+  const [m, s, e, was] = pick(VNORM), art = pick(['unter', 'ueber', 'zwischen']), Z = [-2.5, -2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2, 2.5], i = rnd(0, 7);
+  return B.venorm({m, s, e, was, art, z1: art === 'zwischen' ? Z[i] : pick(Z), z2: Z[rnd(i + 1, 9)]});
+};
+
+B.vequant = ({m, s, e, was, z, q, oben}) => {
+  const v = oben ? 1 : -1, ok = m + v * z * s, ander = z > 1.8 ? 1.645 : 1.96;
+  const o = (x, warum) => ({text: M(T`${zahl(x, 4)}\,${e}`), wert: r6(x), warum});
+  return sc('vert', {frage: T`${was} ist normalverteilt mit $\mu = ${zahl(m)}\,${e}$ und $\sigma = ${zahl(s)}\,${e}$. Welchen Wert ${oben ? '\u00fcbertreffen' : 'unterschreiten'} nur ${q} %?`,
+    ok: o(ok, T`$\mu ${oben ? '+' : '-'} ${z} \cdot \sigma$.`),
+    falsch: [o(m - v * z * s, 'Auf der falschen Seite der Mitte.'), o(m + v * ander * s, T`$z = ${ander}$ geh\u00f6rt zu ${z > 1.8 ? '5' : '2.5'} %.`), o(m + v * (1 - q / 100) * s, 'Den Anteil statt des passenden z eingesetzt.'), o(m * (1 + v * q / 100), 'Einfach so viele Prozent vom Mittelwert genommen.')],
+    hinweis: T`$x = \mu + z\,\sigma$ mit $\Phi(1.282) = 0.9$, $\Phi(1.645) = 0.95$ und $\Phi(1.96) = 0.975$.`, zw: T`$\lvert z\rvert = ${z}$`, tol: 0.005,
+    weg: [T`Auf dieser Seite bleiben ${q} %, also $z = ${v * z}$.`, T`$x = ${zahl(m)} ${oben ? '+' : '-'} ${z} \cdot ${zahl(s)} = ${zahl(ok, 4)}$, in $${e}$.`],
+    chk: {orakel: 've_quant', m, s, q: q / 100, oben}, min: 3});
+};
+GEN.ve_quant = () => { const [m, s, e, was] = pick(VNORM), [z, q] = pick([[1.645, 5], [1.96, 2.5], [1.282, 10]]); return B.vequant({m, s, e, was, z, q, oben: rnd(0, 2) > 0}); };
+
+const VEBEG = [
+  {f: 'Was sagt der Erwartungswert?', ok: ['den Mittelwert bei sehr vielen Wiederholungen', 'Er gewichtet jeden Wert mit seiner Wahrscheinlichkeit.'],
+    falsch: [['das h\u00e4ufigste Ergebnis', 'Das ist der Modus. Beim W\u00fcrfel ist der Erwartungswert 3.5 und kommt nie vor.'], ['das Ergebnis des n\u00e4chsten Versuchs', 'Das kann niemand sagen.'], ['den gr\u00f6ssten m\u00f6glichen Wert', 'Er liegt zwischen dem kleinsten und dem gr\u00f6ssten.']],
+    h: 'Auf lange Sicht.', z: 'im Schnitt'},
+  {f: 'Welche Gr\u00f6sse ist binomialverteilt?', ok: ['die Anzahl Sechsen in 20 W\u00fcrfen', 'Feste Anzahl, zwei Ausg\u00e4nge, immer dieselbe Wahrscheinlichkeit.'],
+    falsch: [['die Augenzahl bei einem Wurf', 'Alle sechs Werte sind gleich wahrscheinlich.'], ['die Anzahl W\u00fcrfe bis zur ersten Sechs', 'Die Anzahl Versuche steht nicht fest.'], ['die Anzahl Asse bei f\u00fcnf Karten ohne Zur\u00fccklegen', 'Die Wahrscheinlichkeit \u00e4ndert sich bei jeder Karte.']],
+    h: 'Treffer z\u00e4hlen in gleichen Versuchen.', z: T`festes $n$ und $p$`},
+  {f: T`Wof\u00fcr steht $\binom nk$ in der Binomialformel?`, ok: [T`f\u00fcr die Anzahl Pfade mit genau $k$ Treffern`, 'Jeder dieser Pfade ist gleich wahrscheinlich.'],
+    falsch: [[T`f\u00fcr die Wahrscheinlichkeit von $k$ Treffern`, T`Daf\u00fcr braucht es noch $p^k\,(1 - p)^{n - k}$.`], ['f\u00fcr die Anzahl aller m\u00f6glichen Pfade', T`Das sind $2^n$.`], ['f\u00fcr die Reihenfolge der Treffer', 'Die Reihenfolge ist gerade egal.']],
+    h: 'Auf wie viele Arten?', z: 'Pfade z\u00e4hlen'},
+  {f: T`Was macht ein gr\u00f6sseres $\sigma$ mit der Glockenkurve?`, ok: ['Sie wird breiter und flacher.', 'Die Fl\u00e4che bleibt 1.'],
+    falsch: [['Sie r\u00fcckt nach rechts.', T`Das macht ein gr\u00f6sseres $\mu$.`], ['Sie wird schmaler und h\u00f6her.', T`Das macht ein kleineres $\sigma$.`], ['Die Fl\u00e4che darunter wird gr\u00f6sser.', 'Die Fl\u00e4che ist immer 1.']],
+    h: 'Mehr Streuung.', z: 'Breite'},
+  {f: T`Was bedeutet $z = -2$?`, ok: ['Der Wert liegt zwei Standardabweichungen unter dem Mittelwert.', T`$z = \frac{x - \mu}{\sigma}$.`],
+    falsch: [['Der Wert ist um 2 kleiner als der Mittelwert.', 'Gemessen wird in Standardabweichungen.'], ['Die Wahrscheinlichkeit ist negativ.', 'Negativ ist nur der Abstand zur Mitte.'], ['Der Wert liegt 2 % unter dem Mittelwert.', T`$z$ ist kein Prozentsatz.`]],
+    h: 'Abstand zur Mitte.', z: T`in Vielfachen von $\sigma$`},
+  {f: 'Ein Binomialtest gibt 0.02, das Signifikanzniveau ist 5 %. Was folgt?', ok: ['Die Nullhypothese wird verworfen.', 'So ein Ergebnis w\u00e4re unter der Annahme zu selten.'],
+    falsch: [['Die Nullhypothese ist bewiesen.', 'Ein Test beweist nie etwas, und hier spricht er dagegen.'], ['Die Nullhypothese stimmt mit 2 %.', 'Die 2 % gelten f\u00fcr das Ergebnis, wenn die Annahme stimmt.'], ['Das Niveau muss auf 2 % sinken.', 'Das Niveau legt man vor dem Test fest.']],
+    h: 'Kleiner als 5 %.', z: T`$0.02 < 0.05$`}
+];
+GEN.ve_begriff = () => ausListe('vert', VEBEG);
+RF.vert = [
+  [T`Bei der Normalverteilung liegen rund 95 % der Werte in $\mu \pm 2\sigma$.`, true, 'Genauer 95.4 %.'],
+  [T`F\u00fcr $n = 50$ und $p = 0.1$ ist der Erwartungswert $5$.`, true, T`$\mu = np$.`],
+  [T`Bei ganzen Zahlen gilt $P(X \ge 3) = 1 - P(X \le 3)$.`, false, T`Die 3 geh\u00f6rt dazu: $1 - P(X \le 2)$.`],
+  ['Der Erwartungswert ist immer ein m\u00f6glicher Wert.', false, 'Beim W\u00fcrfel ist er 3.5.'],
+  [T`$\Phi(-1) = 1 - \Phi(1)$`, true, 'Die Glockenkurve ist symmetrisch.'],
+  ['Bei der Normalverteilung hat jeder einzelne exakte Wert die Wahrscheinlichkeit 0.', true, 'Nur ein Bereich hat eine Fl\u00e4che.']
+];
+GEN.rf_vert = () => rf('vert');
+GEN.kette_vert = () => kette('vert', 'Vom Gl\u00fccksspiel zur Glockenkurve', 'Erwartungswert, Binomialverteilung, Streuung, Normalverteilung.', [GEN.ve_erw(), GEN.ve_bin(), GEN.ve_kenn(), GEN.ve_norm()]);
+
 // Vorzeichen glaetten: "a + -b" wird "a - b", "a - -b" wird "a + b", "-1^2" wird "(-1)^2".
 function glatt(s) {
   return s.replace(/\+ -(?=[\d\\a-z(])/g, '- ').replace(/- -(?=[\d\\a-z(])/g, '+ ').replace(/\\cdot\s*(-[\d.]+)/g, '\\cdot($1)')

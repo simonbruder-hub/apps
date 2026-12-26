@@ -45,6 +45,7 @@ let eigenQ = null;    // eigene Prüfung oder Wiederholung: Fragen aus mehreren 
 let entwurf = null;   // gezogene Fragen der eigenen Prüfung, bis sie startet oder neue gezogen werden (gespeichert)
 let gemerkt = new Set(); // Karten, Formeln und Folien mit Herz, als «karte:ID», «formel:ID» und «folie:Datei:Seite»
 let FO = null;        // eigene Folien (folien.js)
+let DR = null;        // Drill (drill.js), lädt erst beim Öffnen
 
 const S = {
   schluessel: k => `lernen-${D ? D.modul.kuerzel : 'modul'}-${k}`,
@@ -492,6 +493,7 @@ ${nt > 1 ? `<section class="abschnitt" id="meine-themen"><div class="wrap">
 <section class="abschnitt"><div class="wrap zwei">
   <div><h2>Lernen</h2><ul class="liste">
     ${tr ? zeile('#trainer', 'dumbbell', 'Trainer', `${tth.length === tr.themen.length ? tr.themen.length : `${tth.length} von ${tr.themen.length}`} Themen in 3 Stufen · neue Zahlen bei jeder Aufgabe`) : ''}
+    ${D.drill ? zeile('#drill', 'rotate-ccw', 'Drill', `${D.drill.length} Aufgabenarten in 3 Niveaus · Antwort tippen, sofort geprüft`) : ''}
     ${tr && window.ViaPlan ? zeile('#themen', 'grid', 'Nach Thema lernen', `${tr.themen.length} Themen · suchen, nach Stand filtern, gezielt üben`) : ''}
     ${tr && window.ViaPlan ? zeile('#einstufung', 'eye', 'Einstufungstest', st.test ? `Test vom ${kurzTag(st.test)} · ${tr.themen.filter(x => x.id in st.nv).length} von ${tr.themen.length} Themen eingestuft` : 'Pro Thema ein bis zwei Aufgaben: wo du stehst') : ''}
     ${tr && window.ViaPlan ? zeile('#plan', 'calendar', 'Lernplan', pl ? `${planH.length ? `Heute ${planH.length} ${planH.length === 1 ? 'Aufgabe' : 'Aufgaben'}` : 'Heute nichts offen'} · ${pl.cfg.art === 'pruefung' ? 'Prüfung' : 'Ziel'} am ${kurzTag(pl.cfg.datum)}` : 'Bis zur Prüfung oder zu einem Ziel, nach deinem Stand') : ''}
@@ -1431,6 +1433,22 @@ const ladeSkript = src => skripte[src] ||= new Promise((ok, nein) => {
 // KaTeX liegt bei den gemeinsamen Dateien (in der App eine Ebene höher), die Generatoren neben der Seite
 const BASIS = document.documentElement.dataset.basis || '';
 const ladeTrainer = () => Promise.all([ladeSkript(BASIS + 'katex/katex.min.js'), ladeSkript('trainer/gen.js')]);
+// Drill: Ansicht und Leser sind gemeinsam, die Aufgaben liegen neben der Seite und brauchen den Leser schon beim Laden
+const ladeDrill = () => Promise.all([ladeSkript(BASIS + 'katex/katex.min.js'), ladeSkript(BASIS + 'drill.js'),
+  ladeSkript(BASIS + 'eingabe.js').then(() => ladeSkript('trainer/drill.js'))]);
+/** Wechsel zwischen Trainer (alles gemischt) und Drill (eine Art, acht Aufgaben) */
+const uebenWahl = an => (D.drill ? `<nav class="chips ueben-wahl" aria-label="Art zu üben" data-gleiten>${[['trainer', 'Trainer'], ['drill', 'Drill']]
+  .map(([h, n]) => `<a class="chip" href="#${h}"${h === an ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>` : '');
+function zeigeDrill(pfad) {
+  if (!D.drill) return start();
+  if (DR) return DR.zeige(pfad);
+  zeichne('laden', skelettHtml('Der Drill wird geladen'));
+  ladeDrill().then(() => {
+    DR ||= window.ViaDrill.ansicht({ D: () => D, S, zeichne, esc, ic, haupt, tx, setze: s => formelJetzt(s, false), imThema, themenLink, themenLeer, uebenWahl });
+    const m = location.hash.match(/^#drill(?:\/(.*))?$/);
+    if (m) DR.zeige(m[1] || '');
+  }, ladeFehler);
+}
 
 // Offline (nur im Lernportal, nicht als einzelne Seite): der Service Worker liegt bei der Modulwahl. Hatte die Seite
 // beim Laden noch keinen (erster Besuch), bittet sie ihn danach, das ganze Modul zu speichern; sonst speichert er es
@@ -1481,15 +1499,17 @@ function formelJetzt(tex, block, vor = '', nach = '') {
   return `<span class="haft">${vor}<span class="fi">${innen}</span>${nach}</span>`;
 }
 const txSpeicher = new Map();
+// «5 %» bleibt auf einer Zeile, wie in bau.mjs
+const fest = s => esc(s).replace(/(\d) %/g, '$1\u00a0%');
 function tx(s) {
   const t = String(s ?? '');
   if (txSpeicher.has(t)) return txSpeicher.get(t);
   let aus = '', i = 0;
   for (const m of t.matchAll(/([([«„]*)(?:\$\$([\s\S]+?)\$\$|\$([^$]+?)\$)([,.;:!?)\]»“-]*)/g)) {
-    aus += esc(t.slice(i, m.index)) + formelJetzt(m[2] ?? m[3], m[2] !== undefined, m[1], m[4]);
+    aus += fest(t.slice(i, m.index)) + formelJetzt(m[2] ?? m[3], m[2] !== undefined, m[1], m[4]);
     i = m.index + m[0].length;
   }
-  aus += esc(t.slice(i));
+  aus += fest(t.slice(i));
   txSpeicher.set(t, aus);
   return aus;
 }
@@ -1525,7 +1545,7 @@ function trainerStart() {
   const heuteN = tz.heute.sauber + tz.heute.tipp + tz.heute.falsch;
   const mitTempo = sicht.some(t => tempoVon(t));
   zeichne('trainer', `<div class="wrap"><div class="trainer t-start">
-<header class="seitenkopf"><h1>Trainer</h1><p>Jede Aufgabe kommt mit neuen Zahlen. Liegst du daneben, siehst du deinen Denkfehler und einen Tipp, dann hast du einen zweiten Versuch.</p>${themenLink()}</header>
+${uebenWahl('trainer')}<header class="seitenkopf"><h1>Trainer</h1><p>Jede Aufgabe kommt mit neuen Zahlen. Liegst du daneben, siehst du deinen Denkfehler und einen Tipp, dann hast du einen zweiten Versuch.</p>${themenLink()}</header>
 ${nf ? `<div class="co co-danger"><p class="co-titel">${nf} ${nf === 1 ? 'Aufgabentyp' : 'Aufgabentypen'} heute offen</p><p>Aus früheren Durchgängen. Jeder kommt mit neuen Zahlen wieder, bis du ihn ohne Hilfe löst, und danach nach 1, 3 und 7 Tagen.</p>
 <div class="knopfreihe"><button class="knopf" data-tfehler>${ic('rotate-ccw')} Fehler wiederholen</button></div></div>`
     : geplant ? `<p class="leise t-plan">${geplant} ${geplant === 1 ? 'Aufgabentyp kommt' : 'Aufgabentypen kommen'} nach Plan wieder, heute keiner.</p>` : ''}
@@ -2325,6 +2345,7 @@ function route() {
   if (m?.[2]) { anker = m[2]; markieren = true; }
   // Ziel der Suche in der Modulwahl: Thema in «Nach Thema lernen», Formel in der Formelsammlung, Abschnitt der Rechnerhilfe
   const folie = h.match(/^folien(?:\/(.*))?$/);
+  const drill = h.match(/^drill(?:\/(.*))?$/);
   // Rechner mit Modell: «#rechner/ti_nspire_cas/a-pruefung» wählt den Rechner und springt in den Abschnitt
   const z = h.match(/^(themen|formeln|rechner)\/(?:([a-z0-9_]+)\/)?([a-z0-9_-]+)$/);
   if (z) {
@@ -2341,15 +2362,17 @@ function route() {
   if (h !== 'trainer') uhrHalten();
   druckRand(false);
   if (!folie) FO?.verlasse();
+  DR?.verlasse();
   try {
     if (folie && FO) FO.zeige(folie[1] || '').catch(e => { console.error(e); zeichne('fehler', `<div class="wrap laden">Die Folien haben einen Fehler: ${esc(e.message)}</div>`); });
     else if (m) zeigeKapitel(+m[1]);
+    else if (drill) zeigeDrill(drill[1] || '');
     else ({ trainer: zeigeTrainer, karten: zeigeKarten, quiz: zeigeQuiz, formeln: zeigeFormeln, abfragen: zeigeAbfragen, fallen: zeigeFallen, rechner: zeigeRechner, plan: zeigePlan, einstufung: zeigeEinstufung, themen: zeigeNachThema }[h] || start)();
   } catch (e) {
     console.error(e);
     zeichne('fehler', `<div class="wrap laden">Diese Ansicht hat einen Fehler: ${esc(e.message)}</div>`);
   }
-  const tab = m ? 'start' : h === 'abfragen' ? 'formeln' : TABS.includes(h) ? h : 'start';
+  const tab = m ? 'start' : h === 'abfragen' ? 'formeln' : drill ? 'trainer' : TABS.includes(h) ? h : 'start';
   for (const a of document.querySelectorAll('[data-tab]')) {
     if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }

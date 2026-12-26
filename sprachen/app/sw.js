@@ -5,7 +5,7 @@
 // - Neue Fassung (neuer Bau, andere version): alles neu holen, alte Speicher weg.
 // Der Lernstand liegt im localStorage (spanisch-trainer-v2, sprachen-*) und bleibt davon unberührt.
 // LISTE schreibt bau.mjs beim Bau ein: version und dateien (relativ zu diesem Ordner).
-const LISTE = {"version":"21570ef6f70c31b7","dateien":["./","apple-touch-icon.png","bewegung.css","bewegung.js","favicon.svg","icon-192.png","icon-512.png","icon-maskable-512.png","icon.svg","inhalt/de.js","inhalt/en.js","inhalt/es.js","inhalt/fr.js","manifest.webmanifest","menue.js","schriften/atkinson-hyperlegible-400-kursiv.woff2","schriften/atkinson-hyperlegible-400.woff2","schriften/atkinson-hyperlegible-700.woff2","schriften/bricolage-grotesque.woff2","sw-start.js","thema.js","trainer.js"]};
+const LISTE = {"version":"6849620615468bd5","dateien":["./","apple-touch-icon.png","bewegung.css","bewegung.js","favicon.svg","icon-192.png","icon-512.png","icon-maskable-512.png","icon.svg","inhalt/de.js","inhalt/en.js","inhalt/es.js","inhalt/fr.js","manifest.webmanifest","menue.js","schriften/atkinson-hyperlegible-400-kursiv.woff2","schriften/atkinson-hyperlegible-400.woff2","schriften/atkinson-hyperlegible-700.woff2","schriften/bricolage-grotesque.woff2","sw-start.js","thema.js","trainer.js"]};
 const SPEICHER = `viatempo-sprachen-${LISTE.version}`;
 const FRIST = 3000;
 const BASIS = new URL('./', self.location.href).href;

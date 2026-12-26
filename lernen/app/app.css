@@ -447,6 +447,12 @@ details.co[open] summary { margin-bottom: 8px; }
 .diagramm svg .edgeLabel, .diagramm svg .labelBkg, .diagramm svg .edgeLabel p { background-color: var(--karte) !important; }
 .diagramm svg .flowchart-link { stroke: var(--ink2) !important; }
 .diagramm svg marker path { fill: var(--ink2) !important; stroke: var(--ink2) !important; }
+/* Säulen- und Liniendiagramm (xychart): Farben des Fachs statt der blassen Vorgabe von Mermaid, hell und dunkel */
+.diagramm svg .main > .background { fill: none; }
+.diagramm svg [class^="bar-plot"] rect { fill: var(--akzent); stroke: none; }
+.diagramm svg [class^="line-plot"] path { stroke: var(--akzent); }
+.diagramm svg :is(.chart-title, .left-axis, .bottom-axis) text { fill: var(--ink); }
+.diagramm svg :is(.left-axis, .bottom-axis) path { stroke: var(--ink2); }
 .kap-unten { display: flex; flex-wrap: wrap; gap: 12px; padding: 24px 0 8px; border-top: 1px solid var(--line); }
 .ohne-link { color: var(--ink2); }
 .laden { padding: 64px 0; color: var(--muted); }
@@ -829,6 +835,86 @@ html:has(.folien-blatt) { scroll-padding: calc(var(--kopf) + 12px) 0 0; }
   .f-zeichen .katex { font-size: 8.4pt; }
   .f-hinweis { font-size: 7.5pt; line-height: 1.35; gap: 1.6mm; padding: 1.4mm 2mm; margin-top: 1.8mm; border-radius: 1.5mm; background: #E2F0F4; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .f-hinweis svg.icon { width: 3mm; height: 3mm; margin-top: .2mm; color: #0E6F8A; }
+}
+
+/* Drill (drill.js): eine Aufgabenart, acht Aufgaben, Antwort tippen */
+.ueben-wahl { padding-top: 16px; }
+.chip[aria-current=page] { background: var(--ink); color: var(--bg); }
+.ueben-wahl .chip { text-decoration: none; }
+.drill .seitenkopf { padding-top: 16px; }
+.d-thema { margin: 12px 0; }
+.d-thema summary .zahl { margin-left: auto; font-weight: 400; }
+details.d-thema summary::before { content: none; }
+details.d-thema summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: 0 4px 4px 0; border: solid var(--muted); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate 150ms var(--sanft); }
+details.d-thema[open] summary::after { rotate: 225deg; margin-bottom: -4px; }
+.d-zeile { min-height: 56px; padding: 6px 4px; }
+.d-zeile .name { font-size: 17px; }
+.drill .serie { display: inline-flex; flex: none; gap: 5px; color: var(--ink2); }
+.drill .serie i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; opacity: .55; }
+.drill .serie i.v { opacity: 1; background: var(--akzent); box-shadow: none; }
+.d-niveaus { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; background: var(--zone); }
+.d-niveaus button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 999px; background: none; color: var(--ink2); font: inherit; font-size: 16px; cursor: pointer; }
+.d-niveaus button[aria-pressed=true] { background: var(--btn); color: var(--btn-ink); font-weight: 700; }
+.d-haken svg.icon { width: 16px; height: 16px; stroke-width: 3; }
+.d-auftrag.gross { margin: 24px 0 4px; font-size: 20px; }
+.d-tipp { margin: 12px 0 0; padding: 4px 16px; }
+.d-tipp[open], .d-weg[open] { padding-bottom: 12px; }
+.d-serie { list-style: none; margin: 8px 0 0; padding: 0; }
+.d-aufgabe { display: flex; gap: 16px; padding: 20px 0; border-top: 1px solid var(--line); }
+.d-aufgabe:first-child { border-top: 0; }
+.d-nr { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--zone); color: var(--ink2); font-weight: 700; }
+.d-nr svg.icon { width: 18px; height: 18px; stroke-width: 3; }
+.d-aufgabe:is(.ok, .zweiter) .d-nr { background: var(--richtig); color: var(--bg); }
+.d-aufgabe.nein .d-nr { background: var(--falsch); color: var(--bg); }
+.d-inhalt { flex: 1; min-width: 0; }
+.d-text { margin: 0 0 12px; min-height: 32px; font-size: 19px; line-height: 1.7; overflow-x: auto; overflow-y: hidden; }
+.d-auftrag.leise { margin: 0 0 2px; font-size: 15px; }
+.d-feld { display: flex; align-items: center; gap: 8px; }
+.d-feld input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 0; border-radius: var(--radius-m); background: var(--karte); box-shadow: inset 0 0 0 1.5px var(--line2); color: var(--ink); font: 400 18px/1.3 var(--schrift-text); font-variant-numeric: tabular-nums; }
+.d-feld input:focus { outline: 2px solid var(--akzent); outline-offset: 1px; box-shadow: none; }
+.d-vor, .d-nach { flex: none; color: var(--ink2); }
+.d-ok { flex: none; width: 48px; min-width: 48px; min-height: 48px; padding: 0; justify-content: center; }
+.d-vorschau { min-height: 30px; margin: 6px 0 0 2px; color: var(--ink2); overflow-x: auto; overflow-y: hidden; }
+.d-meldung { margin: 6px 0 0; }
+.d-meldung:empty { display: none; }
+.d-aufgabe:is(.ok, .zweiter) .d-meldung b { color: var(--richtig); }
+.d-aufgabe.nein .d-meldung b { color: var(--falsch); }
+.d-wahl { display: flex; flex-wrap: wrap; gap: 8px; }
+.d-wahl .chip { min-width: 56px; justify-content: center; }
+.d-wahl .chip:disabled { opacity: .55; cursor: default; }
+.d-wahl .chip[data-richtig] { opacity: 1; background: var(--richtig-flaeche); color: var(--richtig); box-shadow: inset 0 0 0 2px var(--richtig); }
+.d-weg { margin: 12px 0 0; padding: 4px 16px; }
+.d-weg .weg.einer { padding: 0; list-style: none; }
+.d-weg .weg .fi { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle; }
+.d-ergebnis { margin-top: 16px; padding: 20px; border-radius: var(--radius-m); background: var(--tint); }
+.d-ergebnis p { margin: 0; }
+.d-ergebnis .urteil { font: 500 24px/1.3 var(--schrift-titel); }
+.d-neben { margin-top: 16px; }
+.d-druck { display: none; }
+/* Eigene Rechentastatur am Handy: über der Leiste unten, solange ein Feld offen ist */
+.d-tasten { position: fixed; inset: auto 0 0; z-index: 30; padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--bg); border-top: 1px solid var(--line); animation: d-auf var(--dauer-mittel, 260ms) var(--kurve-sanft, ease-out); }
+@keyframes d-auf { from { translate: 0 40%; opacity: 0; } }
+.d-sonder { display: flex; gap: 6px; margin-bottom: 6px; overflow-x: auto; scrollbar-width: none; }
+.d-grund { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.d-tasten button { min-width: 46px; min-height: 46px; padding: 0 8px; border: 0; border-radius: 12px; background: var(--zone); color: var(--ink); font: 400 20px/1 var(--schrift-text); font-variant-numeric: tabular-nums; touch-action: manipulation; user-select: none; transition: scale 90ms, background-color 90ms; }
+.d-sonder button { flex: 1 0 auto; background: var(--tint); }
+.d-tasten button:active { scale: .94; background: var(--line2); }
+.d-tasten button.akzent { background: var(--akzent); color: var(--akzent-ink); }
+.d-tippt main { padding-bottom: 340px; }
+.d-tippt { scroll-padding-bottom: 300px; }
+@media (max-width: 420px) { .d-niveaus button { font-size: 15px; } .d-aufgabe { gap: 12px; } .d-text { font-size: 18px; } }
+@media (prefers-reduced-motion: reduce) { .d-tasten { animation: none; } }
+@media print {
+  .drill { max-width: none; font-size: 11pt; }
+  .drill :is(.q-kopf, .d-niveaus, .d-tipp, .d-feld button, .d-vorschau, .d-meldung, .d-weg, .d-neben, .d-ergebnis, .q-unten, .knopfreihe, .ueben-wahl), .d-tasten { display: none !important; }
+  .drill .seitenkopf h1 { font-size: 18pt; }
+  .d-serie { columns: 2; column-gap: 12mm; }
+  .d-aufgabe { break-inside: avoid; border: 0; padding: 2mm 0 16mm; }
+  .d-text { font-size: 11.5pt; overflow: visible; }
+  .d-feld input { visibility: hidden; }
+  .d-druck { display: block; break-before: page; }
+  .d-druck ol { list-style: lower-alpha; }
+  .d-druck li { margin-bottom: 3mm; }
 }
 
 /* Probeprüfung auf Papier (app.js, papierHtml): nur im Druck sichtbar, schwarz auf weiss, Schrift ab 10 pt */
