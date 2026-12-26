@@ -1,0 +1,63 @@
+/* Lernseite eines Moduls (Entwurf, Aufgabe 9 Schritt 4). Werte aus gemeinsam/tokens.css, Akzent des Lernportals:
+   Türkisblau (Zeichen des Study Hub). Hell und dunkel folgen dem Gerät oder data-theme auf <html>. */
+@font-face { font-family: "Bricolage Grotesque"; src: url("../schriften/bricolage-grotesque.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../schriften/atkinson-hyperlegible-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../schriften/atkinson-hyperlegible-400-kursiv.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../schriften/atkinson-hyperlegible-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Martian Mono"; src: url("../schriften/martian-mono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#FBFAF7, #0E1316);
+  --zone: light-dark(#F2F0EA, #151C20);
+  --karte: light-dark(#FFFFFF, #182227);
+  --tint: light-dark(#E2F0F4, #122B34);
+  --ink: light-dark(#1C201D, #E8EEF0);
+  --ink2: light-dark(#3E443F, #C5D0D4);
+  --muted: light-dark(#5B625C, #98A6AC);
+  --line: light-dark(#E2DFD7, #24323A);
+  --line2: light-dark(#858A84, #6C7E86);
+  --akzent: light-dark(#0E6F8A, #68C6E0);
+  --akzent-ink: light-dark(#FFFFFF, #0A2630);
+  --flaeche: light-dark(#0A3A4C, #0B2C38);
+  --flaeche-ink: #EAF6F9;
+  --richtig: light-dark(#2E7550, #7CC795);
+  --richtig-flaeche: light-dark(#E5EFE7, #16281D);
+  --falsch: light-dark(#B3361F, #F08A78);
+  --falsch-flaeche: light-dark(#F8E6E1, #2C1A17);
+  --halb: light-dark(#8A6410, #E9C35B);
+  --halb-flaeche: light-dark(#F5EDD8, #2A2412);
+  --btn: light-dark(#1C201D, #E8EEF0);
+  --btn-ink: light-dark(#FBFAF7, #0E1316);
+  --gap: var(--bg);
+  --d: light-dark(#0A3A4C, #68C6E0);
+  --m: #0E6F8A;
+  --l: light-dark(#68C6E0, #B3E2EF);
+  --schrift-titel: "Bricolage Grotesque", system-ui, sans-serif;
+  --schrift-text: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --schrift-mono: "Martian Mono", ui-monospace, monospace;
+  --radius-s: 8px;
+  --radius-m: 16px;
+  --radius-l: 28px;
+  --feder: cubic-bezier(.3, 1.6, .5, 1);
+  --sanft: cubic-bezier(.2, .8, .2, 1);
+  --pad: max(20px, 4vw);
+  --kopf: 64px;
+  /* Für bewegung.css (gemeinsam/): Namen wie in tokens.css, Farben des Lernportals */
+  --wald: var(--akzent);
+  --rot: var(--falsch);
+  --dauer-kurz: 150ms;
+  --dauer-mittel: 300ms;
+  --dauer-lang: 600ms;
+  --kurve-feder: var(--feder);
+  --kurve-sanft: var(--sanft);
+  --radius-rund: 999px;
+  --abstand-4: 4px;
+  --abstand-8: 8px;
+  --abstand-12: 12px;
+  --abstand-16: 16px;
+  --abstand-48: 48px;
+  --ziel: 44px;
+  --ziel-gross: 48px;
+  --groesse-fein: 16px;
+}

@@ -1,0 +1,59 @@
+/* Blockschaltbild-Baukasten im Lernportal. Der Baukasten selbst kommt unverändert aus baukasten/web/src/ (stil.css ohne
+   seine erste Zeile mit den Farben, kern.js, aufgaben.js, ui.js). Die Farben und Schriften liefert tokens.css, das der
+   Bau aus dem Anfang von seite/app.css schneidet. Hier: die Namen des Baukastens auf die Werte des Lernportals legen
+   und der Kopf wie auf den anderen Seiten (Regeln aus seite/app.css, Abschnitt «Kopf» und «Zurück»). */
+:root {
+  --mut: var(--muted);
+  --pan: var(--zone);
+  --acc: var(--akzent);
+  --acci: var(--akzent);
+  --acct: var(--tint);
+  --blau: light-dark(#1f5fbf, #7fb0ff);
+  --gruen: var(--richtig);
+}
+body { font: 17px/1.55 var(--schrift-text); }
+h1, h2, h3 { font-family: var(--schrift-titel); font-weight: 450; letter-spacing: -0.01em; overflow-wrap: break-word; hyphens: auto; }
+a { color: var(--akzent); text-underline-offset: 3px; }
+a.btn { color: var(--ink); }
+.btn.pri { background: var(--btn); color: var(--btn-ink); border-color: var(--btn); }
+.warn { border-left-color: var(--falsch); background: var(--falsch-flaeche); }
+.ok { color: var(--richtig); }
+.no { color: var(--falsch); }
+:focus-visible { outline: 2px solid var(--akzent); outline-offset: 3px; }
+
+/* Grössen wie überall: Ziele mindestens 44 px, Felder 16 px (sonst zoomt das iPhone), Text mindestens 14 px */
+.btn.klein, .wz, input:not([type=checkbox]), select { min-height: 44px; }
+.wz { min-width: 44px; font-size: 15px; }
+.btn.klein, .chip small, .eig label, .ana label { font-size: 14px; }
+input, select { font-size: 16px; }
+.leg label { min-height: 44px; padding: 0 14px; }
+/* Beim Bauen steht der Name schon in der Leiste: Titel und Einleitung nur für Screenreader, der Platz gehört der Aufgabe */
+.wrap:not([data-ansicht=start]) > :is(h1, .sub) { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Gleitende Pille (bewegung.css): gleiche Ecken wie die Knöpfe, die Fläche kommt von ihr */
+.chips[data-gleiter]::before { border-radius: 10px; }
+.werkzeug[data-gleiter]::before { border-radius: 8px; }
+[data-gleiter] > [aria-pressed=true] { border-color: transparent; }
+[data-gleiter] > .chip[aria-pressed=true] { border-width: 1px; }
+[data-gleiter] > .chip[aria-pressed=true] small { color: inherit; }
+
+svg.icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.kopf { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 92%, transparent); border-bottom: 1px solid var(--line); }
+.kopf-innen { display: flex; align-items: center; gap: 16px; height: var(--kopf); max-width: 1000px; margin: 0 auto; padding: 0 max(12px, 3vw); }
+.marke { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 500 22px/1 var(--schrift-titel); min-height: 44px; }
+.marke svg { width: 36px; height: 36px; }
+.zurueck { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -12px; border-radius: 50%; color: var(--ink); flex: none; }
+.zurueck:hover { background: var(--zone); }
+.thema-schalter { margin-left: auto; }
+.alle-apps { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; min-width: 44px; min-height: 44px; margin-left: -8px;
+  padding: 0 16px 0 12px; border-radius: 999px; color: var(--ink2); text-decoration: none; white-space: nowrap; }
+.alle-apps:hover, .alle-apps[data-alle-apps-offen] { background: var(--zone); color: var(--ink); }
+@media (max-width: 599px) {
+  .alle-apps { padding: 0; margin-right: -12px; }
+  .alle-apps span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (max-width: 359px) { .marke { font-size: 19px; } }
+@media (max-width: 419px) {
+  .kopf-innen { gap: 8px; }
+  .marke svg { width: 32px; height: 32px; }
+  .alle-apps { margin-left: 0; }
+}

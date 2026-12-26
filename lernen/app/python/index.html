@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de-CH" data-basis="../">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Python lernen</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<script src="../menue.js" defer></script>
+<meta name="theme-color" content="#FBFAF7" media="(prefers-color-scheme: light)" data-thema-farbe="light">
+<meta name="theme-color" content="#0E1316" media="(prefers-color-scheme: dark)" data-thema-farbe="dark">
+<meta name="claude:search" content="Lernseite zum Modul Python für Ingenieure: Karten zum Abrufen im Kartenstapel, ein Quiz im Prüfungsstil mit Einfachauswahl und Kprim, ein Trainer mit Aufgaben in drei Stufen und immer neuen Zahlen, eine Generalprobe unter Zeit, Fallen, Schnelltests und Kapitel zum Nachlesen. Türkisblaues Band oben, Formeln wie in LaTeX gesetzt. Ähnlich einer Lernkarten-App mit Prüfungsmodus.">
+<script src="../thema.js"></script>
+<script src="../bewegung.js" defer></script>
+<link rel="stylesheet" href="../katex/katex.min.css">
+<link rel="stylesheet" href="../app.css">
+<link rel="stylesheet" href="../bewegung.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Icons von Lucide (ISC-Lizenz), gleiche Linienstärke wie in gemeinsam/icons -->
+  <symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol>
+  <symbol id="i-list-checks" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></symbol>
+  <symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-workflow" viewBox="0 0 24 24"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></symbol>
+  <symbol id="i-atom" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z"/></symbol>
+  <symbol id="i-sigma" viewBox="0 0 24 24"><path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+  <symbol id="i-calculator" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z"/><path d="m2.5 21.5 1.4-1.4"/><path d="m20.1 3.9 1.4-1.4"/><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z"/><path d="m9.6 14.4 4.8-4.8"/></symbol>
+  <symbol id="i-lightbulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></symbol>
+  <symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></symbol>
+  <symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-presentation" viewBox="0 0 24 24"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></symbol>
+  <symbol id="i-file-up" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
+  <symbol id="i-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></symbol>
+</svg>
+<header class="kopf"><div class="wrap">
+  <a class="zurueck" href="../" aria-label="Alle Module" title="Alle Module"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg></a>
+  <a class="marke" href="#start"><svg class="i-lernen" viewBox="0 0 120 120" aria-hidden="true"><polyline points="11,26 11,78 60,109 109,78 109,26" fill="none" stroke="var(--d)" stroke-width="6"/><g stroke="var(--gap)" stroke-width="3" stroke-linejoin="round"><path d="M40,72 L80,72 L80,86 Q60,95 40,86 Z" fill="var(--d)"/><polygon points="60,50 94,63 60,76 26,63" fill="var(--m)"/></g><polyline points="60,63 86,66 86,80" fill="none" stroke="var(--l)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><polyline points="60,46 58.91,45.86 57.83,45.64 56.78,45.34 55.77,44.97 54.79,44.53 53.85,44.02 52.96,43.44 52.12,42.81 51.34,42.12 50.61,41.38 49.95,40.59 49.35,39.76 48.81,38.9 48.35,38 47.95,37.08 47.63,36.14 47.38,35.19 47.21,34.23 47.1,33.26 47.07,32.3 47.11,31.34 47.22,30.4 47.4,29.47 47.64,28.57 47.95,27.7 48.32,26.85 48.75,26.05 49.23,25.28 49.77,24.56 50.35,23.88 50.97,23.26 51.64,22.69 52.34,22.17 53.07,21.71 53.82,21.31 54.6,20.97 55.39,20.7 56.19,20.48 57,20.32 57.82,20.23 58.63,20.2 59.43,20.23 60.22,20.32 61,20.46 61.75,20.66 62.48,20.92 63.18,21.22 63.86,21.57 64.49,21.97 65.09,22.41 65.65,22.89 66.17,23.41 66.64,23.95 67.07,24.53 67.45,25.13 67.77,25.75 68.05,26.38 68.28,27.03 68.45,27.69 68.58,28.35 68.65,29.01 68.68,29.66 68.65,30.31 68.58,30.95 68.46,31.57 68.3,32.18 68.09,32.76 67.84,33.33 67.55,33.86 67.23,34.36 66.88,34.84 66.49,35.28 66.08,35.68 65.65,36.05 65.19,36.38 64.72,36.67 64.23,36.92 63.73,37.13 63.23,37.3 62.72,37.42 62.2,37.51 61.69,37.56 61.19,37.57 60.69,37.54 60.21,37.47 59.74,37.37 59.28,37.23 58.84,37.06 58.43,36.86 58.03,36.64 57.67,36.39 57.32,36.11 57.01,35.82 56.72,35.5 56.46,35.17 56.24,34.83 56.04,34.48 55.88,34.12 55.74,33.75 55.64,33.38 55.57,33.01 55.53,32.65 55.51,32.29 55.53,31.93 55.57,31.59 55.64,31.26 55.73,30.94 55.85,30.63 55.99,30.34 56.14,30.08 56.32,29.83 56.51,29.6 56.71,29.39 56.92,29.2 57.15,29.04 57.38,28.89 57.61,28.78 57.85,28.68 58.09,28.61 58.33,28.56 58.56,28.53 58.79,28.52 59.01,28.53 59.23,28.56 59.43,28.61 59.63,28.67 59.81,28.75 59.97,28.84 60.13,28.95 60.26,29.06 60.39,29.18 60.49,29.31 60.58,29.45 60.65,29.58 60.7,29.72 60.74,29.86 60.76,30 60.77,30.13 60.75,30.26 60.73,30.38" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="var(--gap)" stroke-width="9"/><polyline points="60,46 58.91,45.86 57.83,45.64 56.78,45.34 55.77,44.97 54.79,44.53 53.85,44.02 52.96,43.44 52.12,42.81 51.34,42.12 50.61,41.38 49.95,40.59 49.35,39.76 48.81,38.9 48.35,38 47.95,37.08 47.63,36.14 47.38,35.19 47.21,34.23 47.1,33.26 47.07,32.3 47.11,31.34 47.22,30.4 47.4,29.47 47.64,28.57 47.95,27.7 48.32,26.85 48.75,26.05 49.23,25.28 49.77,24.56 50.35,23.88 50.97,23.26 51.64,22.69 52.34,22.17 53.07,21.71 53.82,21.31 54.6,20.97 55.39,20.7 56.19,20.48 57,20.32 57.82,20.23 58.63,20.2 59.43,20.23 60.22,20.32 61,20.46 61.75,20.66 62.48,20.92 63.18,21.22 63.86,21.57 64.49,21.97 65.09,22.41 65.65,22.89 66.17,23.41 66.64,23.95 67.07,24.53 67.45,25.13 67.77,25.75 68.05,26.38 68.28,27.03 68.45,27.69 68.58,28.35 68.65,29.01 68.68,29.66 68.65,30.31 68.58,30.95 68.46,31.57 68.3,32.18 68.09,32.76 67.84,33.33 67.55,33.86 67.23,34.36 66.88,34.84 66.49,35.28 66.08,35.68 65.65,36.05 65.19,36.38 64.72,36.67 64.23,36.92 63.73,37.13 63.23,37.3 62.72,37.42 62.2,37.51 61.69,37.56 61.19,37.57 60.69,37.54 60.21,37.47 59.74,37.37 59.28,37.23 58.84,37.06 58.43,36.86 58.03,36.64 57.67,36.39 57.32,36.11 57.01,35.82 56.72,35.5 56.46,35.17 56.24,34.83 56.04,34.48 55.88,34.12 55.74,33.75 55.64,33.38 55.57,33.01 55.53,32.65 55.51,32.29 55.53,31.93 55.57,31.59 55.64,31.26 55.73,30.94 55.85,30.63 55.99,30.34 56.14,30.08 56.32,29.83 56.51,29.6 56.71,29.39 56.92,29.2 57.15,29.04 57.38,28.89 57.61,28.78 57.85,28.68 58.09,28.61 58.33,28.56 58.56,28.53 58.79,28.52 59.01,28.53 59.23,28.56 59.43,28.61 59.63,28.67 59.81,28.75 59.97,28.84 60.13,28.95 60.26,29.06 60.39,29.18 60.49,29.31 60.58,29.45 60.65,29.58 60.7,29.72 60.74,29.86 60.76,30 60.77,30.13 60.75,30.26 60.73,30.38" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="var(--l)" stroke-width="4.6"/></svg><span>Python</span></a>
+  <span class="pille akzent" id="countdown" hidden></span>
+  <nav class="tabs" aria-label="Bereiche" data-gleiten>
+    <a href="#start" data-tab="start">Start</a>
+    <a href="#trainer" data-tab="trainer" hidden>Trainer</a>
+    <a href="#karten" data-tab="karten">Karten</a>
+    <a href="#quiz" data-tab="quiz">Quiz</a>
+    <a href="#formeln" data-tab="formeln" hidden>Formeln</a>
+    <a href="#fallen" data-tab="fallen">Fallen</a>
+  </nav>
+  <button type="button" class="thema-schalter" role="switch" aria-checked="false" aria-label="Dunkles Design" title="Hell oder dunkel" data-thema-umschalten><span class="thema-bahn"><svg class="icon t-hell" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon t-dunkel" aria-hidden="true"><use href="#i-moon"/></svg></span></button>
+  <a class="alle-apps" href="../../../" title="Alle Apps" data-alle-apps aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>Alle Apps</span></a>
+</div></header>
+<main id="haupt" data-fliessen data-ansicht="laden"><div class="wrap laden-skelett" aria-busy="true"><p class="laden-text">Inhalte werden geladen</p><div aria-hidden="true"><span class="skelett sk-titel"></span><span class="skelett skelett-zeile"></span><span class="skelett skelett-zeile"></span><span class="skelett sk-block"></span><span class="skelett skelett-zeile"></span><span class="skelett skelett-zeile"></span><span class="skelett skelett-zeile"></span></div></div></main>
+<nav class="unten" aria-label="Bereiche" data-gleiten>
+  <a href="#start" data-tab="start"><svg class="icon" aria-hidden="true"><use href="#i-house"/></svg>Start</a>
+  <a href="#trainer" data-tab="trainer" hidden><svg class="icon" aria-hidden="true"><use href="#i-dumbbell"/></svg>Trainer</a>
+  <a href="#karten" data-tab="karten"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>Karten</a>
+  <a href="#quiz" data-tab="quiz"><svg class="icon" aria-hidden="true"><use href="#i-list-checks"/></svg>Quiz</a>
+  <a href="#formeln" data-tab="formeln" hidden><svg class="icon" aria-hidden="true"><use href="#i-sigma"/></svg>Formeln</a>
+  <a href="#fallen" data-tab="fallen"><svg class="icon" aria-hidden="true"><use href="#i-triangle-alert"/></svg>Fallen</a>
+</nav>
+<script src="../graph.js"></script>
+<script src="../plan.js"></script>
+<script src="../muendlich.js"></script>
+<script src="../rechnen.js"></script>
+<script src="../anzeige.js"></script>
+<script src="../rechner3d.js"></script>
+<script src="../folien.js"></script>
+<script src="../abgleich.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+/* ViaTempo: Formulare der Rechner-Apps (Auftrag 25). Braucht tokens.css und bausteine.css davor, bewegung.css für
+   die gleitende Pille. Beispiel im Einsatz: apps/vorlage und der Lohnrechner (die Stilseite zeigt noch keine Probe).
+
+   <div class="feld">                      Beschriftung, Eingabe mit Einheit, Hinweis oder Fehler (.is-fehler)
+     <label for="r">Widerstand</label>
+     <div class="eingabe"><input id="r" inputmode="decimal"><span class="einheit">Ω</span></div>
+     <p class="feld-info">Zum Beispiel 100</p>
+   </div>
+   <div class="felder">…</div>             Felder in zwei Spalten, Beschriftung, Eingabe und Hinweis bündig
+   <div class="auswahl" role="group" aria-labelledby="…" data-gleiten>   zwei bis drei Möglichkeiten, aria-pressed
+     <button type="button" aria-pressed="true">Monat</button><button type="button" aria-pressed="false">Stunde</button>
+   </div>
+   <div class="plusminus"><button aria-label="Weniger">−</button><input …><button aria-label="Mehr">+</button></div>
+
+   Die gewählte Möglichkeit ist dunkel wie der Hauptknopf (--btn). Die Akzentfarbe einer App steht in --wald (Fokus,
+   Rand beim Tippen, Schalter). */
+
+/* Feld */
+.feld { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--abstand-8); align-content: start; }
+.feld > label, .feld-titel { color: var(--ink2); font-size: var(--groesse-fein); font-weight: 700; }
+.eingabe { display: flex; align-items: center; min-height: var(--ziel-gross); border: 1.5px solid var(--line2); border-radius: var(--radius-m);
+  background: var(--bg); transition: border-color var(--dauer-kurz); }
+.eingabe:focus-within { border-color: var(--wald); outline: 3px solid color-mix(in srgb, var(--wald) 30%, transparent); outline-offset: 1px; }
+.eingabe input { flex: 1; width: 100%; min-height: calc(var(--ziel-gross) - 3px); padding: 0 var(--abstand-16); border: 0; border-radius: var(--radius-m);
+  background: none; color: var(--ink); font: 500 var(--groesse-fein) var(--schrift-mono); font-variant-numeric: tabular-nums; outline: none; }
+.eingabe .einheit { padding-right: var(--abstand-16); color: var(--muted); font-size: var(--groesse-klein); white-space: nowrap; }
+.feld-info { color: var(--muted); font-size: var(--groesse-klein); line-height: 1.4; }
+.feld.is-fehler .eingabe { border-color: var(--rot); }
+.feld.is-fehler .feld-info { color: var(--rot); font-weight: 700; }
+
+/* Zwei Spalten; Beschriftung, Eingabe und Hinweis liegen in gemeinsamen Zeilen, damit die Felder bündig bleiben */
+.felder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abstand-4) var(--abstand-16); }
+.felder > .feld { grid-row: span 3; grid-template-rows: subgrid; margin-bottom: var(--abstand-12); }
+.felder > .feld > label { align-self: end; }
+
+/* Auswahl aus zwei bis drei Möglichkeiten: die gewählte trägt aria-pressed, mit data-gleiten gleitet die Pille */
+.auswahl { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: var(--abstand-4); padding: var(--abstand-4);
+  border-radius: var(--radius-rund); background: var(--zone); }
+.auswahl > button { min-height: var(--ziel); padding: 0 var(--abstand-12); border: 0; border-radius: var(--radius-rund); background: none;
+  color: var(--ink2); font-size: var(--groesse-fein); font-weight: 700; line-height: 1.2; cursor: pointer; transition: color var(--dauer-kurz); }
+.auswahl > button:hover { color: var(--ink); }
+.auswahl > button[aria-pressed=true] { background: var(--btn); color: var(--btn-ink); }
+
+/* Zahl mit Plus und Minus */
+.plusminus { display: inline-flex; align-items: center; gap: var(--abstand-4); }
+.plusminus input { width: 72px; min-height: var(--ziel); padding: 0 var(--abstand-4); border: 1.5px solid var(--line2); border-radius: var(--radius-m);
+  background: var(--bg); color: var(--ink); text-align: center; font: 500 var(--groesse-fein) var(--schrift-mono); font-variant-numeric: tabular-nums; }
+.plusminus input:focus-visible { border-color: var(--wald); border-radius: var(--radius-m); }
+.plusminus button { display: grid; flex: none; place-items: center; width: var(--ziel); height: var(--ziel); padding: 0; border: 0; border-radius: var(--radius-rund);
+  background: var(--zone); color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer;
+  transition: background-color var(--dauer-kurz), transform var(--dauer-kurz) var(--kurve-feder); }
+.plusminus button:hover { background: var(--tint); }
+.plusminus button:active { transform: scale(.94); }
+.plusminus button:disabled { opacity: .45; cursor: default; }

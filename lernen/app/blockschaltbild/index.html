@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blockschaltbild-Baukasten · Lernportal</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Blockschaltbilder und Schaltungen selbst aufbauen und berechnen: G(s) exakt gekürzt, Pole, Sprungantwort. Übungen in drei Stufen für RADS und MDS.">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#FBFAF7" media="(prefers-color-scheme: light)" data-thema-farbe="light">
+<meta name="theme-color" content="#0F1411" media="(prefers-color-scheme: dark)" data-thema-farbe="dark">
+<script src="../thema.js"></script>
+<script src="../menue.js" defer></script>
+<link rel="stylesheet" href="../katex/katex.min.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="../bewegung.css">
+<link rel="stylesheet" href="baukasten.css">
+<link rel="stylesheet" href="seite.css">
+<script src="../bewegung.js" defer></script>
+<script src="../abgleich.js" defer></script>
+<script src="kern.js" defer></script>
+<script src="aufgaben.js" defer></script>
+<script src="../katex/katex.min.js" defer></script>
+<script src="../katex/auto-render.min.js" defer></script>
+<script src="ui.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Icons von Lucide (ISC-Lizenz), gleiche Linienstärke wie in gemeinsam/icons -->
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+</svg>
+<header class="kopf"><div class="kopf-innen">
+  <a class="zurueck" href="../" aria-label="Alle Module" title="Alle Module"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg></a>
+  <a class="marke" href="./"><svg class="i-lernen" viewBox="0 0 120 120" aria-hidden="true"><polyline points="11,26 11,78 60,109 109,78 109,26" fill="none" stroke="var(--d)" stroke-width="6"/><g stroke="var(--gap)" stroke-width="3" stroke-linejoin="round"><path d="M40,72 L80,72 L80,86 Q60,95 40,86 Z" fill="var(--d)"/><polygon points="60,50 94,63 60,76 26,63" fill="var(--m)"/></g><polyline points="60,63 86,66 86,80" fill="none" stroke="var(--l)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><polyline points="60,46 58.91,45.86 57.83,45.64 56.78,45.34 55.77,44.97 54.79,44.53 53.85,44.02 52.96,43.44 52.12,42.81 51.34,42.12 50.61,41.38 49.95,40.59 49.35,39.76 48.81,38.9 48.35,38 47.95,37.08 47.63,36.14 47.38,35.19 47.21,34.23 47.1,33.26 47.07,32.3 47.11,31.34 47.22,30.4 47.4,29.47 47.64,28.57 47.95,27.7 48.32,26.85 48.75,26.05 49.23,25.28 49.77,24.56 50.35,23.88 50.97,23.26 51.64,22.69 52.34,22.17 53.07,21.71 53.82,21.31 54.6,20.97 55.39,20.7 56.19,20.48 57,20.32 57.82,20.23 58.63,20.2 59.43,20.23 60.22,20.32 61,20.46 61.75,20.66 62.48,20.92 63.18,21.22 63.86,21.57 64.49,21.97 65.09,22.41 65.65,22.89 66.17,23.41 66.64,23.95 67.07,24.53 67.45,25.13 67.77,25.75 68.05,26.38 68.28,27.03 68.45,27.69 68.58,28.35 68.65,29.01 68.68,29.66 68.65,30.31 68.58,30.95 68.46,31.57 68.3,32.18 68.09,32.76 67.84,33.33 67.55,33.86 67.23,34.36 66.88,34.84 66.49,35.28 66.08,35.68 65.65,36.05 65.19,36.38 64.72,36.67 64.23,36.92 63.73,37.13 63.23,37.3 62.72,37.42 62.2,37.51 61.69,37.56 61.19,37.57 60.69,37.54 60.21,37.47 59.74,37.37 59.28,37.23 58.84,37.06 58.43,36.86 58.03,36.64 57.67,36.39 57.32,36.11 57.01,35.82 56.72,35.5 56.46,35.17 56.24,34.83 56.04,34.48 55.88,34.12 55.74,33.75 55.64,33.38 55.57,33.01 55.53,32.65 55.51,32.29 55.53,31.93 55.57,31.59 55.64,31.26 55.73,30.94 55.85,30.63 55.99,30.34 56.14,30.08 56.32,29.83 56.51,29.6 56.71,29.39 56.92,29.2 57.15,29.04 57.38,28.89 57.61,28.78 57.85,28.68 58.09,28.61 58.33,28.56 58.56,28.53 58.79,28.52 59.01,28.53 59.23,28.56 59.43,28.61 59.63,28.67 59.81,28.75 59.97,28.84 60.13,28.95 60.26,29.06 60.39,29.18 60.49,29.31 60.58,29.45 60.65,29.58 60.7,29.72 60.74,29.86 60.76,30 60.77,30.13 60.75,30.26 60.73,30.38" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="var(--gap)" stroke-width="9"/><polyline points="60,46 58.91,45.86 57.83,45.64 56.78,45.34 55.77,44.97 54.79,44.53 53.85,44.02 52.96,43.44 52.12,42.81 51.34,42.12 50.61,41.38 49.95,40.59 49.35,39.76 48.81,38.9 48.35,38 47.95,37.08 47.63,36.14 47.38,35.19 47.21,34.23 47.1,33.26 47.07,32.3 47.11,31.34 47.22,30.4 47.4,29.47 47.64,28.57 47.95,27.7 48.32,26.85 48.75,26.05 49.23,25.28 49.77,24.56 50.35,23.88 50.97,23.26 51.64,22.69 52.34,22.17 53.07,21.71 53.82,21.31 54.6,20.97 55.39,20.7 56.19,20.48 57,20.32 57.82,20.23 58.63,20.2 59.43,20.23 60.22,20.32 61,20.46 61.75,20.66 62.48,20.92 63.18,21.22 63.86,21.57 64.49,21.97 65.09,22.41 65.65,22.89 66.17,23.41 66.64,23.95 67.07,24.53 67.45,25.13 67.77,25.75 68.05,26.38 68.28,27.03 68.45,27.69 68.58,28.35 68.65,29.01 68.68,29.66 68.65,30.31 68.58,30.95 68.46,31.57 68.3,32.18 68.09,32.76 67.84,33.33 67.55,33.86 67.23,34.36 66.88,34.84 66.49,35.28 66.08,35.68 65.65,36.05 65.19,36.38 64.72,36.67 64.23,36.92 63.73,37.13 63.23,37.3 62.72,37.42 62.2,37.51 61.69,37.56 61.19,37.57 60.69,37.54 60.21,37.47 59.74,37.37 59.28,37.23 58.84,37.06 58.43,36.86 58.03,36.64 57.67,36.39 57.32,36.11 57.01,35.82 56.72,35.5 56.46,35.17 56.24,34.83 56.04,34.48 55.88,34.12 55.74,33.75 55.64,33.38 55.57,33.01 55.53,32.65 55.51,32.29 55.53,31.93 55.57,31.59 55.64,31.26 55.73,30.94 55.85,30.63 55.99,30.34 56.14,30.08 56.32,29.83 56.51,29.6 56.71,29.39 56.92,29.2 57.15,29.04 57.38,28.89 57.61,28.78 57.85,28.68 58.09,28.61 58.33,28.56 58.56,28.53 58.79,28.52 59.01,28.53 59.23,28.56 59.43,28.61 59.63,28.67 59.81,28.75 59.97,28.84 60.13,28.95 60.26,29.06 60.39,29.18 60.49,29.31 60.58,29.45 60.65,29.58 60.7,29.72 60.74,29.86 60.76,30 60.77,30.13 60.75,30.26 60.73,30.38" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="var(--l)" stroke-width="4.6"/></svg><span>Baukasten</span></a>
+  <button type="button" class="thema-schalter" role="switch" aria-checked="false" aria-label="Dunkles Design" title="Hell oder dunkel" data-thema-umschalten><span class="thema-bahn"><svg class="icon t-hell" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon t-dunkel" aria-hidden="true"><use href="#i-moon"/></svg></span></button>
+  <a class="alle-apps" href="../../../" title="Alle Apps" data-alle-apps aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>Alle Apps</span></a>
+</div></header>
+<div class="wrap" data-fliessen data-ansicht="start">
+<h1>Blockschaltbild-Baukasten</h1>
+<p class="sub">Selbst aufbauen, selbst rechnen, dann mit der Simulation vergleichen. Für RADS und MDS.</p>
+<main id="view" aria-live="polite" data-module="rads mds" data-links-titel="Passende Lernseiten" data-links='[["RADS: Lernseite","../rads/"],["MDS: Lernseite","../mds/"],["Schaltungs-Baukasten (AET, ELE)","../../../lernlabor/app/#/et/bauen"]]'></main>
+<p class="note">Rechenkern: Blockschaltbilder exakt mit Brüchen gerechnet und gekürzt, daraus Pole und Sprungantwort. Schaltungen mit dem Knotenpotentialverfahren, Zeiger mit Effektivwerten ($\underline S = \underline U\,\underline I^*$), Zeitverlauf mit Rückwärts-Euler. Alle Aufgaben sind mit Python (numpy, sympy) unabhängig nachgerechnet. Der Fortschritt und dein freier Aufbau bleiben in diesem Browser gespeichert. Blöcke setzen und verbinden geht vorerst nur mit Maus oder Finger.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+/* Erzeugt von gemeinsam/logo/zeichen.py, nicht von Hand ändern.
+   Zeichen der App in der Kopfzeile: gleich gross in allen Apps, im Dunkeln tauschen dunkel und hell. */
+.vt-zeichen { flex: none; display: block; width: 32px; height: 32px; overflow: visible;
+  --gap: var(--zeichen-grund, Canvas);
+  --d: light-dark(var(--z-d), var(--z-l));
+  --m: var(--z-m);
+  --l: light-dark(var(--z-l), color-mix(in srgb, var(--z-l), #FFFFFF 50%)); }
+.z-via { --z-d: #173F2C; --z-m: #2E7550; --z-l: #7CC795; }
+.z-taktwerk { --z-d: #7A1E14; --z-m: #C63A29; --z-l: #F08A78; }
+.z-lernlabor { --z-d: #13306F; --z-m: #2456C9; --z-l: #7FA6F2; }
+.z-kochbuch { --z-d: #6E3410; --z-m: #B9581B; --z-l: #F0A060; }
+.z-haushalt { --z-d: #5C1838; --z-m: #A33266; --z-l: #F28CBA; }
+.z-lohnrechner { --z-d: #3A2378; --z-m: #6A46C9; --z-l: #B39CF2; }
+.z-bewerben { --z-d: #26333F; --z-m: #516577; --z-l: #A7BACB; }
+.z-auftragsbuch { --z-d: #3E2C1E; --z-m: #7D5F45; --z-l: #D6B797; }
+.z-lernen { --z-d: #0A3A4C; --z-m: #0E6F8A; --z-l: #68C6E0; }
+.z-sprachen { --z-d: #4D3A00; --z-m: #9A7200; --z-l: #FFCD2E; }
+.z-planer { --z-d: #173F2C; --z-m: #2E7550; --z-l: #7CC795; }
+.z-studyhub { --z-d: #3F4A14; --z-m: #6F7F1F; --z-l: #C2D16A; }
+.z-spiele { --z-d: #063F3A; --z-m: #0B8074; --z-l: #5CD6C4; }
+.z-haekeln { --z-d: #4B2D4F; --z-m: #85508A; --z-l: #D3A6D6; }
+.z-jass { --z-d: #5A1420; --z-m: #9B2335; --z-l: #E8899A; }
