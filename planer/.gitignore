@@ -1,6 +1,0 @@
-dist/
-node_modules/
-test-results/
-playwright-report/
-# Stundenpläne der Hochschule, nie ins Repo (npm run daten)
-web/public/daten/

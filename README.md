@@ -1,24 +1,11 @@
-# apps
-Eigene Apps für Studium und Alltag, alle auf einer gemeinsamen Website. Das Repo hiess bis Oktober 2026 `application_study`.
+# ViaTempo
 
-| App | Beschreibung |
-|---|---|
-| [Taktwerk](taktwerk/) | Pomodoro-Timer mit Aufgaben, Projekt-Tracking, Auswertung von Lern- und Arbeitszeit, 17 Stilen und Pausenspielen (zwei in 3D). Läuft auf Laptop und Android, installierbar und offline. |
-| [Lernlabor](lernlabor/) | Elektrotechnik lernen: Schaltungen aufbauen, Strom und Spannung im Oszilloskop, Zeiger, Frequenzgang, Theorie und Aufgaben in Stufen. Installierbar und offline. |
-| [Kochbuch](kochbuch/) | Rezepte aus dem privaten Kochbuch-Repo nach Art, Ernährung, Jahreszeit und Magen-Ampel filtern, Portionen umrechnen, Einkaufszettel mit Übergabe an Kasse unterwegs. Die Rezepte bleiben auf dem Gerät. Installierbar und offline. |
-| [Lohnrechner](lohn/) | Monatslohn in Stundenlohn umrechnen und zurück, mit 13. Monatslohn, Ferien- und Feiertagszuschlag; Pensum, Wochenstunden, Ferien und Feiertage frei wählbar. Dazu der Nettolohn nach AHV, ALV, Unfall und Pensionskasse und der Lohn für gearbeitete Stunden. Die Eingaben bleiben im Browser. Installierbar und offline. |
-| [Haushalt](https://github.com/simonbruder-hub/haushaltskasse-app) | Einkäufe, Konten, Budget und Ausgleich für zwei, mit Beleg-Scanner und Preisvergleich. Liegt im eigenen Repo `haushaltskasse-app` und ist hier nur auf der Startseite verlinkt. Die Einkaufsliste ist vorerst in der älteren App «Kasse unterwegs» im selben Repo. |
+Simons Apps für Studium, Arbeit und Alltag laufen als Website:
+**https://simonbruder-hub.github.io/apps/**
 
-Website «ViaTempo»: <https://simonbruder-hub.github.io/apps/> (Startseite aus `startseite/`, Stilseite unter `/stil/`), Taktwerk unter `/taktwerk/app/`, Lernlabor unter `/lernlabor/app/`, Kochbuch unter `/kochbuch/app/`, Lohnrechner unter `/lohn/app/`.
-Haushalt läuft unter `/haushaltskasse-app/neu/`, Kasse unterwegs unter `/haushaltskasse-app/`.
+Die Apps laufen im Browser und lassen sich installieren; die Daten bleiben auf dem Gerät.
 
-## Aufbau
+Dieses Repository veröffentlicht nur die gebaute Website (Branch `gh-pages`, GitHub Pages). Der Quellcode liegt in
+einem privaten Repository und wird dort gebaut und geprüft.
 
-| Ordner oder Datei | Inhalt |
-|---|---|
-| `apps.json` | Liste aller Apps und Bereiche der Startseite. CI und GitHub Pages bauen daraus, `node scripts/apps.mjs pruefen` prüft Liste, Bereiche und Ordner |
-| [`gemeinsam/`](gemeinsam/) | Gemeinsames Aussehen: Schriften, Tokens und Bausteine, Logo und Zeichen der Apps, Icons; `basis.css` der Apps |
-| [`vorlage/`](vorlage/) | Leere App mit Beispiel und Tests; Anleitung für eine neue App im README dort |
-| [`konten/`](konten/) | Gemeinsames Supabase-Konto für Taktwerk, Haushalt und später Kochbuch: Anleitung und SQL für den Zugang |
-| [`startseite/`](startseite/) | Startseite und Stilseite, mit Python aus `apps.json` erzeugt |
-| `docs/AUFGABEN.md` | Aufgaben und Entscheide |
+Rückmeldungen zu den Apps gern als Issue in diesem Repository.
